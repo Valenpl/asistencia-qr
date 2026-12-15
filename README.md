@@ -1,0 +1,99 @@
+# Asistencia por QR
+
+Registro de entrada del personal de playa. Cada empleado escanea con su celular el QR de la pantalla de la estación, se saca una selfie y el sistema compara la hora con su turno del cronograma.
+
+**Estado:** paso 1 de 5 (backend). Falta la pantalla del QR, la web del empleado, el portal del encargado y los avisos.
+
+## Cómo funciona
+
+```
+Pantalla de la estación ──pide QR cada 30 s──▶ ┐
+Celular del empleado ──vincular / fichar──▶    ├─ Apps Script (web app) ──▶ Google Sheets + Drive (selfies)
+Portal del encargado ──subir cronograma, ver día──▶ ┘
+```
+
+- **Cronograma:** el encargado completa el Excel (una fila por empleado, un código por día: `3TM`, `4INT 10-18`, `F`…). El portal lo lee y lo manda al backend, que lo pasa a una fila por empleado y día.
+- **QR:** cambia cada 30 segundos (HMAC con un secreto del servidor). Se acepta el vigente o el anterior, así que una foto del QR sirve como mucho 60 segundos.
+- **Celular vinculado:** el empleado entra con su código de facturación y un PIN de 4 números. El celular queda pendiente hasta que el encargado lo aprueba. Se guarda solo el hash del token y del PIN.
+- **Estado de llegada:** 10 minutos antes o más es *Temprano*, hasta 5 minutos tarde es *A horario* y más de 5 es *Tarde*. Solo se registra la entrada, una por día.
+- **Cierre de mes:** copia registros y cronograma a un archivo aparte en Drive y limpia la planilla.
+
+## Estructura
+
+| Archivo | Qué hace |
+|---|---|
+| `backend/Core.js` | Lógica pura: códigos de turno, lectura del cronograma, tolerancias, token del QR. Se prueba en Node. |
+| `backend/Datos.js` | Lectura y escritura de las hojas. |
+| `backend/Api.js` | Web app: `doPost` con todas las acciones. |
+| `backend/Setup.js` | `setup()`: crea hojas, carpetas y claves. |
+| `backend/EmpleadosIniciales.example.js` | Modelo de la lista de empleados (la real no se sube). |
+| `test/` | Pruebas de la lógica y del circuito completo con una simulación de Apps Script. |
+
+## Puesta en marcha (una sola vez)
+
+1. Con la cuenta de Google de la empresa, crear una planilla nueva: **Asistencia QR - [estación]**.
+2. En la planilla: **Extensiones → Apps Script**. Copiar el ID del proyecto (Configuración del proyecto → ID de la secuencia de comandos).
+3. En la compu:
+   ```bash
+   npm install -g @google/clasp
+   clasp login
+   cp .clasp.json.example .clasp.json   # pegar el scriptId
+   cp backend/EmpleadosIniciales.example.js backend/EmpleadosIniciales.js   # cargar la lista real
+   clasp push
+   ```
+   Sin clasp también se puede: crear en el editor un archivo por cada `.js` de `backend/` y pegar el contenido, y en Configuración activar "Mostrar el archivo de manifiesto appsscript.json" para pegar el manifiesto.
+4. En el editor, elegir la función **`setup`** y ejecutarla. Aceptar los permisos. En el registro de ejecución aparecen la **ADMIN_KEY** (portal) y la **PANTALLA_KEY** (pantalla del QR). Guardarlas.
+5. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *yo*. Quién tiene acceso: *cualquier usuario*. Copiar la URL `.../exec`: es la que usan las páginas.
+6. Si cambia el código: `clasp push` y en **Implementar → Administrar implementaciones** editar la existente con una versión nueva (así la URL no cambia).
+
+Las claves quedan en **Configuración del proyecto → Propiedades de la secuencia de comandos**: `ESTACION`, `ADMIN_KEY`, `PANTALLA_KEY`, `QR_SECRET`, `SELFIES_FOLDER_ID`, `ARCHIVO_FOLDER_ID`, `SPREADSHEET_ID`.
+
+## API
+
+`POST` a la URL de la web app con un JSON y `Content-Type: text/plain`. Siempre responde `{ ok: true, ... }` o `{ ok: false, error }`.
+
+| Acción | Quién | Datos | Devuelve |
+|---|---|---|---|
+| `qr` | Pantalla | `pantallaKey` | `w`, `t`, `venceEnMs` |
+| `vincular` | Empleado | `codigo`, `pin`, `descripcion` | `token` (guardarlo en el celular) |
+| `estadoDispositivo` | Empleado | `token` | `estado`, `nombre`, `proximoTurno` |
+| `fichar` | Empleado | `token`, `w`, `t` (del QR), `selfie` (data URL jpeg) | `registro` con estado, diferencia y tarea |
+| `pendientes` | Encargado | `adminKey` | celulares a aprobar |
+| `aprobar` / `rechazar` | Encargado | `adminKey`, `id` | |
+| `empleados` | Encargado | `adminKey` | lista |
+| `altaEmpleado` | Encargado | `adminKey`, `codigo`, `nombre`, `activo?`, `reiniciarPin?` | alta o actualización |
+| `importarCronograma` | Encargado | `adminKey`, `datos: { mes, anio, filas: [{ codigo, nombre, dias[31] }] }`, `forzar?` | errores o cantidad importada |
+| `dia` | Encargado | `adminKey`, `fecha?` (AAAA-MM-DD) | quién tenía que venir, a qué hora llegó, quién falta |
+| `resumenMes` | Encargado | `adminKey`, `mes`, `anio` | por empleado: temprano, a horario, tarde, faltas, demora promedio |
+| `cargaManual` | Encargado | `adminKey`, `codigo`, `fecha`, `hora`, `nota` | registro marcado como manual |
+| `cerrarMes` | Encargado | `adminKey`, `mes`, `anio` | URL del archivo del mes |
+
+## Códigos del cronograma
+
+| Código | Horario | Tarea |
+|---|---|---|
+| 1TM | 5 a 13 | 1. Aplicaciones |
+| 2TM | 6 a 14 | 2. Turno |
+| 3TM | 6 a 14 | 3. Aceites |
+| 4INT | 8 a 16 | 4. Limpieza |
+| 5TT | 14 a 22 | 5. Aplicaciones |
+| 6TT | 14 a 22 | 6. Turno |
+| 7TT | 16 a 24 | 7. Aceites |
+| TM5, TM6, INT, TT14, TT15, TT16 | según el código | refuerzo, sin tarea |
+| TN | 22 a 6 (**a confirmar**) | sereno |
+| F, V, L, OE, CAP | no trabaja | |
+
+Otra hora: código + horario (`4INT 10-18`) u horario solo (`10-18`, `20:30-24`). Los horarios y tareas se cambian en la hoja **Turnos**.
+
+## Pruebas
+
+```bash
+npm test
+```
+
+## Pendientes
+
+- Horario del turno noche y si el sereno ficha.
+- Cómo se registra cuando otro cubre al sereno.
+- Canal de avisos del turno (mail, Telegram o WhatsApp).
+- **GitHub Pages en un repo privado necesita GitHub Pro** (gratis con el GitHub Student Developer Pack). Si el repo pasa a público, revisar que no quede ningún dato personal.

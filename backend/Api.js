@@ -1,0 +1,378 @@
+/**
+ * Api.js — punto de entrada de la web app (Implementar > Aplicación web).
+ * Todas las llamadas son POST con un JSON { accion, ...datos }.
+ * Las páginas mandan Content-Type text/plain para evitar el preflight de CORS.
+ */
+
+var ACCIONES_PUBLICAS = {
+  qr: accionQr_,
+  vincular: accionVincular_,
+  estadoDispositivo: accionEstadoDispositivo_,
+  fichar: accionFichar_
+};
+
+var ACCIONES_ADMIN = {
+  pendientes: accionPendientes_,
+  aprobar: accionAprobar_,
+  rechazar: accionRechazar_,
+  empleados: accionEmpleados_,
+  altaEmpleado: accionAltaEmpleado_,
+  importarCronograma: accionImportarCronograma_,
+  dia: accionDia_,
+  resumenMes: accionResumenMes_,
+  cargaManual: accionCargaManual_,
+  cerrarMes: accionCerrarMes_
+};
+
+function doGet() {
+  return json_({ ok: true, sistema: 'asistencia-qr', estacion: prop_('ESTACION') });
+}
+
+function doPost(e) {
+  try {
+    var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var accion = req.accion;
+    if (ACCIONES_PUBLICAS[accion]) return json_(ACCIONES_PUBLICAS[accion](req));
+    if (ACCIONES_ADMIN[accion]) {
+      if (!req.adminKey || req.adminKey !== prop_('ADMIN_KEY')) return json_({ ok: false, error: 'Clave de administrador incorrecta.' });
+      return json_(ACCIONES_ADMIN[accion](req));
+    }
+    return json_({ ok: false, error: 'Acción desconocida.' });
+  } catch (err) {
+    console.error(err && err.stack ? err.stack : err);
+    return json_({ ok: false, error: 'Error interno: ' + (err && err.message ? err.message : err) });
+  }
+}
+
+// ---------- Utilidades
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function prop_(clave) {
+  return PropertiesService.getScriptProperties().getProperty(clave) || '';
+}
+
+function zona_() {
+  return Session.getScriptTimeZone() || 'America/Argentina/Buenos_Aires';
+}
+
+function ahora_() {
+  var d = new Date();
+  return {
+    ms: d.getTime(),
+    fecha: Utilities.formatDate(d, zona_(), 'yyyy-MM-dd'),
+    hora: Utilities.formatDate(d, zona_(), 'HH:mm'),
+    fechaHora: Utilities.formatDate(d, zona_(), 'yyyy-MM-dd HH:mm:ss')
+  };
+}
+
+function hmacGas_(clave, texto) {
+  return Utilities.computeHmacSha256Signature(texto, clave);
+}
+
+function hash_(texto) {
+  return base64Url(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, texto, Utilities.Charset.UTF_8));
+}
+
+function hashPin_(codigo, pin) {
+  return hash_(prop_('QR_SECRET') + '|pin|' + String(codigo).toUpperCase() + '|' + pin);
+}
+
+function dispositivoPorToken_(token) {
+  if (!token) return null;
+  var h = hash_(String(token));
+  return leer_('Dispositivos').filter(function (d) { return d.tokenHash === h; })[0] || null;
+}
+
+function conLock_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+// ---------- Pantalla de la estación
+
+/** La pantalla pide el QR vigente cada pocos segundos con su clave. */
+function accionQr_(req) {
+  if (!req.pantallaKey || req.pantallaKey !== prop_('PANTALLA_KEY')) return { ok: false, error: 'Pantalla no autorizada.' };
+  var ms = Date.now();
+  var v = ventanaQr(ms);
+  var estacion = prop_('ESTACION');
+  var vence = (v + 1) * VENTANA_QR_SEG * 1000;
+  return { ok: true, estacion: estacion, w: v, t: tokenQr(prop_('QR_SECRET'), estacion, v, hmacGas_), venceEnMs: vence - ms };
+}
+
+// ---------- Empleado
+
+function accionVincular_(req) {
+  return conLock_(function () {
+    var emp = empleado_(req.codigo);
+    if (!emp || emp.activo === 'No') return { ok: false, error: 'No encontramos ese código de empleado.' };
+    if (!pinValido(req.pin)) return { ok: false, error: 'El PIN tiene que ser de 4 números.' };
+    var ph = hashPin_(emp.codigo, req.pin);
+    if (!emp.pinHash) {
+      actualizar_('Empleados', emp._fila, { pinHash: ph });
+    } else if (emp.pinHash !== ph) {
+      return { ok: false, error: 'PIN incorrecto. Si no lo recordás, pedile al encargado que lo reinicie.' };
+    }
+    var token = Utilities.getUuid() + Utilities.getUuid();
+    var t = ahora_();
+    agregar_('Dispositivos', {
+      id: Utilities.getUuid().slice(0, 8), tokenHash: hash_(token), codigoEmpleado: emp.codigo, nombre: emp.nombre,
+      descripcion: String(req.descripcion || '').slice(0, 120), estado: 'pendiente', creado: t.fechaHora, aprobado: ''
+    });
+    return { ok: true, token: token, estado: 'pendiente', nombre: emp.nombre };
+  });
+}
+
+function accionEstadoDispositivo_(req) {
+  var d = dispositivoPorToken_(req.token);
+  if (!d) return { ok: false, error: 'Este celular no está vinculado.' };
+  var res = { ok: true, estado: d.estado, nombre: d.nombre, codigo: d.codigoEmpleado };
+  if (d.estado === 'aprobado') res.proximoTurno = proximoTurno_(d.codigoEmpleado);
+  return res;
+}
+
+/** Turno de hoy si todavía no fichó, si no el próximo día con turno. */
+function proximoTurno_(codigo) {
+  var t = ahora_();
+  var c = String(codigo).toUpperCase();
+  var yaFicho = leer_('Registros').some(function (r) { return r.fecha === t.fecha && r.codigoEmpleado.toUpperCase() === c; });
+  var futuras = leer_('Cronograma').filter(function (a) {
+    return a.codigoEmpleado.toUpperCase() === c && a.ficha === 'true' && (a.fecha > t.fecha || (a.fecha === t.fecha && !yaFicho));
+  }).sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+  var a = futuras[0];
+  return a ? { fecha: a.fecha, entrada: a.entrada, salida: a.salida, turno: a.turno, valor: a.valor, tarea: a.tarea } : null;
+}
+
+function accionFichar_(req) {
+  return conLock_(function () {
+    var d = dispositivoPorToken_(req.token);
+    if (!d) return { ok: false, error: 'Este celular no está vinculado.' };
+    if (d.estado !== 'aprobado') return { ok: false, error: d.estado === 'pendiente' ? 'Tu celular todavía no fue aprobado por el encargado.' : 'Este celular fue dado de baja.' };
+
+    var t = ahora_();
+    var qr = validarQr(req.t, req.w, prop_('ESTACION'), prop_('QR_SECRET'), t.ms, hmacGas_);
+    if (!qr.ok) return { ok: false, error: qr.motivo };
+
+    var previo = leer_('Registros').filter(function (r) { return r.fecha === t.fecha && r.codigoEmpleado.toUpperCase() === d.codigoEmpleado.toUpperCase(); })[0];
+    if (previo) return { ok: false, error: 'Ya registraste tu entrada hoy a las ' + previo.hora + '.' };
+
+    if (!req.selfie) return { ok: false, error: 'Falta la selfie.' };
+    var selfieId = guardarSelfie_(req.selfie, d.codigoEmpleado, t);
+
+    var reg = registrarEntrada_(d.codigoEmpleado, d.nombre, t.fecha, t.hora, t.fechaHora, 'qr', '', selfieId, d.id);
+    return { ok: true, registro: reg };
+  });
+}
+
+function registrarEntrada_(codigo, nombre, fecha, hora, fechaHora, origen, nota, selfieId, dispositivoId) {
+  var a = asignacion_(codigo, fecha);
+  var reg = {
+    id: Utilities.getUuid().slice(0, 8), fechaHora: fechaHora, fecha: fecha, hora: hora, codigoEmpleado: codigo, nombre: nombre,
+    turno: '', entradaEsperada: '', diferenciaMin: '', estado: 'Sin turno asignado', tarea: '', selfieId: selfieId || '',
+    dispositivoId: dispositivoId || '', origen: origen, nota: nota || ''
+  };
+  if (a && a.ficha === 'true') {
+    var e = estadoLlegada(a.entrada, hora);
+    reg.turno = a.valor; reg.entradaEsperada = a.entrada; reg.diferenciaMin = e.diferenciaMin; reg.estado = e.estado; reg.tarea = a.tarea;
+  } else if (a) {
+    reg.turno = a.valor; reg.estado = 'Fichó en día libre';
+  }
+  agregar_('Registros', reg);
+  return reg;
+}
+
+function guardarSelfie_(dataUrl, codigo, t) {
+  var m = String(dataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+  if (!m) throw new Error('Formato de selfie inválido');
+  var bytes = Utilities.base64Decode(m[2]);
+  if (bytes.length > 1500000) throw new Error('La selfie es demasiado grande');
+  var raiz = DriveApp.getFolderById(prop_('SELFIES_FOLDER_ID'));
+  var nombreCarpeta = t.fecha.slice(0, 7);
+  var it = raiz.getFoldersByName(nombreCarpeta);
+  var carpeta = it.hasNext() ? it.next() : raiz.createFolder(nombreCarpeta);
+  var ext = m[1].split('/')[1];
+  var archivo = carpeta.createFile(Utilities.newBlob(bytes, m[1], t.fecha + '_' + t.hora.replace(':', '') + '_' + codigo + '.' + ext));
+  return archivo.getId();
+}
+
+// ---------- Encargado
+
+function accionPendientes_() {
+  return { ok: true, dispositivos: leer_('Dispositivos').filter(function (d) { return d.estado === 'pendiente'; }).map(sinInternos_) };
+}
+
+function accionAprobar_(req) { return cambiarEstadoDispositivo_(req.id, 'aprobado'); }
+function accionRechazar_(req) { return cambiarEstadoDispositivo_(req.id, 'baja'); }
+
+function cambiarEstadoDispositivo_(id, estado) {
+  return conLock_(function () {
+    var d = leer_('Dispositivos').filter(function (x) { return x.id === id; })[0];
+    if (!d) return { ok: false, error: 'Dispositivo no encontrado.' };
+    actualizar_('Dispositivos', d._fila, { estado: estado, aprobado: estado === 'aprobado' ? ahora_().fechaHora : d.aprobado });
+    return { ok: true };
+  });
+}
+
+function sinInternos_(o) {
+  var c = {};
+  Object.keys(o).forEach(function (k) { if (k !== '_fila' && k !== 'tokenHash' && k !== 'pinHash') c[k] = o[k]; });
+  return c;
+}
+
+function accionEmpleados_() {
+  return { ok: true, empleados: leer_('Empleados').map(function (e) { var c = sinInternos_(e); c.tienePin = !!e.pinHash; return c; }) };
+}
+
+function accionAltaEmpleado_(req) {
+  return conLock_(function () {
+    var codigo = String(req.codigo || '').trim().toUpperCase();
+    var nombre = String(req.nombre || '').trim();
+    if (!codigo || !nombre) return { ok: false, error: 'Faltan código o nombre.' };
+    var e = empleado_(codigo);
+    if (e) {
+      actualizar_('Empleados', e._fila, { nombre: nombre, activo: req.activo || 'Sí', pinHash: req.reiniciarPin ? '' : e.pinHash });
+      return { ok: true, actualizado: true };
+    }
+    agregar_('Empleados', { codigo: codigo, nombre: nombre, activo: 'Sí', alta: ahora_().fecha });
+    return { ok: true, creado: true };
+  });
+}
+
+/** datos = { mes, anio, filas: [{ codigo, nombre, dias: [31 valores] }] } — el portal lee el Excel y manda esto. */
+function accionImportarCronograma_(req) {
+  return conLock_(function () {
+    var datos = req.datos || {};
+    var r = interpretarCronograma(datos, turnos_());
+    var conocidos = {};
+    leer_('Empleados').forEach(function (e) { conocidos[e.codigo.toUpperCase()] = e; });
+    (datos.filas || []).forEach(function (f, i) {
+      var c = String(f.codigo === null || f.codigo === undefined ? '' : f.codigo).trim().toUpperCase();
+      if (c && !conocidos[c]) r.errores.push({ fila: i + 1, nombre: f.nombre || '', dia: null, valor: c, motivo: 'Ese código no está dado de alta' });
+    });
+    if (r.errores.length && !req.forzar) return { ok: false, errores: r.errores, asignacionesValidas: r.asignaciones.length };
+
+    var prefijo = fechaISO(parseInt(datos.anio, 10), parseInt(datos.mes, 10), 1).slice(0, 7);
+    var t = ahora_();
+    var validas = r.asignaciones.filter(function (a) { return conocidos[a.codigoEmpleado]; });
+    borrarDonde_('Cronograma', function (a) { return a.fecha.slice(0, 7) === prefijo; });
+    agregarVarios_('Cronograma', validas.map(function (a) {
+      return { fecha: a.fecha, codigoEmpleado: a.codigoEmpleado, nombre: conocidos[a.codigoEmpleado].nombre, valor: a.valor, turno: a.turno,
+        entrada: a.entrada, salida: a.salida, tarea: a.tarea, ficha: a.ficha ? 'true' : 'false', importado: t.fechaHora };
+    }));
+    agregar_('Importaciones', { fechaHora: t.fechaHora, mes: datos.mes, anio: datos.anio, empleados: (datos.filas || []).length, asignaciones: validas.length, errores: r.errores.length });
+    return { ok: true, asignaciones: validas.length, errores: r.errores };
+  });
+}
+
+/** Llegadas de un día: quién tenía que venir, a qué hora llegó y quién falta. */
+function accionDia_(req) {
+  var t = ahora_();
+  var fecha = req.fecha || t.fecha;
+  var registros = leer_('Registros').filter(function (r) { return r.fecha === fecha; });
+  var porCodigo = {};
+  registros.forEach(function (r) { porCodigo[r.codigoEmpleado.toUpperCase()] = r; });
+  var filas = leer_('Cronograma').filter(function (a) { return a.fecha === fecha && a.ficha === 'true'; }).map(function (a) {
+    var r = porCodigo[a.codigoEmpleado.toUpperCase()];
+    var estado;
+    if (r) { estado = r.estado; delete porCodigo[a.codigoEmpleado.toUpperCase()]; }
+    else if (fecha < t.fecha) estado = 'No vino';
+    else if (fecha === t.fecha && minutosDesde_(a.entrada, t.hora) > TOLERANCIA_TARDE_MIN) estado = 'Sin fichar';
+    else estado = 'Pendiente';
+    return { codigo: a.codigoEmpleado, nombre: a.nombre, turno: a.valor, tarea: a.tarea, entrada: a.entrada,
+      hora: r ? r.hora : '', diferenciaMin: r ? r.diferenciaMin : '', estado: estado, selfieId: r ? r.selfieId : '', origen: r ? r.origen : '' };
+  });
+  Object.keys(porCodigo).forEach(function (k) {
+    var r = porCodigo[k];
+    filas.push({ codigo: r.codigoEmpleado, nombre: r.nombre, turno: r.turno, tarea: r.tarea, entrada: r.entradaEsperada, hora: r.hora,
+      diferenciaMin: r.diferenciaMin, estado: r.estado, selfieId: r.selfieId, origen: r.origen });
+  });
+  filas.sort(function (a, b) { return (a.entrada || '99') < (b.entrada || '99') ? -1 : (a.entrada === b.entrada ? (a.nombre < b.nombre ? -1 : 1) : 1); });
+  return { ok: true, fecha: fecha, filas: filas };
+}
+
+function minutosDesde_(desde, hasta) {
+  var p = desde.split(':'), q = hasta.split(':');
+  return (parseInt(q[0], 10) * 60 + parseInt(q[1], 10)) - (parseInt(p[0], 10) * 60 + parseInt(p[1], 10));
+}
+
+/** Resumen por empleado del mes: días con turno, temprano, a horario, tarde, faltas y demora promedio. */
+function accionResumenMes_(req) {
+  var t = ahora_();
+  var prefijo = fechaISO(parseInt(req.anio, 10), parseInt(req.mes, 10), 1).slice(0, 7);
+  var regs = leer_('Registros').filter(function (r) { return r.fecha.slice(0, 7) === prefijo; });
+  var asig = leer_('Cronograma').filter(function (a) { return a.fecha.slice(0, 7) === prefijo && a.ficha === 'true'; });
+  var res = {};
+  function de(c, n) { var k = c.toUpperCase(); if (!res[k]) res[k] = { codigo: c, nombre: n, diasConTurno: 0, temprano: 0, aHorario: 0, tarde: 0, faltas: 0, sinTurno: 0, minutosTarde: 0 }; return res[k]; }
+  var fichado = {};
+  regs.forEach(function (r) {
+    var x = de(r.codigoEmpleado, r.nombre);
+    fichado[r.codigoEmpleado.toUpperCase() + '|' + r.fecha] = true;
+    if (r.estado === 'Temprano') x.temprano++;
+    else if (r.estado === 'A horario') x.aHorario++;
+    else if (r.estado === 'Tarde') { x.tarde++; x.minutosTarde += parseInt(r.diferenciaMin, 10) || 0; }
+    else x.sinTurno++;
+  });
+  asig.forEach(function (a) {
+    var x = de(a.codigoEmpleado, a.nombre);
+    if (a.fecha <= t.fecha) x.diasConTurno++;
+    if (a.fecha < t.fecha && !fichado[a.codigoEmpleado.toUpperCase() + '|' + a.fecha]) x.faltas++;
+  });
+  var lista = Object.keys(res).map(function (k) {
+    var x = res[k];
+    x.promedioTardeMin = x.tarde ? Math.round(x.minutosTarde / x.tarde) : 0;
+    delete x.minutosTarde;
+    return x;
+  }).sort(function (a, b) { return a.nombre < b.nombre ? -1 : 1; });
+  return { ok: true, mes: req.mes, anio: req.anio, empleados: lista };
+}
+
+/** Para quien no pudo fichar (sin celular, sin batería): queda marcado como manual. */
+function accionCargaManual_(req) {
+  return conLock_(function () {
+    var emp = empleado_(req.codigo);
+    if (!emp) return { ok: false, error: 'Empleado no encontrado.' };
+    var hora = normalizarHora(req.hora);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(req.fecha || '')) || !hora) return { ok: false, error: 'Fecha u hora inválida.' };
+    var ya = leer_('Registros').some(function (r) { return r.fecha === req.fecha && r.codigoEmpleado.toUpperCase() === emp.codigo.toUpperCase(); });
+    if (ya) return { ok: false, error: 'Ese empleado ya tiene una entrada ese día.' };
+    var reg = registrarEntrada_(emp.codigo, emp.nombre, req.fecha, hora, req.fecha + ' ' + hora + ':00', 'manual', String(req.nota || 'Carga manual'), '', '');
+    return { ok: true, registro: reg };
+  });
+}
+
+/** Copia registros y cronograma del mes a un archivo aparte y los saca de la planilla. */
+function accionCerrarMes_(req) {
+  return conLock_(function () {
+    var mes = parseInt(req.mes, 10), anio = parseInt(req.anio, 10);
+    var prefijo = fechaISO(anio, mes, 1).slice(0, 7);
+    var t = ahora_();
+    if (prefijo >= t.fecha.slice(0, 7)) return { ok: false, error: 'Solo se puede cerrar un mes que ya terminó.' };
+    var regs = leer_('Registros').filter(function (r) { return r.fecha.slice(0, 7) === prefijo; });
+    var asig = leer_('Cronograma').filter(function (a) { return a.fecha.slice(0, 7) === prefijo; });
+    if (!regs.length && !asig.length) return { ok: false, error: 'No hay datos de ese mes.' };
+
+    var archivo = SpreadsheetApp.create('Asistencia ' + prop_('ESTACION') + ' ' + prefijo);
+    copiarA_(archivo, 'Registros', regs);
+    copiarA_(archivo, 'Cronograma', asig);
+    var sobrante = archivo.getSheetByName('Hoja 1') || archivo.getSheetByName('Sheet1');
+    if (sobrante && archivo.getSheets().length > 1) archivo.deleteSheet(sobrante);
+    var carpetaId = prop_('ARCHIVO_FOLDER_ID');
+    if (carpetaId) DriveApp.getFileById(archivo.getId()).moveTo(DriveApp.getFolderById(carpetaId));
+
+    borrarDonde_('Registros', function (r) { return r.fecha.slice(0, 7) === prefijo; });
+    borrarDonde_('Cronograma', function (a) { return a.fecha.slice(0, 7) === prefijo; });
+    return { ok: true, url: archivo.getUrl(), registros: regs.length, asignaciones: asig.length };
+  });
+}
+
+function copiarA_(libro, nombre, filas) {
+  var h = libro.insertSheet(nombre);
+  var cols = HOJAS[nombre];
+  var datos = [cols].concat(filas.map(function (o) { return cols.map(function (c) { return comoTexto_(o[c]); }); }));
+  h.getRange(1, 1, datos.length, cols.length).setValues(datos);
+  h.setFrozenRows(1);
+}
