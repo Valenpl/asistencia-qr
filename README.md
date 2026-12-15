@@ -2,7 +2,7 @@
 
 Registro de entrada del personal de playa. Cada empleado escanea con su celular el QR de la pantalla de la estación, se saca una selfie y el sistema compara la hora con su turno del cronograma.
 
-**Estado:** paso 1 de 5 (backend). Falta la pantalla del QR, la web del empleado, el portal del encargado y los avisos.
+**Estado:** pasos 1 a 3 de 5 (backend, pantalla del QR y web del empleado). Faltan el portal del encargado y los avisos.
 
 ## Cómo funciona
 
@@ -27,7 +27,11 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 | `backend/Api.js` | Web app: `doPost` con todas las acciones. |
 | `backend/Setup.js` | `setup()`: crea hojas, carpetas y claves. |
 | `backend/EmpleadosIniciales.example.js` | Modelo de la lista de empleados (la real no se sube). |
-| `test/` | Pruebas de la lógica y del circuito completo con una simulación de Apps Script. |
+| `docs/index.html` | Web del empleado: vincular el celular, selfie automática con cuenta regresiva, resultado y tarea del día. |
+| `docs/pantalla.html` | Pantalla de la estación: QR que cambia cada 30 s, reloj y pasos. |
+| `docs/config.js` | URL de la web app. **Lo único que hay que editar.** |
+| `docs/vendor/qrcode.js` | Generador de QR (qrcode-generator, MIT). |
+| `test/` | Pruebas de la lógica, del circuito completo con Apps Script simulado y de las páginas en navegador. |
 
 ## Puesta en marcha (una sola vez)
 
@@ -45,6 +49,10 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 4. En el editor, elegir la función **`setup`** y ejecutarla. Aceptar los permisos. En el registro de ejecución aparecen la **ADMIN_KEY** (portal) y la **PANTALLA_KEY** (pantalla del QR). Guardarlas.
 5. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *yo*. Quién tiene acceso: *cualquier usuario*. Copiar la URL `.../exec`: es la que usan las páginas.
 6. Si cambia el código: `clasp push` y en **Implementar → Administrar implementaciones** editar la existente con una versión nueva (así la URL no cambia).
+
+7. En `docs/config.js` pegar la URL `/exec` en `API_URL` y el nombre de la estación. Hacer commit y push: GitHub Pages publica `docs/` sola.
+8. **Pantalla de la estación:** en la tablet o PC abrir `https://valenpl.github.io/asistencia-qr/pantalla.html`, pegar la PANTALLA_KEY y tocar *Pantalla completa*. Conviene desactivar el apagado automático de pantalla.
+9. **Empleados:** cada uno escanea el QR con la cámara del celular, se vincula con su código de facturación y un PIN, y el encargado lo aprueba. Es importante vincularse **desde el mismo navegador que abre la cámara** (el que se abre al escanear), porque el celular queda recordado en ese navegador.
 
 Las claves quedan en **Configuración del proyecto → Propiedades de la secuencia de comandos**: `ESTACION`, `ADMIN_KEY`, `PANTALLA_KEY`, `QR_SECRET`, `SELFIES_FOLDER_ID`, `ARCHIVO_FOLDER_ID`, `SPREADSHEET_ID`.
 
@@ -88,7 +96,8 @@ Otra hora: código + horario (`4INT 10-18`) u horario solo (`10-18`, `20:30-24`)
 ## Pruebas
 
 ```bash
-npm test
+npm test            # lógica y circuito completo
+npm run navegador   # páginas en Chrome con cámara simulada (necesita playwright)
 ```
 
 ## Pendientes

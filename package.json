@@ -5,6 +5,7 @@
   "description": "Registro de asistencia por QR para estaciones de servicio (Apps Script + Google Sheets + GitHub Pages)",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "push": "clasp push"
+    "push": "clasp push",
+    "navegador": "node test/navegador.js"
   }
 }

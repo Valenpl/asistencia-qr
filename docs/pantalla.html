@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pantalla de fichaje</title>
+<link rel="stylesheet" href="estilos.css">
+<style>
+  .pantalla { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; padding: 40px; align-items: center; }
+  @media (orientation: portrait), (max-width: 760px) { .pantalla { grid-template-columns: 1fr; padding: 24px; gap: 24px; } }
+  .qr-caja { background: #fff; color: #0F172A; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .qr-caja h2 { margin: 0; font-size: 26px; font-weight: 800; }
+  #qr { width: min(60vh, 100%); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+  #qr svg { width: 100%; height: 100%; }
+  .barra { width: min(60vh, 100%); height: 10px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+  .barra > div { height: 100%; width: 100%; background: #2563EB; transition: width 1s linear; }
+  .reloj { font-size: clamp(64px, 12vw, 140px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .lado { display: flex; flex-direction: column; gap: 16px; }
+  .pasos { display: flex; flex-direction: column; gap: 10px; font-size: 20px; color: var(--medio); padding: 0; margin: 8px 0 0; list-style: none; counter-reset: p; }
+  .pasos li { counter-increment: p; display: flex; gap: 12px; align-items: baseline; }
+  .pasos li::before { content: counter(p); font-weight: 800; color: var(--texto); background: var(--panel); border-radius: 999px; min-width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+  .estado { font-size: 15px; color: var(--suave); }
+  .mini { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+  .mini button { min-height: 44px; border-radius: 10px; border: 1px solid var(--borde); background: transparent; color: var(--suave); padding: 0 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="configurar" class="app oculto">
+  <span class="etiqueta">Primera vez en este equipo</span>
+  <h1>Configurar la pantalla</h1>
+  <p class="suave">Pegá la clave de pantalla (PANTALLA_KEY) que aparece al instalar el sistema. Queda guardada en este equipo.</p>
+  <label class="campo">Clave de pantalla<input id="clave" class="texto" type="password" autocomplete="off"></label>
+  <div id="errorConfig" class="aviso error oculto"></div>
+  <button id="guardarClave" class="boton" type="button">Guardar y mostrar el QR</button>
+</div>
+
+<div id="principal" class="pantalla oculto">
+  <div class="qr-caja">
+    <h2>Escaneá para fichar</h2>
+    <div id="qr" role="img" aria-label="Código QR para fichar la entrada"></div>
+    <div class="barra" aria-hidden="true"><div id="barra"></div></div>
+    <span id="cuenta" style="font-size: 16px; font-weight: 600; color: #475569">Cargando…</span>
+  </div>
+  <div class="lado">
+    <span class="etiqueta" id="fecha"></span>
+    <span class="reloj" id="reloj">--:--</span>
+    <ol class="pasos">
+      <li>Abrí la cámara del celular</li>
+      <li>Apuntá al código</li>
+      <li>Tocá el enlace y mirá a la cámara</li>
+    </ol>
+    <span class="estado" id="estado" aria-live="polite"></span>
+  </div>
+</div>
+
+<div class="mini oculto" id="mini">
+  <button type="button" id="pantallaCompleta">Pantalla completa</button>
+  <button type="button" id="cambiarClave">Cambiar clave</button>
+</div>
+
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+(function () {
+  var A = window.Asistencia;
+  var $ = function (id) { return document.getElementById(id); };
+  var vence = 0, total = 30000, timer = null, wakeLock = null;
+
+  function mostrar(id) {
+    ['configurar', 'principal'].forEach(function (x) { $(x).classList.toggle('oculto', x !== id); });
+    $('mini').classList.toggle('oculto', id !== 'principal');
+  }
+
+  function dibujarQr(w, t) {
+    var url = new URL('index.html', location.href);
+    url.searchParams.set('w', w);
+    url.searchParams.set('t', t);
+    var qr = qrcode(0, 'M');
+    qr.addData(url.toString());
+    qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  }
+
+  function pedirQr() {
+    clearTimeout(timer);
+    A.api('qr', { pantallaKey: A.leer('pantallaKey') }).then(function (r) {
+      if (!r.ok) {
+        if (/no autorizada/i.test(r.error)) { A.borrar('pantallaKey'); $('errorConfig').textContent = r.error; $('errorConfig').classList.remove('oculto'); mostrar('configurar'); return; }
+        throw new Error(r.error);
+      }
+      dibujarQr(r.w, r.t);
+      vence = Date.now() + r.venceEnMs;
+      $('estado').textContent = '';
+      timer = setTimeout(pedirQr, Math.max(1000, r.venceEnMs + 300));
+    }).catch(function (e) {
+      $('estado').textContent = e.message + ' Reintentando…';
+      $('qr').style.opacity = '.25';
+      timer = setTimeout(function () { $('qr').style.opacity = '1'; pedirQr(); }, 5000);
+    });
+  }
+
+  function tic() {
+    var d = new Date();
+    $('reloj').textContent = A.horaActual();
+    $('fecha').textContent = (A.cfg.ESTACION_NOMBRE || '') + ' · ' + A.fechaLarga(A.hoyISO());
+    var resta = Math.max(0, vence - Date.now());
+    $('barra').style.width = (100 * resta / total) + '%';
+    $('cuenta').textContent = vence ? 'Cambia en ' + Math.ceil(resta / 1000) + ' s' : 'Cargando…';
+  }
+
+  function mantenerEncendida() {
+    if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { mantenerEncendida(); pedirQr(); } });
+
+  $('guardarClave').addEventListener('click', function () {
+    var k = $('clave').value.trim();
+    if (!k) return;
+    A.guardar('pantallaKey', k);
+    $('errorConfig').classList.add('oculto');
+    iniciar();
+  });
+  $('cambiarClave').addEventListener('click', function () { A.borrar('pantallaKey'); mostrar('configurar'); });
+  $('pantallaCompleta').addEventListener('click', function () { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); });
+
+  function iniciar() {
+    if (!A.leer('pantallaKey')) { mostrar('configurar'); return; }
+    mostrar('principal');
+    mantenerEncendida();
+    pedirQr();
+  }
+
+  setInterval(tic, 1000); tic();
+  iniciar();
+})();
+</script>
+</body>
+</html>

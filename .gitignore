@@ -4,3 +4,4 @@ node_modules/
 backend/EmpleadosIniciales.js
 *.xlsx
 .DS_Store
+capturas/
