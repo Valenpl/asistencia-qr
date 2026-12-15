@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portal del encargado · Asistencia</title>
+<style>
+  :root { --tinta: #0F172A; --gris: #475569; --linea: #E2E8F0; --fondo: #F1F5F9; --azul: #1D4ED8; --verde: #15803D; --naranja: #C2410C; --rojo: #B91C1C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select { font: inherit; }
+  .oculto { display: none !important; }
+  header { background: var(--tinta); color: #F8FAFC; }
+  .ancho { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+  .barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 0; }
+  .barra h1 { margin: 0; font-size: 22px; font-weight: 800; }
+  .barra small { color: #94A3B8; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 12px; }
+  nav button { min-height: 40px; border-radius: 10px; border: 1px solid #334155; background: transparent; color: #E2E8F0; padding: 0 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  nav button[aria-current="page"] { background: #F8FAFC; color: var(--tinta); border-color: #F8FAFC; }
+  main { padding: 24px 0 48px; }
+  .tarjeta { background: #fff; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+  .tarjeta h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .kpi { background: #fff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+  .kpi b { font-size: 28px; font-weight: 800; }
+  .kpi span { font-size: 13px; color: var(--gris); font-weight: 600; }
+  .btn { min-height: 44px; border-radius: 10px; border: 0; background: var(--tinta); color: #F8FAFC; padding: 0 16px; font-weight: 700; cursor: pointer; }
+  .btn.sec { background: #fff; color: var(--tinta); border: 1px solid #CBD5E1; }
+  .btn.peligro { background: var(--rojo); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  input.c, select.c { min-height: 44px; border-radius: 10px; border: 1px solid #CBD5E1; padding: 0 12px; background: #fff; }
+  label.l { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--gris); }
+  .tabla { overflow-x: auto; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+  th { text-align: left; padding: 10px 12px; border-bottom: 1px solid #CBD5E1; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); background: #F8FAFC; white-space: nowrap; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+  td.n, th.n { text-align: right; }
+  .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .Temprano { background: #DBEAFE; color: #1E40AF; } .A-horario { background: #DCFCE7; color: #166534; } .Tarde { background: #FFEDD5; color: #9A3412; }
+  .No-vino { background: #FEE2E2; color: #991B1B; } .Sin-fichar { background: #FEF3C7; color: #92400E; } .Pendiente { background: #E2E8F0; color: #334155; }
+  .Sin-turno-asignado, .Fichó-en-día-libre { background: #EDE9FE; color: #5B21B6; }
+  .msg { border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+  .msg.error { background: #FEE2E2; color: #991B1B; } .msg.ok { background: #DCFCE7; color: #166534; } .msg.info { background: #F1F5F9; color: var(--gris); }
+  .suave { color: var(--gris); font-size: 14px; }
+  .login { max-width: 420px; margin: 80px auto; }
+  dialog { border: 0; border-radius: 16px; padding: 16px; max-width: 92vw; }
+  dialog img { max-width: min(420px, 85vw); max-height: 70vh; border-radius: 12px; display: block; }
+  .link { background: none; border: 0; color: var(--azul); text-decoration: underline; cursor: pointer; padding: 0; min-height: 32px; }
+</style>
+</head>
+<body>
+
+<div id="vLogin" class="login tarjeta">
+  <h2>Portal del encargado</h2>
+  <p class="suave" style="margin: 0">Pegá la clave de administrador (ADMIN_KEY). Queda guardada en esta computadora.</p>
+  <label class="l">Clave<input id="clave" class="c" type="password" autocomplete="off"></label>
+  <div id="errLogin" class="msg error oculto"></div>
+  <button id="btnEntrar" class="btn" type="button">Entrar</button>
+</div>
+
+<div id="vApp" class="oculto">
+<header>
+  <div class="ancho">
+    <div class="barra">
+      <div><small id="estacion">Asistencia</small><h1>Portal del encargado</h1></div>
+      <button id="btnSalir" class="btn sec" type="button">Salir</button>
+    </div>
+    <nav aria-label="Secciones">
+      <button type="button" data-sec="sHoy" aria-current="page">Día</button>
+      <button type="button" data-sec="sMes">Resumen del mes</button>
+      <button type="button" data-sec="sCrono">Cronograma</button>
+      <button type="button" data-sec="sCel">Celulares <span id="badgePend"></span></button>
+      <button type="button" data-sec="sEmp">Empleados</button>
+      <button type="button" data-sec="sManual">Carga manual</button>
+      <button type="button" data-sec="sCierre">Cerrar mes</button>
+    </nav>
+  </div>
+</header>
+
+<main class="ancho">
+  <div id="msgGlobal" class="msg error oculto" role="alert" style="margin-bottom: 16px"></div>
+
+  <!-- Día -->
+  <section id="sHoy">
+    <div class="tarjeta">
+      <div class="fila" style="justify-content: space-between">
+        <h2 id="tituloDia">Llegadas del día</h2>
+        <div class="fila">
+          <input id="fechaDia" class="c" type="date" aria-label="Fecha">
+          <button id="btnDia" class="btn sec" type="button">Actualizar</button>
+        </div>
+      </div>
+      <div class="kpis" id="kpisDia"></div>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n">Min</th><th>Selfie</th></tr></thead><tbody id="tDia"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- Mes -->
+  <section id="sMes" class="oculto">
+    <div class="tarjeta">
+      <div class="fila" style="justify-content: space-between">
+        <h2>Resumen del mes por empleado</h2>
+        <div class="fila"><input id="mesResumen" class="c" type="month" aria-label="Mes"><button id="btnMes" class="btn sec" type="button">Ver</button><button id="btnCsv" class="btn sec" type="button">Descargar CSV</button></div>
+      </div>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th class="n">Días con turno</th><th class="n">Temprano</th><th class="n">A horario</th><th class="n">Tarde</th><th class="n">Faltas</th><th class="n">Demora prom. (min)</th><th class="n">Sin turno</th></tr></thead><tbody id="tMes"></tbody></table></div>
+      <p class="suave" style="margin: 0">Faltas: días con turno ya pasados sin fichaje. Demora promedio: solo de los días que llegó tarde.</p>
+    </div>
+  </section>
+
+  <!-- Cronograma -->
+  <section id="sCrono" class="oculto">
+    <div class="tarjeta">
+      <h2>Subir cronograma del mes</h2>
+      <p class="suave" style="margin: 0">Elegí el Excel completo. Se revisa antes de cargarlo; si hay celdas mal escritas te las mostramos. Si subís de nuevo un mes, reemplaza al anterior.</p>
+      <div class="fila">
+        <input id="archivoCrono" type="file" accept=".xlsx,.xls" class="c" style="padding-top: 8px">
+        <a class="btn sec" href="plantilla/Plantilla_Cronograma.xlsx" download style="display: inline-flex; align-items: center; text-decoration: none">Descargar plantilla vacía</a>
+      </div>
+      <div id="resCrono"></div>
+      <div class="fila oculto" id="accionesCrono">
+        <button id="btnImportar" class="btn" type="button">Cargar cronograma</button>
+        <button id="btnForzar" class="btn sec oculto" type="button">Cargar igual, sin las celdas con error</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Celulares -->
+  <section id="sCel" class="oculto">
+    <div class="tarjeta">
+      <h2>Celulares esperando aprobación</h2>
+      <p class="suave" style="margin: 0">Aprobá solo si el empleado está con vos o te avisó que se vinculó recién.</p>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Código</th><th>Pedido</th><th>Equipo</th><th></th></tr></thead><tbody id="tCel"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- Empleados -->
+  <section id="sEmp" class="oculto">
+    <div class="tarjeta">
+      <h2>Alta o cambio de empleado</h2>
+      <div class="fila" style="align-items: flex-end">
+        <label class="l">Código de facturación<input id="empCodigo" class="c"></label>
+        <label class="l">Apellido y nombre<input id="empNombre" class="c"></label>
+        <button id="btnAlta" class="btn" type="button">Guardar</button>
+      </div>
+      <div id="msgEmp" class="msg oculto"></div>
+    </div>
+    <div class="tarjeta">
+      <h2>Empleados</h2>
+      <div class="tabla"><table><thead><tr><th>Código</th><th>Nombre</th><th>Activo</th><th>PIN</th><th></th></tr></thead><tbody id="tEmp"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- Manual -->
+  <section id="sManual" class="oculto">
+    <div class="tarjeta">
+      <h2>Cargar una entrada a mano</h2>
+      <p class="suave" style="margin: 0">Para quien no pudo fichar (sin batería, sin datos). Queda marcada como manual.</p>
+      <div class="fila" style="align-items: flex-end">
+        <label class="l">Empleado<select id="manEmp" class="c"></select></label>
+        <label class="l">Fecha<input id="manFecha" class="c" type="date"></label>
+        <label class="l">Hora de llegada<input id="manHora" class="c" type="time"></label>
+        <label class="l" style="flex: 1; min-width: 200px">Motivo<input id="manNota" class="c" placeholder="Ej.: se quedó sin batería"></label>
+        <button id="btnManual" class="btn" type="button">Guardar</button>
+      </div>
+      <div id="msgManual" class="msg oculto"></div>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section id="sCierre" class="oculto">
+    <div class="tarjeta">
+      <h2>Cerrar un mes</h2>
+      <p class="suave" style="margin: 0">Copia los fichajes y el cronograma del mes a un archivo aparte en Drive ("Asistencia QR - Meses cerrados") y los saca del sistema para arrancar de cero. Las selfies quedan en su carpeta del mes. Solo se puede cerrar un mes que ya terminó.</p>
+      <div class="fila"><input id="mesCierre" class="c" type="month" aria-label="Mes a cerrar"><button id="btnCierre" class="btn peligro" type="button">Cerrar mes</button></div>
+      <div id="msgCierre" class="msg oculto"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<dialog id="dlgFoto"><img id="imgFoto" alt="Selfie del fichaje"><div class="fila" style="justify-content: flex-end; margin-top: 12px"><button class="btn sec" type="button" onclick="this.closest('dialog').close()">Cerrar</button></div></dialog>
+
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script>
+(function () {
+  var A = window.Asistencia;
+  var $ = function (id) { return document.getElementById(id); };
+  var clave = A.leer('adminKey');
+  var empleados = [];
+  var cronoLeido = null;
+
+  function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function chip(e) { return '<span class="chip ' + esc(String(e).replace(/ /g, '-')) + '">' + esc(e) + '</span>'; }
+  function msg(id, tipo, texto) { var m = $(id); m.className = 'msg ' + tipo; m.textContent = texto; m.classList.toggle('oculto', !texto); }
+  function admin(accion, datos) {
+    return A.api(accion, Object.assign({ adminKey: clave }, datos || {})).then(function (r) {
+      if (!r.ok && /administrador/.test(r.error || '')) { salir(); throw new Error(r.error); }
+      return r;
+    });
+  }
+  function fallo(e) { msg('msgGlobal', 'error', e.message || String(e)); }
+  function mesActual() { return A.hoyISO().slice(0, 7); }
+
+  // ---------- Login
+  function entrar() {
+    $('vLogin').classList.add('oculto'); $('vApp').classList.remove('oculto');
+    $('estacion').textContent = (A.cfg.ESTACION_NOMBRE || 'Asistencia');
+    $('fechaDia').value = A.hoyISO();
+    $('mesResumen').value = mesActual();
+    $('manFecha').value = A.hoyISO();
+    var d = new Date(); d.setDate(0);
+    $('mesCierre').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    cargarDia(); cargarPendientes(); cargarEmpleados();
+  }
+  function salir() { A.borrar('adminKey'); clave = null; $('vApp').classList.add('oculto'); $('vLogin').classList.remove('oculto'); }
+  $('btnEntrar').addEventListener('click', function () {
+    clave = $('clave').value.trim();
+    if (!clave) return;
+    A.api('pendientes', { adminKey: clave }).then(function (r) {
+      if (!r.ok) { msg('errLogin', 'error', r.error); return; }
+      A.guardar('adminKey', clave); entrar();
+    }).catch(function (e) { msg('errLogin', 'error', e.message); });
+  });
+  $('btnSalir').addEventListener('click', salir);
+
+  // ---------- Navegación
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('nav button').forEach(function (x) { x.removeAttribute('aria-current'); });
+      b.setAttribute('aria-current', 'page');
+      document.querySelectorAll('main section').forEach(function (s) { s.classList.toggle('oculto', s.id !== b.dataset.sec); });
+      msg('msgGlobal', 'error', '');
+      if (b.dataset.sec === 'sMes') cargarMes();
+      if (b.dataset.sec === 'sCel') cargarPendientes();
+      if (b.dataset.sec === 'sEmp') cargarEmpleados();
+    });
+  });
+
+  // ---------- Día
+  function cargarDia() {
+    var f = $('fechaDia').value || A.hoyISO();
+    $('tituloDia').textContent = 'Llegadas del ' + A.fechaLarga(f);
+    $('tDia').innerHTML = '<tr><td colspan="7" class="suave">Cargando…</td></tr>';
+    admin('dia', { fecha: f }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      var c = { 'Temprano': 0, 'A horario': 0, 'Tarde': 0, 'No vino': 0, 'Sin fichar': 0, 'Pendiente': 0 };
+      r.filas.forEach(function (x) { if (x.estado in c) c[x.estado]++; });
+      var faltan = c['No vino'] + c['Sin fichar'];
+      $('kpisDia').innerHTML = [['Temprano', c['Temprano'], '#1D4ED8'], ['A horario', c['A horario'], '#15803D'], ['Tarde', c['Tarde'], '#C2410C'], ['Falta fichar', faltan, '#0F172A'], ['Todavía no entran', c['Pendiente'], '#475569']]
+        .map(function (k) { return '<div class="kpi"><b style="color:' + k[2] + '">' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join('');
+      $('tDia').innerHTML = r.filas.length ? r.filas.map(function (x) {
+        var dif = x.diferenciaMin === '' ? '' : (x.diferenciaMin > 0 ? '+' : '') + x.diferenciaMin;
+        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td>' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td>' + (x.selfieId ? '<button class="link" data-foto="' + esc(x.selfieId) + '" type="button">Ver</button>' : '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="suave">No hay turnos cargados para ese día. ¿Subiste el cronograma del mes?</td></tr>';
+    }).catch(fallo);
+  }
+  $('btnDia').addEventListener('click', cargarDia);
+  $('fechaDia').addEventListener('change', cargarDia);
+  $('tDia').addEventListener('click', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-foto');
+    if (!id) return;
+    e.target.textContent = 'Cargando…';
+    admin('selfie', { id: id }).then(function (r) {
+      e.target.textContent = 'Ver';
+      if (!r.ok) throw new Error(r.error);
+      $('imgFoto').src = r.dataUrl; $('dlgFoto').showModal();
+    }).catch(function (err) { e.target.textContent = 'Ver'; fallo(err); });
+  });
+
+  // ---------- Mes
+  var ultimoMes = [];
+  function cargarMes() {
+    var p = ($('mesResumen').value || mesActual()).split('-');
+    $('tMes').innerHTML = '<tr><td colspan="8" class="suave">Cargando…</td></tr>';
+    admin('resumenMes', { mes: +p[1], anio: +p[0] }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      ultimoMes = r.empleados;
+      $('tMes').innerHTML = r.empleados.length ? r.empleados.map(function (x) {
+        return '<tr><td><b>' + esc(x.nombre) + '</b></td><td class="n">' + x.diasConTurno + '</td><td class="n">' + x.temprano + '</td><td class="n">' + x.aHorario + '</td><td class="n" style="' + (x.tarde ? 'color:#9A3412;font-weight:700' : '') + '">' + x.tarde + '</td><td class="n" style="' + (x.faltas ? 'font-weight:700' : '') + '">' + x.faltas + '</td><td class="n">' + x.promedioTardeMin + '</td><td class="n">' + x.sinTurno + '</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="suave">Sin datos para ese mes.</td></tr>';
+    }).catch(fallo);
+  }
+  $('btnMes').addEventListener('click', cargarMes);
+  $('btnCsv').addEventListener('click', function () {
+    var filas = [['Empleado', 'Código', 'Días con turno', 'Temprano', 'A horario', 'Tarde', 'Faltas', 'Demora promedio', 'Sin turno']].concat(ultimoMes.map(function (x) { return [x.nombre, x.codigo, x.diasConTurno, x.temprano, x.aHorario, x.tarde, x.faltas, x.promedioTardeMin, x.sinTurno]; }));
+    var csv = '﻿' + filas.map(function (f) { return f.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'asistencia-' + ($('mesResumen').value || mesActual()) + '.csv';
+    a.click();
+  });
+
+  // ---------- Cronograma: se lee el Excel acá y se manda al sistema
+  function leerExcel(buf) {
+    var wb = XLSX.read(buf, { type: 'array' });
+    var hoja = wb.Sheets['Cronograma'] || wb.Sheets[wb.SheetNames[0]];
+    var m = XLSX.utils.sheet_to_json(hoja, { header: 1, raw: true, defval: null });
+    var valor = function (fila, col) { return m[fila] && m[fila][col] !== undefined ? m[fila][col] : null; };
+    var datos = { mes: valor(2, 1), anio: valor(3, 1), filas: [] };
+    var ini = -1;
+    for (var i = 0; i < m.length; i++) { var t = String(valor(i, 0) || '').toLowerCase(); if (t.indexOf('código') === 0 || t.indexOf('codigo') === 0 || t === 'legajo') { ini = i + 2; break; } }
+    if (ini < 0) throw new Error('No encontré la tabla del cronograma. ¿Es el archivo de la plantilla?');
+    for (var r = ini; r < m.length; r++) {
+      var nombre = valor(r, 1);
+      if (nombre && /^cobertura/i.test(String(nombre))) break;
+      var dias = []; for (var d = 0; d < 31; d++) dias.push(valor(r, 2 + d));
+      var codigo = valor(r, 0);
+      if (codigo === null && !nombre && !dias.some(function (x) { return x !== null && String(x).trim() !== ''; })) continue;
+      datos.filas.push({ codigo: codigo === null ? '' : String(codigo), nombre: nombre ? String(nombre) : '', dias: dias.map(function (x) { return x === null ? null : String(x); }) });
+    }
+    return datos;
+  }
+  $('archivoCrono').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    $('resCrono').innerHTML = ''; $('accionesCrono').classList.add('oculto'); cronoLeido = null;
+    if (!f) return;
+    var lector = new FileReader();
+    lector.onload = function () {
+      try {
+        cronoLeido = leerExcel(new Uint8Array(lector.result));
+        $('resCrono').innerHTML = '<div class="msg info">Leí <b>' + cronoLeido.filas.length + ' empleados</b> para <b>' + esc(cronoLeido.mes) + '/' + esc(cronoLeido.anio) + '</b>. Tocá "Cargar cronograma" para revisarlo y cargarlo.</div>';
+        $('accionesCrono').classList.remove('oculto'); $('btnForzar').classList.add('oculto');
+      } catch (e) { $('resCrono').innerHTML = '<div class="msg error">' + esc(e.message) + '</div>'; }
+    };
+    lector.readAsArrayBuffer(f);
+  });
+  function importar(forzar) {
+    if (!cronoLeido) return;
+    $('btnImportar').disabled = true; $('btnForzar').disabled = true;
+    admin('importarCronograma', { datos: cronoLeido, forzar: !!forzar }).then(function (r) {
+      $('btnImportar').disabled = false; $('btnForzar').disabled = false;
+      var errores = (r.errores || []).map(function (e) { return '<tr><td>' + esc(e.nombre) + '</td><td>' + (e.dia ? 'Día ' + e.dia : '') + '</td><td><b>' + esc(e.valor) + '</b></td><td>' + esc(e.motivo) + '</td></tr>'; }).join('');
+      var tabla = errores ? '<div class="tabla"><table><thead><tr><th>Empleado</th><th>Día</th><th>Escrito</th><th>Problema</th></tr></thead><tbody>' + errores + '</tbody></table></div>' : '';
+      if (r.ok) {
+        $('resCrono').innerHTML = '<div class="msg ok">Cronograma cargado: ' + r.asignaciones + ' turnos.' + (errores ? ' Quedaron afuera estas celdas:' : '') + '</div>' + tabla;
+        $('accionesCrono').classList.add('oculto');
+      } else if (r.errores) {
+        $('resCrono').innerHTML = '<div class="msg error">Celdas para revisar: ' + r.errores.length + '. Corregilas en el Excel y volvé a subirlo, o cargalo igual sin esas celdas.</div>' + tabla;
+        $('btnForzar').classList.remove('oculto');
+      } else throw new Error(r.error);
+    }).catch(function (e) { $('btnImportar').disabled = false; $('btnForzar').disabled = false; fallo(e); });
+  }
+  $('btnImportar').addEventListener('click', function () { importar(false); });
+  $('btnForzar').addEventListener('click', function () { importar(true); });
+
+  // ---------- Celulares
+  function cargarPendientes() {
+    admin('pendientes').then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      $('badgePend').textContent = r.dispositivos.length ? '(' + r.dispositivos.length + ')' : '';
+      $('tCel').innerHTML = r.dispositivos.length ? r.dispositivos.map(function (d) {
+        return '<tr><td><b>' + esc(d.nombre) + '</b></td><td>' + esc(d.codigoEmpleado) + '</td><td>' + esc(d.creado) + '</td><td class="suave" style="max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(d.descripcion) + '</td><td><div class="fila"><button class="btn" data-aprobar="' + esc(d.id) + '" type="button">Aprobar</button><button class="btn sec" data-rechazar="' + esc(d.id) + '" type="button">Rechazar</button></div></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="suave">No hay celulares esperando.</td></tr>';
+    }).catch(fallo);
+  }
+  $('tCel').addEventListener('click', function (e) {
+    var a = e.target.getAttribute('data-aprobar'), r = e.target.getAttribute('data-rechazar');
+    if (!a && !r) return;
+    e.target.disabled = true;
+    admin(a ? 'aprobar' : 'rechazar', { id: a || r }).then(function (x) { if (!x.ok) throw new Error(x.error); cargarPendientes(); }).catch(fallo);
+  });
+
+  // ---------- Empleados
+  function cargarEmpleados() {
+    admin('empleados').then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      empleados = r.empleados;
+      $('tEmp').innerHTML = empleados.map(function (e) {
+        return '<tr><td>' + esc(e.codigo) + '</td><td><b>' + esc(e.nombre) + '</b></td><td>' + esc(e.activo) + '</td><td>' + (e.tienePin ? 'Sí' : 'Todavía no') + '</td><td><div class="fila">' +
+          (e.tienePin ? '<button class="link" data-pin="' + esc(e.codigo) + '" type="button">Reiniciar PIN</button>' : '') +
+          '<button class="link" data-activo="' + esc(e.codigo) + '" type="button">' + (e.activo === 'No' ? 'Reactivar' : 'Dar de baja') + '</button></div></td></tr>';
+      }).join('');
+      $('manEmp').innerHTML = empleados.filter(function (e) { return e.activo !== 'No'; }).map(function (e) { return '<option value="' + esc(e.codigo) + '">' + esc(e.nombre) + ' (' + esc(e.codigo) + ')</option>'; }).join('');
+    }).catch(fallo);
+  }
+  $('btnAlta').addEventListener('click', function () {
+    var c = $('empCodigo').value.trim(), n = $('empNombre').value.trim();
+    if (!c || !n) { msg('msgEmp', 'error', 'Completá código y nombre.'); return; }
+    admin('altaEmpleado', { codigo: c, nombre: n }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      msg('msgEmp', 'ok', r.creado ? 'Empleado dado de alta. Ya se puede vincular y aparecer en el cronograma.' : 'Datos actualizados.');
+      $('empCodigo').value = ''; $('empNombre').value = ''; cargarEmpleados();
+    }).catch(function (e) { msg('msgEmp', 'error', e.message); });
+  });
+  $('tEmp').addEventListener('click', function (e) {
+    var pin = e.target.getAttribute('data-pin'), act = e.target.getAttribute('data-activo');
+    var emp = empleados.filter(function (x) { return x.codigo === (pin || act); })[0];
+    if (!emp) return;
+    if (pin && !confirm('¿Reiniciar el PIN de ' + emp.nombre + '? La próxima vez que vincule un celular elige uno nuevo.')) return;
+    var datos = { codigo: emp.codigo, nombre: emp.nombre, activo: emp.activo };
+    if (pin) datos.reiniciarPin = true; else datos.activo = emp.activo === 'No' ? 'Sí' : 'No';
+    admin('altaEmpleado', datos).then(function (r) { if (!r.ok) throw new Error(r.error); cargarEmpleados(); }).catch(fallo);
+  });
+
+  // ---------- Carga manual
+  $('btnManual').addEventListener('click', function () {
+    admin('cargaManual', { codigo: $('manEmp').value, fecha: $('manFecha').value, hora: $('manHora').value, nota: $('manNota').value.trim() || 'Carga manual' }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      msg('msgManual', 'ok', 'Guardado: ' + r.registro.nombre + ' a las ' + r.registro.hora + ' (' + r.registro.estado + ').');
+      $('manNota').value = '';
+    }).catch(function (e) { msg('msgManual', 'error', e.message); });
+  });
+
+  // ---------- Cierre de mes
+  $('btnCierre').addEventListener('click', function () {
+    var v = $('mesCierre').value; if (!v) return;
+    var p = v.split('-');
+    if (!confirm('¿Cerrar ' + v + '? Se copia todo a un archivo aparte en Drive y se borra del sistema.')) return;
+    this.disabled = true; var b = this;
+    admin('cerrarMes', { mes: +p[1], anio: +p[0] }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) throw new Error(r.error);
+      $('msgCierre').className = 'msg ok';
+      $('msgCierre').innerHTML = 'Mes cerrado: ' + r.registros + ' fichajes archivados. <a href="' + esc(r.url) + '" target="_blank" rel="noopener">Abrir el archivo</a>';
+    }).catch(function (e) { b.disabled = false; msg('msgCierre', 'error', e.message); });
+  });
+
+  if (clave) entrar();
+})();
+</script>
+</body>
+</html>

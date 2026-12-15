@@ -5,3 +5,4 @@ backend/EmpleadosIniciales.js
 *.xlsx
 .DS_Store
 capturas/
+!docs/plantilla/*.xlsx

@@ -64,6 +64,9 @@ test('circuito completo: importar, vincular, aprobar, fichar, ver el día, cerra
   const dia = g.llamar({ accion: 'dia', adminKey: admin, fecha: '2026-12-01' });
   const por = Object.fromEntries(dia.filas.map((f) => [f.nombre, f]));
   assert.strictEqual(por['Empleado Tres'].estado, 'A horario');
+  const foto = g.llamar({ accion: 'selfie', adminKey: admin, id: por['Empleado Tres'].selfieId });
+  assert.strictEqual(foto.dataUrl, SELFIE);
+  assert.strictEqual(g.llamar({ accion: 'selfie', adminKey: admin, id: 'otro' }).ok, false);
   assert.strictEqual(por['Empleado Cuatro'].estado, 'Sin fichar');
 
   // Carga manual para el código 2 (2TM 06:00) a las 06:20 → Tarde

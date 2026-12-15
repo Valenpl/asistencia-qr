@@ -21,7 +21,8 @@ var ACCIONES_ADMIN = {
   dia: accionDia_,
   resumenMes: accionResumenMes_,
   cargaManual: accionCargaManual_,
-  cerrarMes: accionCerrarMes_
+  cerrarMes: accionCerrarMes_,
+  selfie: accionSelfie_
 };
 
 function doGet() {
@@ -375,4 +376,13 @@ function copiarA_(libro, nombre, filas) {
   var datos = [cols].concat(filas.map(function (o) { return cols.map(function (c) { return comoTexto_(o[c]); }); }));
   h.getRange(1, 1, datos.length, cols.length).setValues(datos);
   h.setFrozenRows(1);
+}
+
+/** Devuelve la selfie como data URL para verla en el portal (las fotos quedan privadas en el Drive de la empresa). */
+function accionSelfie_(req) {
+  if (!req.id) return { ok: false, error: 'Falta la foto.' };
+  var esDelSistema = leer_('Registros').some(function (r) { return r.selfieId === req.id; });
+  if (!esDelSistema) return { ok: false, error: 'Foto no encontrada.' };
+  var blob = DriveApp.getFileById(req.id).getBlob();
+  return { ok: true, dataUrl: 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes()) };
 }

@@ -2,7 +2,9 @@
 
 Registro de entrada del personal de playa. Cada empleado escanea con su celular el QR de la pantalla de la estación, se saca una selfie y el sistema compara la hora con su turno del cronograma.
 
-**Estado:** pasos 1 a 3 de 5 (backend, pantalla del QR y web del empleado). Faltan el portal del encargado y los avisos.
+**Estado:** pasos 1 a 4 de 5 (backend, pantalla del QR, web del empleado y portal del encargado). Falta el paso 5: avisos del turno.
+
+👉 **Para instalarlo seguí [INSTALACION.md](INSTALACION.md).**
 
 ## Cómo funciona
 
@@ -28,12 +30,16 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 | `backend/Setup.js` | `setup()`: crea hojas, carpetas y claves. |
 | `backend/EmpleadosIniciales.example.js` | Modelo de la lista de empleados (la real no se sube). |
 | `docs/index.html` | Web del empleado: vincular el celular, selfie automática con cuenta regresiva, resultado y tarea del día. |
+| `docs/admin.html` | Portal del encargado: llegadas del día con selfies, resumen del mes (CSV), subir cronograma, aprobar celulares, empleados, carga manual y cierre de mes. |
+| `docs/plantilla/Plantilla_Cronograma.xlsx` | Plantilla vacía del cronograma (sin datos reales). |
 | `docs/pantalla.html` | Pantalla de la estación: QR que cambia cada 30 s, reloj y pasos. |
 | `docs/config.js` | URL de la web app. **Lo único que hay que editar.** |
-| `docs/vendor/qrcode.js` | Generador de QR (qrcode-generator, MIT). |
+| `docs/vendor/` | Generador de QR (qrcode-generator, MIT) y lector de Excel (SheetJS 0.18.5, Apache-2.0). |
 | `test/` | Pruebas de la lógica, del circuito completo con Apps Script simulado y de las páginas en navegador. |
 
 ## Puesta en marcha (una sola vez)
+
+Resumen; el paso a paso detallado está en [INSTALACION.md](INSTALACION.md).
 
 1. Con la cuenta de Google de la empresa, crear una planilla nueva: **Asistencia QR - [estación]**.
 2. En la planilla: **Extensiones → Apps Script**. Copiar el ID del proyecto (Configuración del proyecto → ID de la secuencia de comandos).
@@ -74,6 +80,7 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | `dia` | Encargado | `adminKey`, `fecha?` (AAAA-MM-DD) | quién tenía que venir, a qué hora llegó, quién falta |
 | `resumenMes` | Encargado | `adminKey`, `mes`, `anio` | por empleado: temprano, a horario, tarde, faltas, demora promedio |
 | `cargaManual` | Encargado | `adminKey`, `codigo`, `fecha`, `hora`, `nota` | registro marcado como manual |
+| `selfie` | Encargado | `adminKey`, `id` (selfieId de un registro) | `dataUrl` (la foto) |
 | `cerrarMes` | Encargado | `adminKey`, `mes`, `anio` | URL del archivo del mes |
 
 ## Códigos del cronograma

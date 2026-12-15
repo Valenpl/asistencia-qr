@@ -45,11 +45,11 @@ function crearCarpeta(nombre) {
   c.getId = () => c.id;
   c.createFolder = (n) => { const x = crearCarpeta(n); c.carpetas.push(x); entorno.carpetas[x.id] = x; return x; };
   c.getFoldersByName = (n) => { const l = c.carpetas.filter((x) => x.nombre === n); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; };
-  c.createFile = (blob) => { const f = { id: crypto.randomUUID(), blob }; c.archivos.push(f); return { getId: () => f.id }; };
+  c.createFile = (blob) => { const f = { id: crypto.randomUUID(), blob }; c.archivos.push(f); entorno.archivos[f.id] = f; return { getId: () => f.id }; };
   return c;
 }
 
-const entorno = { carpetas: {} };
+const entorno = { carpetas: {}, archivos: {} };
 
 function crearEntorno(ahoraInicial) {
   let ahora = ahoraInicial;
@@ -75,6 +75,7 @@ function crearEntorno(ahoraInicial) {
       computeHmacSha256Signature: (txt, clave) => firmar(crypto.createHmac('sha256', clave).update(txt).digest()),
       getUuid: () => crypto.randomUUID(),
       base64Decode: (s) => firmar(Buffer.from(s, 'base64')),
+      base64Encode: (b) => Buffer.from(b.map((x) => x & 255)).toString('base64'),
       newBlob: (bytes, tipo, nombre) => ({ bytes, tipo, nombre }),
       formatDate: (d, tz, fmt) => {
         const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
@@ -85,7 +86,7 @@ function crearEntorno(ahoraInicial) {
     DriveApp: {
       createFolder: (n) => { const c = crearCarpeta(n); entorno.carpetas[c.id] = c; return c; },
       getFolderById: (id) => entorno.carpetas[id],
-      getFileById: () => ({ moveTo: () => {} })
+      getFileById: (id) => ({ moveTo: () => {}, getBlob: () => { const f = entorno.archivos[id]; return { getContentType: () => f.blob.tipo, getBytes: () => f.blob.bytes }; } })
     },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ setMimeType: () => ({ contenido: s }) }) },
     Session: { getScriptTimeZone: () => 'America/Argentina/Buenos_Aires' }
