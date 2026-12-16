@@ -153,3 +153,31 @@ test('inicio trae todo junto y la caché de empleados se actualiza al cambiar', 
   g.ctx.onEdit({ range: { getSheet: () => h } });
   assert.ok(g.llamar({ accion: 'vincular', codigo: '41', pin: '1234' }).ok);
 });
+
+test('seguridad: baja de empleado, reinicio de PIN y límite de intentos', () => {
+  const g = crearEntorno(art('2026-12-10', '10:00'));
+  g.ctx.setup();
+  const admin = g.props.ADMIN_KEY;
+  const token = g.llamar({ accion: 'vincular', codigo: '3', pin: '1234' }).token;
+  const id = g.llamar({ accion: 'pendientes', adminKey: admin }).dispositivos[0].id;
+  g.llamar({ accion: 'aprobar', adminKey: admin, id });
+  assert.strictEqual(g.llamar({ accion: 'celulares', adminKey: admin }).dispositivos.length, 1);
+
+  // Reiniciar el PIN desvincula el celular viejo
+  const r = g.llamar({ accion: 'altaEmpleado', adminKey: admin, codigo: '3', nombre: 'Empleado Tres', reiniciarPin: true });
+  assert.strictEqual(r.celularesDadosDeBaja, 1);
+  const qr = g.llamar({ accion: 'qr', pantallaKey: g.props.PANTALLA_KEY });
+  assert.match(g.llamar({ accion: 'fichar', token, w: qr.w, t: qr.t, selfie: SELFIE }).error, /dado de baja/);
+
+  // Empleado dado de baja no puede fichar aunque tenga un celular aprobado
+  const t2 = g.llamar({ accion: 'vincular', codigo: '4', pin: '1111' }).token;
+  g.llamar({ accion: 'aprobar', adminKey: admin, id: g.llamar({ accion: 'pendientes', adminKey: admin }).dispositivos[0].id });
+  g.llamar({ accion: 'altaEmpleado', adminKey: admin, codigo: '4', nombre: 'Empleado Cuatro', activo: 'No' });
+  assert.ok(!g.llamar({ accion: 'fichar', token: t2, w: qr.w, t: qr.t, selfie: SELFIE }).ok);
+  assert.strictEqual(g.llamar({ accion: 'estadoDispositivo', token: t2 }).estado, 'baja');
+
+  // 5 PIN incorrectos bloquean ese código
+  g.llamar({ accion: 'vincular', codigo: '2', pin: '1111' });
+  for (let i = 0; i < 5; i++) assert.match(g.llamar({ accion: 'vincular', codigo: '2', pin: '9999' }).error, /PIN incorrecto/);
+  assert.match(g.llamar({ accion: 'vincular', codigo: '2', pin: '1111' }).error, /Demasiados intentos/);
+});

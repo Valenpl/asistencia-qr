@@ -17,6 +17,7 @@ var ACCIONES_ADMIN = {
   rechazar: accionRechazar_,
   panel: accionPanel_,
   inicio: accionInicio_,
+  celulares: accionCelulares_,
   empleados: accionEmpleados_,
   altaEmpleado: accionAltaEmpleado_,
   importarCronograma: accionImportarCronograma_,
@@ -110,17 +111,24 @@ function accionQr_(req) {
 
 // ---------- Empleado
 
+var MAX_INTENTOS_PIN = 5;   // después se bloquea 15 minutos para ese código
+
 function accionVincular_(req) {
   return conLock_(function () {
     var emp = empleado_(req.codigo, true);
     if (!emp || emp.activo === 'No') return { ok: false, error: 'No encontramos ese código de empleado.' };
     if (!pinValido(req.pin)) return { ok: false, error: 'El PIN tiene que ser de 4 números.' };
+    var cache = CacheService.getScriptCache(), claveIntentos = 'pin:' + emp.codigo.toUpperCase();
+    var intentos = parseInt(cache.get(claveIntentos), 10) || 0;
+    if (intentos >= MAX_INTENTOS_PIN) return { ok: false, error: 'Demasiados intentos con PIN incorrecto. Probá de nuevo en 15 minutos o pedile al encargado que reinicie el PIN.' };
     var ph = hashPin_(emp.codigo, req.pin);
     if (!emp.pinHash) {
       actualizar_('Empleados', emp._fila, { pinHash: ph });
     } else if (emp.pinHash !== ph) {
+      cache.put(claveIntentos, String(intentos + 1), 900);
       return { ok: false, error: 'PIN incorrecto. Si no lo recordás, pedile al encargado que lo reinicie.' };
     }
+    cache.remove(claveIntentos);
     var token = Utilities.getUuid() + Utilities.getUuid();
     var t = ahora_();
     agregar_('Dispositivos', {
@@ -134,6 +142,8 @@ function accionVincular_(req) {
 function accionEstadoDispositivo_(req) {
   var d = dispositivoPorToken_(req.token);
   if (!d) return { ok: false, error: 'Este celular no está vinculado.' };
+  var emp = empleado_(d.codigoEmpleado);
+  if (!emp || emp.activo === 'No') return { ok: true, estado: 'baja', nombre: d.nombre, codigo: d.codigoEmpleado };
   var res = { ok: true, estado: d.estado, nombre: d.nombre, codigo: d.codigoEmpleado };
   if (d.estado === 'aprobado') res.proximoTurno = proximoTurno_(d.codigoEmpleado);
   return res;
@@ -156,6 +166,8 @@ function accionFichar_(req) {
     var d = dispositivoPorToken_(req.token);
     if (!d) return { ok: false, error: 'Este celular no está vinculado.' };
     if (d.estado !== 'aprobado') return { ok: false, error: d.estado === 'pendiente' ? 'Tu celular todavía no fue aprobado por el encargado.' : 'Este celular fue dado de baja.' };
+    var emp = empleado_(d.codigoEmpleado);
+    if (!emp || emp.activo === 'No') return { ok: false, error: 'Estás dado de baja en el sistema. Hablá con el encargado.' };
 
     var t = ahora_();
     var qr = validarQr(req.t, req.w, prop_('ESTACION'), prop_('QR_SECRET'), t.ms, hmacGas_);
@@ -209,6 +221,20 @@ function accionPendientes_() {
   return { ok: true, dispositivos: leer_('Dispositivos').filter(function (d) { return d.estado === 'pendiente'; }).map(sinInternos_) };
 }
 
+/** Celulares aprobados, para poder darlos de baja (celular perdido, cambio de equipo, empleado que se va). */
+function accionCelulares_() {
+  return { ok: true, dispositivos: leer_('Dispositivos').filter(function (d) { return d.estado === 'aprobado'; }).map(sinInternos_) };
+}
+
+/** Da de baja todos los celulares de un empleado. Devuelve cuántos. */
+function bajaCelularesDe_(codigo) {
+  var c = String(codigo).toUpperCase(), n = 0;
+  leer_('Dispositivos').filter(function (d) { return d.codigoEmpleado.toUpperCase() === c && d.estado !== 'baja'; }).forEach(function (d) {
+    actualizar_('Dispositivos', d._fila, { estado: 'baja' }); n++;
+  });
+  return n;
+}
+
 function accionAprobar_(req) { return cambiarEstadoDispositivo_(req.id, 'aprobado'); }
 function accionRechazar_(req) { return cambiarEstadoDispositivo_(req.id, 'baja'); }
 
@@ -238,8 +264,12 @@ function accionAltaEmpleado_(req) {
     if (!codigo || !nombre) return { ok: false, error: 'Faltan código o nombre.' };
     var e = empleado_(codigo, true);
     if (e) {
-      actualizar_('Empleados', e._fila, { nombre: nombre, activo: req.activo || 'Sí', pinHash: req.reiniciarPin ? '' : e.pinHash });
-      return { ok: true, actualizado: true };
+      var activo = req.activo || 'Sí';
+      actualizar_('Empleados', e._fila, { nombre: nombre, activo: activo, pinHash: req.reiniciarPin ? '' : e.pinHash });
+      // Reiniciar el PIN o dar de baja también desvincula sus celulares: el viejo deja de servir.
+      var celulares = (req.reiniciarPin || activo === 'No') ? bajaCelularesDe_(codigo) : 0;
+      if (req.reiniciarPin) CacheService.getScriptCache().remove('pin:' + codigo);
+      return { ok: true, actualizado: true, celularesDadosDeBaja: celulares };
     }
     agregar_('Empleados', { codigo: codigo, nombre: nombre, activo: 'Sí', alta: ahora_().fecha });
     return { ok: true, creado: true };

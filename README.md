@@ -18,6 +18,7 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 - **QR:** cambia cada 30 segundos (HMAC con un secreto del servidor). Se acepta el vigente y los dos anteriores, así que un QR escaneado sirve entre 60 y 90 segundos. Si el empleado escaneó antes de que le aprobaran el celular, la web descarta ese QR y le pide escanear de nuevo.
 - **Celular vinculado:** el empleado entra con su código de facturación y un PIN de 4 números. El celular queda pendiente hasta que el encargado lo aprueba. Se guarda solo el hash del token y del PIN.
 - **Estado de llegada:** 10 minutos antes o más es *Temprano*, hasta 5 minutos tarde es *A horario* y más de 5 es *Tarde*. Solo se registra la entrada, una por día.
+- **Seguridad:** 5 PIN incorrectos bloquean ese código 15 minutos. Reiniciar el PIN o dar de baja a un empleado desvincula sus celulares, y un empleado dado de baja no puede fichar.
 - **Caché:** las hojas Empleados y Turnos se guardan 10 minutos en la caché de Apps Script. Se borra sola cuando el sistema las cambia o cuando alguien edita esas hojas a mano.
 - **Cierre de mes:** copia registros y cronograma a un archivo aparte en Drive y limpia la planilla. Antes guarda los totales por empleado en la hoja `Historico`, así el panel del año sigue mostrando los meses cerrados.
 
@@ -74,7 +75,8 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | `estadoDispositivo` | Empleado | `token` | `estado`, `nombre`, `proximoTurno` |
 | `fichar` | Empleado | `token`, `w`, `t` (del QR), `selfie` (data URL jpeg) | `registro` con estado, diferencia y tarea |
 | `pendientes` | Encargado | `adminKey` | celulares a aprobar |
-| `aprobar` / `rechazar` | Encargado | `adminKey`, `id` | |
+| `aprobar` / `rechazar` | Encargado | `adminKey`, `id` | `rechazar` también da de baja un celular ya aprobado |
+| `celulares` | Encargado | `adminKey` | celulares aprobados |
 | `empleados` | Encargado | `adminKey` | lista |
 | `altaEmpleado` | Encargado | `adminKey`, `codigo`, `nombre`, `activo?`, `reiniciarPin?` | alta o actualización |
 | `importarCronograma` | Encargado | `adminKey`, `datos: { mes, anio, filas: [{ codigo, nombre, dias[31] }] }`, `forzar?` | errores o cantidad importada |

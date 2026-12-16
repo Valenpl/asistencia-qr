@@ -277,6 +277,11 @@
       <p class="suave" style="margin: 0">Aprobá solo si el empleado está con vos o te avisó que se vinculó recién.</p>
       <div class="tabla"><table><thead><tr><th>Empleado</th><th>Código</th><th>Pedido</th><th>Equipo</th><th></th></tr></thead><tbody id="tCel"></tbody></table></div>
     </div>
+    <div class="tarjeta">
+      <h2>Celulares habilitados</h2>
+      <p class="sub">Si alguien perdió o cambió el celular, o dejó de trabajar, dale de baja acá. Ese celular ya no puede fichar.</p>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Código</th><th>Aprobado</th><th>Equipo</th><th></th></tr></thead><tbody id="tCelOk"></tbody></table></div>
+    </div>
   </section>
 
   <!-- Empleados -->
@@ -394,7 +399,7 @@
     if (sec === 'sPanel' && !inicial) cargarPanel();
     if (sec === 'sHoy') cargarDia();
     if (sec === 'sMes') cargarMes();
-    if (sec === 'sCel') cargarPendientes();
+    if (sec === 'sCel') { cargarPendientes(); cargarHabilitados(); }
     if (sec === 'sEmp') cargarEmpleados();
     if (foco) setTimeout(function () { $(foco).focus(); }, 50);
   }
@@ -610,6 +615,20 @@
 
   // ---------- Celulares
   function cargarPendientes() { admin('pendientes').then(pintarPendientes).catch(fallo); }
+  function cargarHabilitados() {
+    admin('celulares').then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      $('tCelOk').innerHTML = r.dispositivos.length ? r.dispositivos.map(function (d) {
+        return '<tr><td><b>' + esc(d.nombre) + '</b></td><td>' + esc(d.codigoEmpleado) + '</td><td>' + esc(d.aprobado) + '</td><td class="suave" style="max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(d.descripcion) + '</td><td><button class="link" data-baja="' + esc(d.id) + '" data-nombre="' + esc(d.nombre) + '" type="button">Dar de baja</button></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="suave">Todavía no hay celulares habilitados.</td></tr>';
+    }).catch(fallo);
+  }
+  $('tCelOk').addEventListener('click', function (e) {
+    var id = e.target.getAttribute('data-baja');
+    if (!id || !confirm('¿Dar de baja el celular de ' + e.target.getAttribute('data-nombre') + '? Para volver a fichar tiene que vincularse de nuevo y que lo apruebes.')) return;
+    e.target.disabled = true;
+    admin('rechazar', { id: id }).then(function (x) { if (!x.ok) throw new Error(x.error); cargarHabilitados(); }).catch(fallo);
+  });
   function pintarPendientes(r) {
       if (!r.ok) throw new Error(r.error);
       $('badgePend').textContent = r.dispositivos.length ? r.dispositivos.length : '';
@@ -622,7 +641,7 @@
     var a = e.target.getAttribute('data-aprobar'), r = e.target.getAttribute('data-rechazar');
     if (!a && !r) return;
     e.target.disabled = true;
-    admin(a ? 'aprobar' : 'rechazar', { id: a || r }).then(function (x) { if (!x.ok) throw new Error(x.error); cargarPendientes(); }).catch(fallo);
+    admin(a ? 'aprobar' : 'rechazar', { id: a || r }).then(function (x) { if (!x.ok) throw new Error(x.error); cargarPendientes(); cargarHabilitados(); }).catch(fallo);
   });
 
   // ---------- Empleados
@@ -650,10 +669,15 @@
     var pin = e.target.getAttribute('data-pin'), act = e.target.getAttribute('data-activo');
     var emp = empleados.filter(function (x) { return x.codigo === (pin || act); })[0];
     if (!emp) return;
-    if (pin && !confirm('¿Reiniciar el PIN de ' + emp.nombre + '? La próxima vez que vincule un celular elige uno nuevo.')) return;
+    if (pin && !confirm('¿Reiniciar el PIN de ' + emp.nombre + '? También se desvincula su celular: tiene que escanear el QR, elegir un PIN nuevo y que lo apruebes.')) return;
+    if (act && emp.activo !== 'No' && !confirm('¿Dar de baja a ' + emp.nombre + '? No va a poder fichar y su celular queda desvinculado. Sus registros se conservan.')) return;
     var datos = { codigo: emp.codigo, nombre: emp.nombre, activo: emp.activo };
     if (pin) datos.reiniciarPin = true; else datos.activo = emp.activo === 'No' ? 'Sí' : 'No';
-    admin('altaEmpleado', datos).then(function (r) { if (!r.ok) throw new Error(r.error); cargarEmpleados(); }).catch(fallo);
+    admin('altaEmpleado', datos).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      msg('msgEmp', 'ok', emp.nombre + ': ' + (pin ? 'PIN reiniciado' : (datos.activo === 'No' ? 'dado de baja' : 'reactivado')) + (r.celularesDadosDeBaja ? ' y celular desvinculado.' : '.'));
+      cargarEmpleados();
+    }).catch(fallo);
   });
 
   // ---------- Carga manual
