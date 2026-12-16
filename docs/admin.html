@@ -19,10 +19,10 @@
     /* Peligro */
     --rojo: #B42318; --rojo-s: #FEE4E2; --rojo-b: #F1B9B3; --rojo-t: #912018;
     /* Estados: color, fondo suave, texto */
-    --temprano: #2563EB; --temprano-s: #DBEAFE; --temprano-t: #1E40AF;
+    --temprano: #0369A1; --temprano-s: #E0F2FE; --temprano-t: #075985;
     --horario: #16A34A; --horario-s: #DCFCE7; --horario-t: #166534;
-    --tarde: #EA580C; --tarde-s: #FFEDD5; --tarde-t: #9A3412;
-    --falta: #64748B; --falta-s: #E2E8F0; --falta-t: #334155;
+    --tarde: #B91C1C; --tarde-s: #FEE2E2; --tarde-t: #991B1B;
+    --falta: #27272A; --falta-s: #E4E4E7; --falta-t: #27272A;
     /* Letra: 6 tamaños, 3 grosores */
     --t1: 12px; --t2: 13px; --t3: 15px; --t4: 18px; --t5: 24px; --t6: 32px;
     /* Bordes */
@@ -141,7 +141,7 @@
 
   .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: var(--t2); font-weight: 600; white-space: nowrap; }
   .Temprano { background: var(--temprano-s); color: var(--temprano-t); } .A-horario { background: var(--horario-s); color: var(--horario-t); } .Tarde { background: var(--tarde-s); color: var(--tarde-t); }
-  .No-vino { background: var(--falta-s); color: var(--falta-t); } .Sin-fichar { background: var(--rojo-s); color: var(--rojo-t); } .Pendiente { background: transparent; color: var(--gris); border: 1px solid var(--n300); padding: 2px 9px; }
+  .No-vino { background: var(--falta-s); color: var(--falta-t); } .Sin-fichar { background: var(--falta-s); color: var(--falta-t); box-shadow: inset 0 0 0 1px #A1A1AA; } .Revisar { background: var(--acento-s); color: var(--acento-t); } .Pendiente { background: transparent; color: var(--gris); border: 1px solid var(--n300); padding: 2px 9px; }
   .Activo, .Vinculado { background: var(--horario-s); color: var(--horario-t); } .De-baja, .Sin-celular { background: var(--linea); color: var(--gris); }
   .Sin-turno-asignado, .Fichó-en-día-libre { background: transparent; color: var(--gris); border: 1px dashed var(--n300); padding: 2px 9px; }
   .msg { border-radius: var(--r); padding: 12px 14px; font-size: var(--t2); line-height: 1.45; }
@@ -160,7 +160,7 @@
   .ahora .cifras { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
   .ahora .cifra { background: var(--lado-2); border-radius: 999px; padding: 5px 12px; font-size: var(--t2); color: var(--lado-txt); }
   .ahora .cifra b { color: #fff; font-size: var(--t3); margin-right: 4px; }
-  .ahora .cifra.alerta { background: var(--rojo); color: #fff; }
+  .ahora .cifra.alerta { background: #fff; color: var(--tinta); } .ahora .cifra.alerta b { color: var(--tinta); }
   .ahora .btn { background: var(--acento); border-color: var(--acento); color: var(--lado); }
   .Fuera { background: var(--rojo-s); color: var(--rojo-t); }
   .dato { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--linea); padding: 9px 0; font-size: var(--t3); } .dato span { color: var(--gris); } .dato b { text-align: right; }
@@ -183,7 +183,7 @@
   .foto .sinfoto { display: grid; place-items: center; color: var(--gris); font-size: var(--t2); cursor: default; }
   .foto .pie { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: var(--t2); }
   .foto .pie .chip { align-self: flex-start; }
-  .foto.marcada { outline: 3px solid var(--tarde); outline-offset: -1px; }
+  .foto.marcada { outline: 3px solid var(--acento); outline-offset: -1px; }
   .mail { border: 1px solid var(--linea); border-radius: var(--r-l); overflow: hidden; }
   .mail .cab { background: var(--n50); padding: 12px 16px; border-bottom: 1px solid var(--linea); font-size: var(--t2); color: var(--gris); display: flex; flex-direction: column; gap: 3px; }
   .mail .cuerpo { padding: 16px; font-size: var(--t3); line-height: 1.5; }
@@ -884,7 +884,7 @@
       var c = { 'Temprano': 0, 'A horario': 0, 'Tarde': 0, 'No vino': 0, 'Sin fichar': 0, 'Pendiente': 0, 'Justificada': 0 };
       r.filas.forEach(function (x) { if (x.estado in c) c[x.estado]++; });
       var pasado = f < A.hoyISO(), just = c['Justificada'] ? '+' + c['Justificada'] + ' justificada' + (c['Justificada'] > 1 ? 's' : '') : '';
-      var k4 = pasado ? ['No vino', c['No vino'] + c['Sin fichar'], 'var(--falta)', just] : ['Sin fichar', c['No vino'] + c['Sin fichar'], 'var(--rojo)', just];
+      var k4 = pasado ? ['No vino', c['No vino'] + c['Sin fichar'], 'var(--falta)', just] : ['Sin fichar', c['No vino'] + c['Sin fichar'], 'var(--falta)', just];
       var k5 = pasado ? ['Justificadas', c['Justificada'], 'var(--acento)'] : ['Por entrar', c['Pendiente'], 'var(--n300)'];
       $('kpisDia').innerHTML = [['Temprano', c['Temprano'], 'var(--temprano)'], ['A horario', c['A horario'], 'var(--horario)'], ['Tarde', c['Tarde'], 'var(--tarde)'], k4, k5]
         .map(function (k) { return '<div class="kpi" style="--c:' + k[2] + '"><span class="nom">' + k[0] + '</span><span class="num">' + k[1] + '</span>' + (k[3] ? '<span class="pct">' + k[3] + '</span>' : '') + '</div>'; }).join('');
@@ -892,7 +892,7 @@
         var acc = '';
         if (x.estado === 'No vino' || x.estado === 'Sin fichar') acc = '<div class="acciones"><button class="btn sec chico" data-just="' + i + '" type="button">Justificar</button></div>';
         else if (x.justificacion) acc = '<div class="acciones" style="align-items: center"><span class="suave">' + esc(x.justificacion.motivo) + (x.justificacion.certificado === 'Sí' ? ' · certificado' : '') + (x.justificacion.detalle ? ' · ' + esc(x.justificacion.detalle) : '') + '</span><button class="btn peligro-sec chico" data-quitar="' + i + '" type="button">Quitar</button></div>';
-        else if (x.revision) acc = '<span class="chip Tarde" title="' + esc(x.revision) + '">Selfie a revisar</span>';
+        else if (x.revision) acc = '<span class="chip Revisar" title="' + esc(x.revision) + '">Selfie a revisar</span>';
         var dif = x.diferenciaMin === '' ? '' : (x.diferenciaMin > 0 ? '+' : '') + x.diferenciaMin;
         return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td class="nw" title="' + esc(x.tarea || 'Refuerzo') + '">' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td class="n">' + (x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null ? esc(x.distanciaM) + ' m' : '') + '</td><td>' + (x.selfieId ? '<button class="btn sec chico" data-foto="' + esc(x.selfieId) + '" type="button">Ver foto</button>' : '') + '</td><td>' + acc + '</td></tr>';
       }).join('') : '<tr><td colspan="9" class="suave">' + (r.arranque && f < r.arranque ? 'Este día es anterior al arranque del sistema (' + esc(A.fechaLarga(r.arranque)) + '): no cuenta.' : 'No hay turnos cargados para ese día. ¿Subiste el cronograma del mes?') + '</td></tr>';

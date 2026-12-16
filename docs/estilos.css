@@ -5,9 +5,9 @@
   /* Marca */
   --acento: #F2A900; --acento-s: #4A3A0B; --acento-t: #FCD34D;
   /* Estados: fondo de pantalla completa, tono claro para números y barras */
-  --temprano: #1D4ED8; --horario: #15803D; --tarde: #C2410C; --falta: #475569;
-  --temprano-l: #93C5FD; --horario-l: #86EFAC; --tarde-l: #FDBA74; --falta-l: #94A3B8;
-  --temprano-s: #1E3A8A; --tarde-s: #7C2D12;
+  --temprano: #0369A1; --horario: #15803D; --tarde: #B91C1C; --falta: #3F3F46;
+  --temprano-l: #7DD3FC; --horario-l: #86EFAC; --tarde-l: #FCA5A5; --falta-l: #A1A1AA;
+  --temprano-s: #0C4A6E; --tarde-s: #7F1D1D;
   --error-s: #4A1414; --error-t: #FECACA; --ok-s: #14532D; --ok-t: #BBF7D0;
   /* Letra: 7 tamaños, 3 grosores (400, 600, 700) */
   --t1: 13px; --t2: 15px; --t3: 17px; --t4: 20px; --t5: 28px; --t6: 40px; --t7: 56px;
