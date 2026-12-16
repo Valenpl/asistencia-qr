@@ -1,0 +1,16 @@
+{
+  "name": "Fichaje · Asistencia",
+  "short_name": "Fichaje",
+  "description": "Tu turno, tus llegadas y el fichaje con QR.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17212B",
+  "theme_color": "#17212B",
+  "lang": "es-AR",
+  "icons": [
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

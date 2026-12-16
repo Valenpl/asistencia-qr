@@ -9,6 +9,7 @@ var ACCIONES_PUBLICAS = {
   vincular: accionVincular_,
   estadoDispositivo: accionEstadoDispositivo_,
   fichar: accionFichar_,
+  pulso: accionPulso_,
   reclamarQr: function (r) { return accionReclamarQr_(r); },
   verificarUbicacion: function (r) { return accionVerificarUbicacion_(r); },
   // Las de Mejoras.js van envueltas: en Apps Script el orden de carga de los archivos no está garantizado.
@@ -121,7 +122,25 @@ function accionQr_(req) {
   var v = ventanaQr(ms);
   var estacion = prop_('ESTACION');
   var vence = (v + 1) * VENTANA_QR_SEG * 1000;
-  return { ok: true, estacion: estacion, w: v, t: tokenQr(prop_('QR_SECRET'), estacion, v, hmacGas_), venceEnMs: vence - ms, ahoraMs: ms };
+  var p = pulsoPantalla_();
+  return { ok: true, estacion: estacion, w: v, t: tokenQr(prop_('QR_SECRET'), estacion, v, hmacGas_), venceEnMs: vence - ms, ahoraMs: ms,
+    actividad: p.actividad, ultimoFichaje: p.ultimoFichaje };
+}
+
+/**
+ * La pantalla del QR muestra "Entrada registrada" cuando alguien termina de fichar.
+ * Para no consultar todo el tiempo, solo pregunta seguido mientras hay alguien a mitad de fichaje
+ * (escaneó el QR en los últimos 3 minutos). No devuelve nombres.
+ */
+function pulsoPantalla_() {
+  var c = CacheService.getScriptCache();
+  return { actividad: !!c.get('pantalla:actividad'), ultimoFichaje: parseInt(c.get('pantalla:ultimo') || '0', 10) };
+}
+function marcarActividad_() { CacheService.getScriptCache().put('pantalla:actividad', '1', 180); }
+function accionPulso_(req) {
+  if (!req.pantallaKey || req.pantallaKey !== prop_('PANTALLA_KEY')) return { ok: false, error: 'Pantalla no autorizada.' };
+  var p = pulsoPantalla_();
+  return { ok: true, actividad: p.actividad, ultimoFichaje: p.ultimoFichaje, ahoraMs: Date.now() };
 }
 
 // ---------- Empleado
@@ -235,6 +254,7 @@ function registrarEntrada_(codigo, nombre, fecha, hora, fechaHora, origen, nota,
     reg.turno = a.valor; reg.estado = 'Fichó en día libre';
   }
   agregar_('Registros', reg);
+  if (origen === 'qr') CacheService.getScriptCache().put('pantalla:ultimo', String(Date.now()), 600);
   return reg;
 }
 
@@ -454,16 +474,43 @@ function accionPanel_(req) {
   var fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(req.fecha || '')) ? req.fecha : t.fecha;
   var periodo = req.periodo === 'mes' || req.periodo === 'anio' ? req.periodo : 'dia';
   var prefijo = periodo === 'dia' ? fecha : (periodo === 'mes' ? fecha.slice(0, 7) : fecha.slice(0, 4));
-  var res = resumenRango_(periodo === 'dia' ? fecha : prefijo + (periodo === 'mes' ? '-01' : '-01-01'),
-                          periodo === 'dia' ? fecha : prefijo + (periodo === 'mes' ? '-31' : '-12-31'));
+  var desde = periodo === 'dia' ? fecha : prefijo + (periodo === 'mes' ? '-01' : '-01-01');
+  var hasta = periodo === 'dia' ? fecha : prefijo + (periodo === 'mes' ? '-31' : '-12-31');
+  var res = resumenRango_(desde, hasta);
+  var serie = periodo === 'dia' ? [] : serieRango_(desde, hasta, periodo === 'mes' ? 10 : 7, periodo === 'anio' ? prefijo : '');
   if (periodo !== 'dia') sumarHistorico_(res, prefijo);
   var empleados = listaResumen_(res);
   var tot = { temprano: 0, aHorario: 0, tarde: 0, faltas: 0, sinTurno: 0, diasConTurno: 0, justificadas: 0 };
   empleados.forEach(function (e) { Object.keys(tot).forEach(function (c) { tot[c] += e[c]; }); });
   var pendientes = leer_('Dispositivos').filter(function (d) { return d.estado === 'pendiente'; }).length;
   var activos = leer_('Empleados').filter(function (e) { return e.activo !== 'No'; }).length;
-  return { ok: true, periodo: periodo, fecha: fecha, desde: prefijo, totales: tot, empleados: empleados,
+  return { ok: true, periodo: periodo, fecha: fecha, desde: prefijo, totales: tot, empleados: empleados, serie: serie,
     celularesPendientes: pendientes, empleadosActivos: activos };
+}
+
+/**
+ * Para el gráfico de tendencia: por día (largo 10) o por mes (largo 7) cuántos turnos hubo y cuántos llegaron a tiempo.
+ * En el año suma también los meses ya cerrados (hoja Historico).
+ */
+function serieRango_(desde, hasta, largo, anioHistorico) {
+  var t = ahora_(), por = {};
+  var dentro = function (f) { return f >= desde && f <= hasta && f <= t.fecha; };
+  var de = function (f) { var k = f.slice(0, largo); if (!por[k]) por[k] = { clave: k, aTiempo: 0, tarde: 0, faltas: 0 }; return por[k]; };
+  var fichado = {}, just = mapaJustificaciones_();
+  leer_('Registros').filter(function (r) { return dentro(r.fecha); }).forEach(function (r) {
+    fichado[r.codigoEmpleado.toUpperCase() + '|' + r.fecha] = true;
+    if (r.estado === 'Temprano' || r.estado === 'A horario') de(r.fecha).aTiempo++;
+    else if (r.estado === 'Tarde') de(r.fecha).tarde++;
+  });
+  leer_('Cronograma').filter(function (a) { return dentro(a.fecha) && a.fecha < t.fecha && a.ficha === 'true'; }).forEach(function (a) {
+    var k = a.codigoEmpleado.toUpperCase() + '|' + a.fecha;
+    if (!fichado[k] && !just[k]) de(a.fecha).faltas++;
+  });
+  if (anioHistorico) leer_('Historico').filter(function (h) { return h.mes.indexOf(anioHistorico) === 0; }).forEach(function (h) {
+    var x = de(h.mes + '-01');
+    x.aTiempo += (parseInt(h.temprano, 10) || 0) + (parseInt(h.aHorario, 10) || 0); x.tarde += parseInt(h.tarde, 10) || 0; x.faltas += parseInt(h.faltas, 10) || 0;
+  });
+  return Object.keys(por).sort().map(function (k) { return por[k]; });
 }
 
 /** Para quien no pudo fichar (sin celular, sin batería): queda marcado como manual. */

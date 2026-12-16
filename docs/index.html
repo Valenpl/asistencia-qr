@@ -6,6 +6,11 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#17212B">
 <title>Fichaje</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fichaje">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +23,21 @@
   .resultado .hora { font-size: var(--t7); font-weight: 700; letter-spacing: -.02em; }
   .caja-osc { background: rgba(0,0,0,.18); border-radius: var(--r-l); padding: 18px 28px; display: flex; flex-direction: column; gap: 4px; min-width: 240px; }
   .tarea { width: 100%; max-width: 440px; background: #fff; color: var(--fondo); border-radius: var(--r-l); padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
-  .check { width: 96px; height: 96px; border-radius: 999px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; }
+  .check { width: 96px; height: 96px; border-radius: 999px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; animation: pop .45s cubic-bezier(.2,1.4,.4,1) both; }
+  .check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: trazo .4s .25s ease-out forwards; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes trazo { to { stroke-dashoffset: 0; } }
+  .racha { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,0,0,.25); border-radius: 999px; padding: 8px 16px; font-weight: 600; animation: pop .4s ease both; }
+  .racha svg { width: 20px; height: 20px; fill: var(--acento); }
+  .instalar { display: flex; gap: 14px; align-items: center; }
+  .instalar img { width: 48px; height: 48px; border-radius: 12px; flex: 0 0 48px; }
+  .instalar .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .instalar .txt b { font-size: var(--t2); } .instalar .txt span { font-size: var(--t1); color: var(--suave); }
+  .instalar button { border: 0; border-radius: 999px; background: var(--acento); color: var(--fondo); font-weight: 700; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+  .instalar .cerrar { background: transparent; color: var(--suave); padding: 0 6px; font-size: 22px; }
+  main.app, main.resultado { animation: aparecer .22s ease both; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .check path { stroke-dashoffset: 0; } }
   .turno-hoy { font-size: var(--t6); font-weight: 700; line-height: 1; }
   .girar { width: 40px; height: 40px; border: 4px solid var(--borde); border-top-color: var(--acento); border-radius: 999px; animation: g 1s linear infinite; margin: 0 auto; }
   @keyframes g { to { transform: rotate(360deg); } }
@@ -90,6 +109,11 @@
     <span id="proxDetalle" class="suave"></span>
   </div>
   <div class="aviso info">Para fichar, abrí la cámara del celular y escaneá el QR de la pantalla de la estación.</div>
+  <div class="tarjeta instalar oculto" id="instalar">
+    <img src="img/icono-192.png" alt="">
+    <div class="txt"><b>Tenela a mano como app</b><span id="instalarTxt">Agregala a tu pantalla de inicio para ver tu turno de un toque.</span></div>
+    <button type="button" id="btnInstalar">Instalar</button><button type="button" class="cerrar" id="btnInstalarNo" aria-label="Ahora no">×</button>
+  </div>
   <div class="abajo"><button id="btnOlvidar" class="enlace" type="button">Este no es mi celular</button></div>
 </main>
 
@@ -148,12 +172,13 @@
     <span id="rEstado" style="font-size: var(--t4); font-weight: 700"></span>
     <span id="rDif" style="font-size: var(--t2)"></span>
   </div>
+  <div class="racha oculto" id="rRacha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 8a2.5 2.5 0 005 0c0-1 0-2-.5-3 3 2 5 5 5 8.5A8 8 0 014 15.5C4 10 9 7.5 12 2z"/></svg><span id="rRachaTxt"></span></div>
   <div class="tarea oculto" id="rTarea">
     <span style="font-size: var(--t1); font-weight: 700; color: var(--falta); text-transform: uppercase; letter-spacing: .06em">Tu tarea de hoy</span>
     <span id="rTareaNombre" style="font-size: var(--t4); font-weight: 700"></span>
     <span id="rTareaDesc" style="font-size: var(--t1); color: var(--borde); line-height: 1.4"></span>
   </div>
-  <button id="btnListo" class="boton" type="button" style="margin-top: auto; max-width: 440px">Listo</button>
+  <button id="btnListo" class="boton" type="button" style="margin-top: auto; max-width: 440px; background: #fff">Listo</button>
 </main>
 
 <!-- Error -->
@@ -253,7 +278,7 @@
     } else {
       $('proximo').classList.add('oculto');
     }
-    ver('vInicio');
+    ver('vInicio'); ofrecerInstalar();
   }
 
   // ---------- Vincular
@@ -439,7 +464,46 @@
     }
     ver('vResultado');
     document.body.style.background = COLORES[reg.estado] || 'var(--falta)';
+    if (navigator.vibrate) navigator.vibrate(reg.estado === 'Tarde' ? [120] : [60, 50, 60]);
+    $('rRacha').classList.add('oculto');
+    if (reg.estado === 'Temprano' || reg.estado === 'A horario') mostrarRacha();
   }
+
+  // Racha: días seguidos con turno en que llegó a tiempo (los francos y las justificadas no la cortan)
+  function mostrarRacha() {
+    A.api('misLlegadas', { token: A.leer('token') }).then(function (r) {
+      if (!r.ok || $('vResultado').classList.contains('oculto')) return;
+      var dias = r.dias.slice().sort(function (a, b) { return a.fecha < b.fecha ? 1 : -1; }), n = 0;
+      for (var i = 0; i < dias.length; i++) {
+        var e = dias[i].estado;
+        if (e === 'Temprano' || e === 'A horario') n++;
+        else if (e === 'Libre' || e === 'Justificada' || e === 'Hoy') continue;
+        else break;
+      }
+      if (n < 2) return;
+      $('rRachaTxt').textContent = n + ' días seguidos a tiempo';
+      $('rRacha').classList.remove('oculto');
+    }).catch(function () {});
+  }
+
+  // ---------- Instalar como app
+  var pedidoInstalar = null;
+  var instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); pedidoInstalar = e; ofrecerInstalar(); });
+  function ofrecerInstalar() {
+    if (instalada || A.leer('instalarNo')) return;
+    if (!pedidoInstalar && !esIOS) return;
+    if (esIOS) { $('instalarTxt').innerHTML = 'Tocá <b>Compartir</b> y después <b>Agregar a inicio</b>.'; $('btnInstalar').classList.add('oculto'); }
+    $('instalar').classList.remove('oculto');
+  }
+  $('btnInstalar').addEventListener('click', function () {
+    if (!pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    pedidoInstalar.userChoice.then(function () { pedidoInstalar = null; $('instalar').classList.add('oculto'); });
+  });
+  $('btnInstalarNo').addEventListener('click', function () { A.guardar('instalarNo', '1'); $('instalar').classList.add('oculto'); });
 
 
   // ---------- Mis llegadas

@@ -75,6 +75,7 @@ function accionReclamarQr_(req) {
   var u = configUbicacion_();
   var id = Utilities.getUuid().replace(/-/g, '');
   guardarTicket_(id, { dispositivoId: p.d.id, vence: t.ms + TICKET_SEG * 1000, ubicacionOk: !u.activa, distanciaM: '' }, TICKET_SEG);
+  marcarActividad_();
   return { ok: true, ticket: id, venceEnMs: TICKET_SEG * 1000, pideUbicacion: u.activa, nombre: p.d.nombre };
 }
 

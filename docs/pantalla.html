@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Pantalla de fichaje</title>
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,6 +26,16 @@
   .pasos li::before { content: counter(p); font-weight: 700; color: var(--fondo); background: var(--acento); border-radius: 999px; min-width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; }
   .estado { font-size: var(--t2); color: var(--suave); }
   .mini { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+  .listo { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(21,128,61,.94); color: #fff; z-index: 20; animation: aparecer .25s ease both; }
+  .listo div { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+  .listo .circ { width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; animation: pop .45s cubic-bezier(.2,1.4,.4,1) both; }
+  .listo svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: trazo .4s .2s ease-out forwards; }
+  .listo b { font-size: clamp(36px, 6vw, 64px); }
+  .listo span { font-size: var(--t4); opacity: .9; }
+  @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes trazo { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } .listo svg path { stroke-dashoffset: 0; } }
   .mini button { min-height: 44px; border-radius: 10px; border: 1px solid var(--borde); background: transparent; color: var(--suave); padding: 0 14px; cursor: pointer; }
 </style>
 </head>
@@ -57,6 +68,11 @@
     <span class="estado" id="estado" aria-live="polite"></span>
   </div>
 </div>
+
+<div class="listo oculto" id="listo" role="status" aria-live="assertive"><div>
+  <div class="circ"><svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <b>Entrada registrada</b><span>Ya podés empezar tu turno</span>
+</div></div>
 
 <div class="mini oculto" id="mini">
   <button type="button" id="pantallaCompleta">Pantalla completa</button>
@@ -98,6 +114,7 @@
         throw new Error(r.error);
       }
       if (r.ahoraMs) desfase = r.ahoraMs - Date.now();
+      revisarPulso(r);
       dibujarQr(r.w, r.t);
       vence = Date.now() + r.venceEnMs;
       $('estado').textContent = '';
@@ -107,6 +124,24 @@
       $('qr').style.opacity = '.25';
       timer = setTimeout(function () { $('qr').style.opacity = '1'; pedirQr(); }, 5000);
     });
+  }
+
+  // "Entrada registrada": mientras alguien está fichando, se consulta cada 3 s si ya terminó.
+  var visto = null, sondeo = null, tListo = null;
+  function revisarPulso(r) {
+    if (r.ultimoFichaje === undefined) return; // servidor sin actualizar
+    if (visto === null) visto = r.ultimoFichaje;
+    if (r.ultimoFichaje > visto) { visto = r.ultimoFichaje; mostrarListo(); }
+    if (r.actividad && !sondeo) sondeo = setInterval(pulso, 3000);
+    if (!r.actividad && sondeo) { clearInterval(sondeo); sondeo = null; }
+  }
+  function pulso() {
+    A.api('pulso', { pantallaKey: A.leer('pantallaKey') }).then(function (r) { if (r.ok) revisarPulso(r); }).catch(function () {});
+  }
+  function mostrarListo() {
+    clearTimeout(tListo);
+    $('listo').classList.remove('oculto');
+    tListo = setTimeout(function () { $('listo').classList.add('oculto'); }, 3500);
   }
 
   function tic() {
