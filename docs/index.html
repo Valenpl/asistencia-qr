@@ -13,33 +13,33 @@
 <style>
   .visor { position: relative; width: 100%; max-width: 300px; aspect-ratio: 3 / 4; margin: 0 auto; border-radius: 150px / 200px; overflow: hidden; background: var(--panel); border: 4px dashed var(--acento); }
   .visor video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-  .cuenta { width: 84px; height: 84px; border-radius: 999px; background: var(--acento); color: var(--fondo); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; margin: 0 auto; }
+  .cuenta { width: 84px; height: 84px; border-radius: 999px; background: var(--acento); color: var(--fondo); display: flex; align-items: center; justify-content: center; font-size: var(--t6); font-weight: 700; margin: 0 auto; }
   .resultado { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 32px 24px 24px; }
-  .resultado .hora { font-size: 56px; font-weight: 800; letter-spacing: -.02em; }
-  .caja-osc { background: rgba(0,0,0,.18); border-radius: 20px; padding: 18px 28px; display: flex; flex-direction: column; gap: 4px; min-width: 240px; }
-  .tarea { width: 100%; max-width: 440px; background: #fff; color: #0F172A; border-radius: 16px; padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+  .resultado .hora { font-size: var(--t7); font-weight: 700; letter-spacing: -.02em; }
+  .caja-osc { background: rgba(0,0,0,.18); border-radius: var(--r-l); padding: 18px 28px; display: flex; flex-direction: column; gap: 4px; min-width: 240px; }
+  .tarea { width: 100%; max-width: 440px; background: #fff; color: var(--fondo); border-radius: var(--r-l); padding: 14px 18px; text-align: left; display: flex; flex-direction: column; gap: 4px; }
   .check { width: 96px; height: 96px; border-radius: 999px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; }
-  .turno-hoy { font-size: 40px; font-weight: 800; line-height: 1; }
+  .turno-hoy { font-size: var(--t6); font-weight: 700; line-height: 1; }
   .girar { width: 40px; height: 40px; border: 4px solid var(--borde); border-top-color: var(--acento); border-radius: 999px; animation: g 1s linear infinite; margin: 0 auto; }
   @keyframes g { to { transform: rotate(360deg); } }
   .pestanas { display: flex; gap: 8px; }
-  .pestanas button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--panel); color: var(--suave); font: inherit; font-weight: 600; cursor: pointer; }
+  .pestanas button { flex: 1; min-height: 44px; border: 0; border-radius: var(--r); background: var(--panel); color: var(--suave); font: inherit; font-weight: 600; cursor: pointer; }
   .pestanas button[aria-pressed="true"] { background: var(--texto); color: var(--fondo); }
   .kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .kp div { background: var(--panel); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
-  .kp b { font-size: 26px; } .kp span { font-size: 13px; color: var(--suave); }
+  .kp div { background: var(--panel); border-radius: var(--r); padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+  .kp b { font-size: var(--t5); } .kp span { font-size: var(--t1); color: var(--suave); }
   .dias { display: flex; flex-direction: column; gap: 8px; }
-  .dia { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--panel); border-radius: 12px; padding: 12px 14px; }
+  .dia { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--panel); border-radius: var(--r); padding: 12px 14px; }
   .dia small { color: var(--suave); display: block; }
-  .ch { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
-  .ch.T { background: #1E3A8A; color: #BFDBFE; } .ch.H { background: #14532D; color: #BBF7D0; } .ch.D { background: #7C2D12; color: #FED7AA; }
-  .ch.F { background: #334155; color: #CBD5E1; } .ch.X { background: #7F1D1D; color: #FECACA; } .ch.J { background: #0C4A6E; color: #BAE6FD; } .ch.Y { background: #713F12; color: #FEF08A; }
+  .ch { font-size: var(--t1); font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .ch.T { background: var(--temprano-s); color: var(--temprano-l); } .ch.H { background: var(--ok-s); color: var(--ok-t); } .ch.D { background: var(--tarde-s); color: var(--tarde-l); }
+  .ch.F { background: var(--borde); color: var(--medio); } .ch.X { background: var(--error-s); color: var(--error-t); } .ch.J { background: var(--acento-s); color: var(--acento-t); } .ch.Y { background: var(--panel); color: var(--acento); }
   .barra-p { height: 10px; border-radius: 6px; overflow: hidden; display: flex; gap: 2px; background: var(--borde); }
   .barra-p i { display: block; height: 100%; }
-  .pasos { display: flex; gap: 6px; } .pasos i { flex: 1; height: 6px; border-radius: 3px; background: var(--borde); } .pasos i.si { background: #4ADE80; }
+  .pasos { display: flex; gap: 6px; } .pasos i { flex: 1; height: 6px; border-radius: 3px; background: var(--borde); } .pasos i.si { background: var(--horario-l); }
   .pin-ubi { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; margin: 8px auto 0; background: var(--panel); }
   .icono { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 4px; }
-  .icono.error { background: #4A1414; color: #FCA5A5; } .icono.aviso { background: #4A3A0B; color: #FCD34D; } .icono.info { background: #14532D; color: #86EFAC; }
+  .icono.error { background: var(--error-s); color: var(--error-t); } .icono.aviso { background: var(--acento-s); color: var(--acento-t); } .icono.info { background: var(--ok-s); color: var(--horario-l); }
   .icono svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .enlace { background: none; border: 0; color: var(--suave); text-decoration: underline; cursor: pointer; min-height: 44px; }
 </style>
@@ -101,18 +101,18 @@
     <h1 id="llNombre"></h1>
   </div>
   <div id="llCuerpo" style="display: flex; flex-direction: column; gap: 14px"><div class="girar" aria-hidden="true"></div></div>
-  <p class="suave" style="font-size: 14px">Si ves algo mal, hablalo con el encargado.</p>
+  <p class="suave" style="font-size: var(--t1)">Si ves algo mal, hablalo con el encargado.</p>
 </main>
 
 <!-- Ubicación -->
 <main id="vUbicacion" class="app oculto">
   <div class="pasos" aria-hidden="true"><i class="si"></i><i></i><i></i></div>
   <div style="display: flex; flex-direction: column; gap: 6px">
-    <span class="etiqueta" id="ubiEtiqueta" style="color: #4ADE80">QR válido · paso 1 de 3</span>
+    <span class="etiqueta" id="ubiEtiqueta" style="color: var(--horario-l)">QR válido · paso 1 de 3</span>
     <h1 id="ubiTitulo">Ahora tu ubicación</h1>
     <p class="suave" id="ubiTexto">Necesitamos confirmar que estás en la estación. No guardamos dónde estás, solo a cuántos metros.</p>
   </div>
-  <div class="pin-ubi" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#F2A900" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0118.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+  <div class="pin-ubi" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--acento)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0118.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
   <div id="ubiBuscando" style="display: flex; flex-direction: column; gap: 10px"><div class="girar" aria-hidden="true"></div><p class="suave" style="text-align: center; margin: 0">Buscando señal de GPS…</p></div>
   <div id="ubiAviso" class="aviso info" role="status">Si el celular pregunta, tocá <b>Permitir</b>.</div>
   <p class="suave" id="ubiResta" style="margin: 0"></p>
@@ -123,7 +123,7 @@
 <main id="vSelfie" class="app oculto centro">
   <div class="pasos" id="selfiePasos" aria-hidden="true" style="width: 100%"><i class="si"></i><i class="si"></i><i></i></div>
   <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
-    <span class="etiqueta" style="color: #4ADE80" id="selfieEtiqueta">QR válido · paso 2 de 2</span>
+    <span class="etiqueta" style="color: var(--horario-l)" id="selfieEtiqueta">QR válido · paso 2 de 2</span>
     <h1>Mirá a la cámara</h1>
     <p class="suave">La foto se saca sola y queda guardada con tu fichaje.</p>
   </div>
@@ -139,19 +139,19 @@
 <main id="vResultado" class="resultado oculto">
   <div class="check" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
   <div style="display: flex; flex-direction: column; gap: 6px">
-    <span style="font-size: 18px">Entrada registrada</span>
-    <span id="rNombre" style="font-size: 30px; font-weight: 800; line-height: 1.1"></span>
-    <span id="rTurno" style="font-size: 16px"></span>
+    <span style="font-size: var(--t3)">Entrada registrada</span>
+    <span id="rNombre" style="font-size: var(--t5); font-weight: 700; line-height: 1.1"></span>
+    <span id="rTurno" style="font-size: var(--t2)"></span>
   </div>
   <div class="caja-osc">
     <span class="hora" id="rHora"></span>
-    <span id="rEstado" style="font-size: 22px; font-weight: 700"></span>
-    <span id="rDif" style="font-size: 15px"></span>
+    <span id="rEstado" style="font-size: var(--t4); font-weight: 700"></span>
+    <span id="rDif" style="font-size: var(--t2)"></span>
   </div>
   <div class="tarea oculto" id="rTarea">
-    <span style="font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .06em">Tu tarea de hoy</span>
-    <span id="rTareaNombre" style="font-size: 20px; font-weight: 800"></span>
-    <span id="rTareaDesc" style="font-size: 14px; color: #334155; line-height: 1.4"></span>
+    <span style="font-size: var(--t1); font-weight: 700; color: var(--falta); text-transform: uppercase; letter-spacing: .06em">Tu tarea de hoy</span>
+    <span id="rTareaNombre" style="font-size: var(--t4); font-weight: 700"></span>
+    <span id="rTareaDesc" style="font-size: var(--t1); color: var(--borde); line-height: 1.4"></span>
   </div>
   <button id="btnListo" class="boton" type="button" style="margin-top: auto; max-width: 440px">Listo</button>
 </main>
@@ -160,7 +160,7 @@
 <main id="vError" class="app oculto centro" style="justify-content: center; gap: 14px">
   <div class="icono error" id="errIcono" aria-hidden="true"></div>
   <h1 id="errTitulo">Algo salió mal</h1>
-  <p class="suave" id="errTexto" role="alert" style="max-width: 380px; font-size: 17px"></p>
+  <p class="suave" id="errTexto" role="alert" style="max-width: 380px; font-size: var(--t3)"></p>
   <div style="width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 18px">
     <button id="btnErrorVolver" class="boton" type="button">Volver</button>
     <button id="btnErrorLlegadas" class="boton secundario oculto" type="button">Ver mis llegadas</button>
@@ -170,7 +170,7 @@
 <dialog id="dlgOlvidar" class="conf">
   <h2>¿Desvincular este celular?</h2>
   <p class="suave">Vas a tener que cargar tu código y PIN de nuevo, y esperar a que el encargado lo apruebe.</p>
-  <div class="botones"><button id="olvSi" class="boton" type="button" style="background: #FCA5A5">Sí, desvincular</button><button id="olvNo" class="boton secundario" type="button">Cancelar</button></div>
+  <div class="botones"><button id="olvSi" class="boton" type="button" style="background: var(--error-t)">Sí, desvincular</button><button id="olvNo" class="boton secundario" type="button">Cancelar</button></div>
 </dialog>
 
 <script src="config.js"></script>
@@ -186,7 +186,7 @@
     'Aceites': 'Ventas minuto a minuto, proponer litros a vender, chequear el Excel de ventas.',
     'Limpieza': 'Baldear, surtidores limpios, residuos, nochero y oficina de conteo.'
   };
-  var COLORES = { 'Temprano': '#1D4ED8', 'A horario': '#15803D', 'Tarde': '#C2410C' };
+  var COLORES = { 'Temprano': 'var(--temprano)', 'A horario': 'var(--horario)', 'Tarde': 'var(--tarde)' };
 
   // El QR trae ?w=…&t=…: lo guardamos en memoria y lo sacamos de la barra para que no se reuse.
   var params = new URLSearchParams(location.search);
@@ -320,7 +320,7 @@
   // ---------- Paso 2: ubicación
   function estadoUbi(titulo, texto, buscando, reintentar, color, etiqueta) {
     $('ubiTitulo').textContent = titulo; $('ubiAviso').innerHTML = texto;
-    $('ubiEtiqueta').textContent = etiqueta || 'QR válido · paso 1 de 3'; $('ubiEtiqueta').style.color = color || '#4ADE80';
+    $('ubiEtiqueta').textContent = etiqueta || 'QR válido · paso 1 de 3'; $('ubiEtiqueta').style.color = color || 'var(--horario-l)';
     $('ubiBuscando').classList.toggle('oculto', !buscando); $('btnUbiReintentar').classList.toggle('oculto', !reintentar);
   }
   function pedirUbicacion() {
@@ -330,7 +330,7 @@
     clearInterval(reloj);
     var tic = function () { if (!ticketVigente()) { if ($('vUbicacion').classList.contains('oculto')) return; vencido(); return; } $('ubiResta').textContent = 'Te quedan ' + mmss(ticketVence - Date.now()) + ' para terminar sin volver a escanear el QR.'; };
     reloj = setInterval(tic, 1000); tic();
-    if (!navigator.geolocation) { estadoUbi('Tu navegador no da la ubicación', 'Abrí esta página con Chrome o Safari y escaneá el QR de nuevo.', false, false, '#FCD34D', 'Falta un paso'); return; }
+    if (!navigator.geolocation) { estadoUbi('Tu navegador no da la ubicación', 'Abrí esta página con Chrome o Safari y escaneá el QR de nuevo.', false, false, 'var(--acento-t)', 'Falta un paso'); return; }
     navigator.geolocation.getCurrentPosition(function (pos) {
       var c = pos.coords;
       A.api('verificarUbicacion', { token: A.leer('token'), ticket: ticket, lat: c.latitude, lon: c.longitude, precision: c.accuracy }).then(function (r) {
@@ -342,11 +342,11 @@
           error('Tenés que estar en la estación', 'Tu celular marca que estás a ' + km + '. Para fichar tenés que estar a menos de ' + r.radio + ' m de la playa. El intento queda registrado y lo ve el encargado. Cuando estés en la estación, escaneá el QR de nuevo.', 'aviso');
           return;
         }
-        estadoUbi('No pudimos ubicarte bien', 'El GPS marca con un margen de <b>' + r.precisionM + ' m</b>. Salí a la playa, lejos del techo, y tocá <b>Reintentar</b>.', false, true, '#FCD34D', 'Falta un paso');
-      }).catch(function (e) { estadoUbi('Sin conexión', 'No pudimos mandar tu ubicación (' + e.message + '). Tocá <b>Reintentar</b>.', false, true, '#FCD34D', 'Falta un paso'); });
+        estadoUbi('No pudimos ubicarte bien', 'El GPS marca con un margen de <b>' + r.precisionM + ' m</b>. Salí a la playa, lejos del techo, y tocá <b>Reintentar</b>.', false, true, 'var(--acento-t)', 'Falta un paso');
+      }).catch(function (e) { estadoUbi('Sin conexión', 'No pudimos mandar tu ubicación (' + e.message + '). Tocá <b>Reintentar</b>.', false, true, 'var(--acento-t)', 'Falta un paso'); });
     }, function (err) {
-      if (err.code === 1) estadoUbi('Falta el permiso de ubicación', 'Tocá el candado (o "Aa") al lado de la dirección de la página → <b>Permisos</b> → <b>Ubicación</b> → <b>Permitir</b>. Revisá también que la ubicación del celular esté prendida. Después tocá <b>Reintentar</b>.', false, true, '#FCD34D', 'Falta un paso');
-      else estadoUbi('No pudimos ubicarte bien', 'El celular no encontró señal de GPS. Prendé la ubicación, salí a la playa y tocá <b>Reintentar</b>.', false, true, '#FCD34D', 'Falta un paso');
+      if (err.code === 1) estadoUbi('Falta el permiso de ubicación', 'Tocá el candado (o "Aa") al lado de la dirección de la página → <b>Permisos</b> → <b>Ubicación</b> → <b>Permitir</b>. Revisá también que la ubicación del celular esté prendida. Después tocá <b>Reintentar</b>.', false, true, 'var(--acento-t)', 'Falta un paso');
+      else estadoUbi('No pudimos ubicarte bien', 'El celular no encontró señal de GPS. Prendé la ubicación, salí a la playa y tocá <b>Reintentar</b>.', false, true, 'var(--acento-t)', 'Falta un paso');
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   }
   $('btnUbiReintentar').addEventListener('click', pedirUbicacion);
@@ -438,7 +438,7 @@
       $('rTarea').classList.add('oculto');
     }
     ver('vResultado');
-    document.body.style.background = COLORES[reg.estado] || '#475569';
+    document.body.style.background = COLORES[reg.estado] || 'var(--falta)';
   }
 
 
@@ -459,9 +459,9 @@
       $('llNombre').textContent = 'Hola, ' + nombreCorto(r.nombre);
       var t = r.totales, aTiempo = t.temprano + t.aHorario, total = aTiempo + t.tarde + t.faltas;
       var html = '<div class="tarjeta"><span class="etiqueta">Tu puntualidad del mes</span><span class="turno-hoy">' + (total ? Math.round(aTiempo * 100 / total) + '%' : '—') + '</span>' +
-        (total ? '<div class="barra-p">' + [[t.temprano, '#3B82F6'], [t.aHorario, '#22C55E'], [t.tarde, '#F97316'], [t.faltas, '#94A3B8']].filter(function (x) { return x[0]; }).map(function (x) { return '<i style="flex:' + x[0] + ';background:' + x[1] + '"></i>'; }).join('') + '</div>' : '') +
+        (total ? '<div class="barra-p">' + [[t.temprano, 'var(--temprano-l)'], [t.aHorario, 'var(--horario-l)'], [t.tarde, 'var(--tarde-l)'], [t.faltas, 'var(--falta-l)']].filter(function (x) { return x[0]; }).map(function (x) { return '<i style="flex:' + x[0] + ';background:' + x[1] + '"></i>'; }).join('') + '</div>' : '') +
         '<span class="suave">' + (total ? aTiempo + ' de ' + total + ' días llegaste a tiempo' + (t.faltas ? ' · ' + t.faltas + (t.faltas === 1 ? ' falta' : ' faltas') : '') : 'Todavía no tenés días con turno este mes.') + '</span></div>' +
-        '<div class="kp"><div><b style="color:#93C5FD">' + t.temprano + '</b><span>Temprano</span></div><div><b style="color:#86EFAC">' + t.aHorario + '</b><span>A horario</span></div><div><b style="color:#FDBA74">' + t.tarde + '</b><span>Tarde</span></div></div>';
+        '<div class="kp"><div><b style="color:var(--temprano-l)">' + t.temprano + '</b><span>Temprano</span></div><div><b style="color:var(--horario-l)">' + t.aHorario + '</b><span>A horario</span></div><div><b style="color:var(--tarde-l)">' + t.tarde + '</b><span>Tarde</span></div></div>';
       html += '<div class="dias">' + r.dias.map(function (d) {
         var f = new Date(d.fecha + 'T12:00:00');
         var detalle = d.estado === 'Libre' ? (d.turno === 'F' ? 'Franco' : d.turno) : escH(d.turno) + (d.entrada ? ' · entrada ' + escH(d.entrada) : '') + (d.hora ? ' · llegaste ' + escH(d.hora) : '');

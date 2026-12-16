@@ -1,7 +1,17 @@
 /* Misma identidad que el portal: IBM Plex Sans, fondo carbón y acento ámbar. */
 :root {
-  --fondo: #17212B; --panel: #222E3B; --borde: #33414F; --texto: #F8FAFC; --suave: #9AA6B2; --medio: #C9D1DA;
-  --acento: #F2A900; --temprano: #1D4ED8; --horario: #15803D; --tarde: #C2410C; --error: #B91C1C;
+  /* Fondo carbón y paneles (los mismos tonos que el menú del portal) */
+  --fondo: #17212B; --panel: #222E3B; --borde: #2E3B49; --borde-c: #4A5866; --texto: #F8FAFC; --suave: #9AA6B2; --medio: #C9D1DA;
+  /* Marca */
+  --acento: #F2A900; --acento-s: #4A3A0B; --acento-t: #FCD34D;
+  /* Estados: fondo de pantalla completa, tono claro para números y barras */
+  --temprano: #1D4ED8; --horario: #15803D; --tarde: #C2410C; --falta: #475569;
+  --temprano-l: #93C5FD; --horario-l: #86EFAC; --tarde-l: #FDBA74; --falta-l: #94A3B8;
+  --temprano-s: #1E3A8A; --tarde-s: #7C2D12;
+  --error-s: #4A1414; --error-t: #FECACA; --ok-s: #14532D; --ok-t: #BBF7D0;
+  /* Letra: 7 tamaños, 3 grosores (400, 600, 700) */
+  --t1: 13px; --t2: 15px; --t3: 17px; --t4: 20px; --t5: 28px; --t6: 40px; --t7: 56px;
+  --r: 12px; --r-l: 16px;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: var(--fondo); color: var(--texto); font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -9,24 +19,24 @@ body { -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; }
 .oculto { display: none !important; }
 .app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 24px 20px; gap: 20px; }
-.etiqueta { font-size: 13px; font-weight: 600; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
-h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; }
+.etiqueta { font-size: var(--t1); font-weight: 600; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+h1 { margin: 0; font-size: var(--t5); font-weight: 700; line-height: 1.15; }
 p { margin: 0; line-height: 1.5; }
 .suave { color: var(--suave); }
-.tarjeta { background: var(--panel); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
-label.campo { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; color: var(--medio); }
-input.texto { min-height: 52px; border-radius: 12px; border: 1px solid #4A5866; background: var(--panel); color: var(--texto); padding: 0 16px; font-size: 20px; }
+.tarjeta { background: var(--panel); border-radius: var(--r-l); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+label.campo { display: flex; flex-direction: column; gap: 8px; font-size: var(--t1); font-weight: 600; color: var(--medio); }
+input.texto { min-height: 52px; border-radius: var(--r); border: 1px solid var(--borde-c); background: var(--panel); color: var(--texto); padding: 0 16px; font-size: var(--t4); }
 input.texto:focus { outline: 3px solid var(--acento); outline-offset: 1px; }
-.boton { min-height: 56px; border: 0; border-radius: 16px; background: var(--texto); color: var(--fondo); font-size: 18px; font-weight: 700; cursor: pointer; width: 100%; }
-.boton.secundario { background: transparent; color: var(--texto); border: 1px solid #4A5866; }
+.boton { min-height: 56px; border: 0; border-radius: var(--r-l); background: var(--acento); color: var(--fondo); font-size: var(--t3); font-weight: 700; cursor: pointer; width: 100%; }
+.boton.secundario { background: transparent; color: var(--texto); border: 1px solid var(--borde-c); }
 .boton:disabled { opacity: .6; cursor: default; }
-.aviso { border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
-.aviso.error { background: #4A1414; color: #FECACA; }
-.aviso.ok { background: #14532D; color: #BBF7D0; }
-dialog.conf { border: 0; border-radius: 18px; padding: 22px; background: var(--panel); color: var(--texto); width: min(420px, 90vw); }
+.aviso { border-radius: var(--r); padding: 12px 14px; font-size: var(--t2); line-height: 1.45; }
+.aviso.error { background: var(--error-s); color: var(--error-t); }
+.aviso.ok { background: var(--ok-s); color: var(--ok-t); }
+dialog.conf { border: 0; border-radius: var(--r-l); padding: 22px; background: var(--panel); color: var(--texto); width: min(420px, 90vw); }
 dialog.conf::backdrop { background: rgba(0,0,0,.55); }
-dialog.conf h2 { margin: 0 0 8px; font-size: 21px; }
+dialog.conf h2 { margin: 0 0 8px; font-size: var(--t4); }
 dialog.conf .botones { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
-.aviso.info { background: var(--panel); color: var(--medio); }
+.aviso.info { background: var(--panel); color: var(--medio); border-left: 3px solid var(--acento); }
 .abajo { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
 .centro { text-align: center; align-items: center; }
