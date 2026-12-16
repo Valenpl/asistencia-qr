@@ -59,6 +59,7 @@ function crearEntorno(ahoraInicial) {
     static now() { return ahora; }
   }
   const props = {};
+  const cache = {};
   const libro = crearLibro('Asistencia');
   const creados = [];
   const ctx = {
@@ -82,6 +83,7 @@ function crearEntorno(ahoraInicial) {
         return fmt.replace('yyyy', p.year).replace('MM', p.month).replace('dd', p.day).replace('HH', p.hour).replace('mm', p.minute).replace('ss', p.second);
       }
     },
+    CacheService: { getScriptCache: () => ({ get: (k) => (k in cache ? cache[k] : null), put: (k, v) => { cache[k] = String(v); }, remove: (k) => { delete cache[k]; } }) },
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     DriveApp: {
       createFolder: (n) => { const c = crearCarpeta(n); entorno.carpetas[c.id] = c; return c; },

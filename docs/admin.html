@@ -362,7 +362,14 @@
     $('manFecha').value = A.hoyISO();
     var d = new Date(); d.setDate(0);
     $('mesCierre').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-    irA('sPanel'); cargarPendientes(); cargarEmpleados();
+    // Una sola consulta al abrir: panel, celulares y empleados juntos
+    inicial = true; irA('sPanel'); inicial = false;
+    $('panelTitulo').textContent = tituloPeriodo($('panelFecha').value);
+    $('tRank').innerHTML = '<tr><td colspan="7" class="vacio">Cargando…</td></tr>';
+    admin('inicio', { periodo: periodo, fecha: $('panelFecha').value }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      pintarPanel(r.panel); pintarPendientes(r.pendientes); pintarEmpleados(r.empleados);
+    }).catch(fallo);
   }
   function salir() { A.borrar('adminKey'); clave = null; $('vApp').classList.add('oculto'); $('vLogin').classList.remove('oculto'); }
   $('btnEntrar').addEventListener('click', function () {
@@ -377,13 +384,14 @@
 
   // ---------- Navegación y menú lateral
   var TITULOS = { sPanel: 'Panel general', sHoy: 'Llegadas del día', sMes: 'Resumen del mes', sCrono: 'Cronograma', sCel: 'Celulares', sEmp: 'Empleados', sManual: 'Carga manual', sCierre: 'Cerrar mes' };
+  var inicial = false;
   function irA(sec, foco) {
     document.querySelectorAll('nav [data-sec]').forEach(function (x) { if (x.dataset.sec === sec) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     document.querySelectorAll('main section').forEach(function (s) { s.classList.toggle('oculto', s.id !== sec); });
     $('tituloSec').textContent = TITULOS[sec] || '';
     msg('msgGlobal', 'error', '');
     window.scrollTo(0, 0);
-    if (sec === 'sPanel') cargarPanel();
+    if (sec === 'sPanel' && !inicial) cargarPanel();
     if (sec === 'sHoy') cargarDia();
     if (sec === 'sMes') cargarMes();
     if (sec === 'sCel') cargarPendientes();
@@ -428,12 +436,13 @@
     var f = $('panelFecha').value || A.hoyISO();
     $('panelTitulo').textContent = tituloPeriodo(f);
     $('tRank').innerHTML = '<tr><td colspan="7" class="vacio">Cargando…</td></tr>';
-    admin('panel', { periodo: periodo, fecha: f }).then(function (r) {
-      if (!r.ok) throw new Error(r.error);
-      panelDatos = r;
-      dibujarKpis(r); dibujarDona(r); dibujarRanking(r);
-      $('accPend').textContent = r.celularesPendientes ? r.celularesPendientes + ' esperando aprobación' : 'Ninguno esperando';
-    }).catch(fallo);
+    admin('panel', { periodo: periodo, fecha: f }).then(pintarPanel).catch(fallo);
+  }
+  function pintarPanel(r) {
+    if (!r.ok) throw new Error(r.error);
+    panelDatos = r;
+    dibujarKpis(r); dibujarDona(r); dibujarRanking(r);
+    $('accPend').textContent = r.celularesPendientes ? r.celularesPendientes + ' esperando aprobación' : 'Ninguno esperando';
   }
 
   function dibujarKpis(r) {
@@ -600,15 +609,14 @@
   $('btnForzar').addEventListener('click', function () { importar(true); });
 
   // ---------- Celulares
-  function cargarPendientes() {
-    admin('pendientes').then(function (r) {
+  function cargarPendientes() { admin('pendientes').then(pintarPendientes).catch(fallo); }
+  function pintarPendientes(r) {
       if (!r.ok) throw new Error(r.error);
       $('badgePend').textContent = r.dispositivos.length ? r.dispositivos.length : '';
       $('accPend').textContent = r.dispositivos.length ? r.dispositivos.length + ' esperando aprobación' : 'Ninguno esperando';
       $('tCel').innerHTML = r.dispositivos.length ? r.dispositivos.map(function (d) {
         return '<tr><td><b>' + esc(d.nombre) + '</b></td><td>' + esc(d.codigoEmpleado) + '</td><td>' + esc(d.creado) + '</td><td class="suave" style="max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(d.descripcion) + '</td><td><div class="fila"><button class="btn" data-aprobar="' + esc(d.id) + '" type="button">Aprobar</button><button class="btn sec" data-rechazar="' + esc(d.id) + '" type="button">Rechazar</button></div></td></tr>';
       }).join('') : '<tr><td colspan="5" class="suave">No hay celulares esperando.</td></tr>';
-    }).catch(fallo);
   }
   $('tCel').addEventListener('click', function (e) {
     var a = e.target.getAttribute('data-aprobar'), r = e.target.getAttribute('data-rechazar');
@@ -618,8 +626,8 @@
   });
 
   // ---------- Empleados
-  function cargarEmpleados() {
-    admin('empleados').then(function (r) {
+  function cargarEmpleados() { admin('empleados').then(pintarEmpleados).catch(fallo); }
+  function pintarEmpleados(r) {
       if (!r.ok) throw new Error(r.error);
       empleados = r.empleados;
       $('tEmp').innerHTML = empleados.map(function (e) {
@@ -628,7 +636,6 @@
           '<button class="link" data-activo="' + esc(e.codigo) + '" type="button">' + (e.activo === 'No' ? 'Reactivar' : 'Dar de baja') + '</button></div></td></tr>';
       }).join('');
       $('manEmp').innerHTML = empleados.filter(function (e) { return e.activo !== 'No'; }).map(function (e) { return '<option value="' + esc(e.codigo) + '">' + esc(e.nombre) + ' (' + esc(e.codigo) + ')</option>'; }).join('');
-    }).catch(fallo);
   }
   $('btnAlta').addEventListener('click', function () {
     var c = $('empCodigo').value.trim(), n = $('empNombre').value.trim();

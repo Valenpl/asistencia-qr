@@ -18,6 +18,7 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 - **QR:** cambia cada 30 segundos (HMAC con un secreto del servidor). Se acepta el vigente y los dos anteriores, así que un QR escaneado sirve entre 60 y 90 segundos. Si el empleado escaneó antes de que le aprobaran el celular, la web descarta ese QR y le pide escanear de nuevo.
 - **Celular vinculado:** el empleado entra con su código de facturación y un PIN de 4 números. El celular queda pendiente hasta que el encargado lo aprueba. Se guarda solo el hash del token y del PIN.
 - **Estado de llegada:** 10 minutos antes o más es *Temprano*, hasta 5 minutos tarde es *A horario* y más de 5 es *Tarde*. Solo se registra la entrada, una por día.
+- **Caché:** las hojas Empleados y Turnos se guardan 10 minutos en la caché de Apps Script. Se borra sola cuando el sistema las cambia o cuando alguien edita esas hojas a mano.
 - **Cierre de mes:** copia registros y cronograma a un archivo aparte en Drive y limpia la planilla. Antes guarda los totales por empleado en la hoja `Historico`, así el panel del año sigue mostrando los meses cerrados.
 
 ## Estructura
@@ -78,6 +79,7 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | `altaEmpleado` | Encargado | `adminKey`, `codigo`, `nombre`, `activo?`, `reiniciarPin?` | alta o actualización |
 | `importarCronograma` | Encargado | `adminKey`, `datos: { mes, anio, filas: [{ codigo, nombre, dias[31] }] }`, `forzar?` | errores o cantidad importada |
 | `dia` | Encargado | `adminKey`, `fecha?` (AAAA-MM-DD) | quién tenía que venir, a qué hora llegó, quién falta |
+| `inicio` | Encargado | lo mismo que `panel` | `panel`, `pendientes` y `empleados` en una sola respuesta (lo usa el portal al abrir) |
 | `panel` | Encargado | `adminKey`, `periodo` (`dia`, `mes` o `anio`), `fecha` | totales, detalle por empleado, celulares pendientes |
 | `resumenMes` | Encargado | `adminKey`, `mes`, `anio` | por empleado: temprano, a horario, tarde, faltas, demora promedio |
 | `cargaManual` | Encargado | `adminKey`, `codigo`, `fecha`, `hora`, `nota` | registro marcado como manual |

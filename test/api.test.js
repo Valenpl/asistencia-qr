@@ -135,3 +135,21 @@ test('fichar sin turno asignado queda registrado y marcado', () => {
   const dia = g.llamar({ accion: 'dia', adminKey: admin, fecha: '2026-12-01' });
   assert.ok(dia.filas.some((f) => f.codigo === '92' && f.estado === 'Sin turno asignado'));
 });
+
+test('inicio trae todo junto y la caché de empleados se actualiza al cambiar', () => {
+  const g = crearEntorno(art('2026-12-10', '10:00'));
+  g.ctx.setup();
+  const admin = g.props.ADMIN_KEY;
+  let r = g.llamar({ accion: 'inicio', adminKey: admin, periodo: 'mes' });
+  assert.ok(r.ok && r.panel.ok && r.pendientes.ok && r.empleados.ok);
+  const antes = r.empleados.empleados.length;
+  g.llamar({ accion: 'altaEmpleado', adminKey: admin, codigo: '41', nombre: 'Nuevo Empleado' });
+  r = g.llamar({ accion: 'inicio', adminKey: admin, periodo: 'mes' });
+  assert.strictEqual(r.empleados.empleados.length, antes + 1, 'la caché no queda vieja después de un alta');
+  g.llamar({ accion: 'altaEmpleado', adminKey: admin, codigo: '41', nombre: 'Nombre Cambiado' });
+  assert.ok(g.llamar({ accion: 'empleados', adminKey: admin }).empleados.some((e) => e.nombre === 'Nombre Cambiado'));
+  // Edición a mano de la planilla: onEdit limpia la caché
+  const h = g.libro.getSheetByName('Empleados');
+  g.ctx.onEdit({ range: { getSheet: () => h } });
+  assert.ok(g.llamar({ accion: 'vincular', codigo: '41', pin: '1234' }).ok);
+});

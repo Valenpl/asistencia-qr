@@ -16,6 +16,7 @@ var ACCIONES_ADMIN = {
   aprobar: accionAprobar_,
   rechazar: accionRechazar_,
   panel: accionPanel_,
+  inicio: accionInicio_,
   empleados: accionEmpleados_,
   altaEmpleado: accionAltaEmpleado_,
   importarCronograma: accionImportarCronograma_,
@@ -110,7 +111,7 @@ function accionQr_(req) {
 
 function accionVincular_(req) {
   return conLock_(function () {
-    var emp = empleado_(req.codigo);
+    var emp = empleado_(req.codigo, true);
     if (!emp || emp.activo === 'No') return { ok: false, error: 'No encontramos ese código de empleado.' };
     if (!pinValido(req.pin)) return { ok: false, error: 'El PIN tiene que ser de 4 números.' };
     var ph = hashPin_(emp.codigo, req.pin);
@@ -234,7 +235,7 @@ function accionAltaEmpleado_(req) {
     var codigo = String(req.codigo || '').trim().toUpperCase();
     var nombre = String(req.nombre || '').trim();
     if (!codigo || !nombre) return { ok: false, error: 'Faltan código o nombre.' };
-    var e = empleado_(codigo);
+    var e = empleado_(codigo, true);
     if (e) {
       actualizar_('Empleados', e._fila, { nombre: nombre, activo: req.activo || 'Sí', pinHash: req.reiniciarPin ? '' : e.pinHash });
       return { ok: true, actualizado: true };
@@ -362,6 +363,11 @@ function accionResumenMes_(req) {
   var res = resumenRango_(prefijo + '-01', prefijo + '-31');
   sumarHistorico_(res, prefijo);
   return { ok: true, mes: req.mes, anio: req.anio, empleados: listaResumen_(res) };
+}
+
+/** Todo lo que el portal necesita al abrir, en una sola consulta (Apps Script tarda en "despertar" en cada una). */
+function accionInicio_(req) {
+  return { ok: true, panel: accionPanel_(req), pendientes: accionPendientes_(), empleados: accionEmpleados_() };
 }
 
 /**

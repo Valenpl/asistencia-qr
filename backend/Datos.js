@@ -15,9 +15,28 @@ var HOJAS = {
   Historico: ['mes', 'codigo', 'nombre', 'diasConTurno', 'temprano', 'aHorario', 'tarde', 'faltas', 'sinTurno', 'minutosTarde']
 };
 
+// Hojas que cambian poco: se guardan unos minutos en la caché de Apps Script para no leer la planilla en cada consulta.
+var HOJAS_EN_CACHE = { Empleados: true, Turnos: true };
+var CACHE_SEG = 600;
+
+function claveCache_(nombre) { return 'hoja:' + nombre; }
+
+function olvidarCache_(nombre) {
+  if (HOJAS_EN_CACHE[nombre]) CacheService.getScriptCache().remove(claveCache_(nombre));
+}
+
+/** Si alguien edita la planilla a mano, se descarta la caché para que el portal muestre el cambio enseguida. */
+function onEdit(e) {
+  var nombre = e && e.range ? e.range.getSheet().getName() : '';
+  if (HOJAS_EN_CACHE[nombre]) olvidarCache_(nombre);
+}
+
+var LIBRO_ = null;
 function libro_() {
+  if (LIBRO_) return LIBRO_;
   var id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
-  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive();
+  LIBRO_ = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive();
+  return LIBRO_;
 }
 
 function hoja_(nombre) {
@@ -35,6 +54,18 @@ function hoja_(nombre) {
 
 /** Devuelve las filas como objetos. Agrega _fila (número de fila en la hoja). */
 function leer_(nombre) {
+  if (HOJAS_EN_CACHE[nombre]) {
+    var cache = CacheService.getScriptCache();
+    var guardado = cache.get(claveCache_(nombre));
+    if (guardado) return JSON.parse(guardado);
+    var filas = leerHoja_(nombre);
+    try { cache.put(claveCache_(nombre), JSON.stringify(filas), CACHE_SEG); } catch (err) { /* más de 100 KB: se lee siempre de la planilla */ }
+    return filas;
+  }
+  return leerHoja_(nombre);
+}
+
+function leerHoja_(nombre) {
   var h = hoja_(nombre);
   var valores = h.getDataRange().getValues();
   var cols = HOJAS[nombre];
@@ -62,17 +93,20 @@ function filaDe_(nombre, obj) {
 }
 
 function agregar_(nombre, obj) {
+  olvidarCache_(nombre);
   hoja_(nombre).appendRow(filaDe_(nombre, obj));
 }
 
 function agregarVarios_(nombre, objs) {
   if (!objs.length) return;
+  olvidarCache_(nombre);
   var h = hoja_(nombre);
   var filas = objs.map(function (o) { return filaDe_(nombre, o); });
   h.getRange(h.getLastRow() + 1, 1, filas.length, HOJAS[nombre].length).setValues(filas);
 }
 
 function actualizar_(nombre, fila, cambios) {
+  olvidarCache_(nombre);
   var h = hoja_(nombre);
   var cols = HOJAS[nombre];
   Object.keys(cambios).forEach(function (k) {
@@ -84,7 +118,8 @@ function actualizar_(nombre, fila, cambios) {
 /** Borra las filas que cumplen la condición (de abajo hacia arriba, en bloques contiguos). */
 function borrarDonde_(nombre, condicion) {
   var h = hoja_(nombre);
-  var filas = leer_(nombre).filter(condicion).map(function (o) { return o._fila; }).sort(function (a, b) { return b - a; });
+  olvidarCache_(nombre);
+  var filas = leerHoja_(nombre).filter(condicion).map(function (o) { return o._fila; }).sort(function (a, b) { return b - a; });
   var i = 0;
   while (i < filas.length) {
     var fin = filas[i], ini = fin;
@@ -100,9 +135,10 @@ function turnos_() {
   return mapaTurnos(lista.length ? lista : TURNOS_DEFAULT);
 }
 
-function empleado_(codigo) {
+/** fresco = true lee la planilla sin caché: usarlo siempre que después se escribe en esa fila. */
+function empleado_(codigo, fresco) {
   var c = String(codigo).trim().toUpperCase();
-  return leer_('Empleados').filter(function (e) { return e.codigo.toUpperCase() === c; })[0] || null;
+  return (fresco ? leerHoja_('Empleados') : leer_('Empleados')).filter(function (e) { return e.codigo.toUpperCase() === c; })[0] || null;
 }
 
 function asignacion_(codigoEmpleado, fecha) {
