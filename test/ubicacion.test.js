@@ -117,4 +117,11 @@ test('fecha de arranque: los días anteriores no cuentan como falta', () => {
   assert.strictEqual(antes.fecha, '');
   const p2 = a('panel', { periodo: 'mes', fecha: '2026-12-02' });
   assert.ok(p2.totales.faltas > p.totales.faltas, 'sin arranque vuelven las faltas del 1/12');
+  // Fecha lejana, alguien ficha (queda sin turno) y después se adelanta la fecha: se recalcula
+  a('arranque', { guardar: true, fecha: '2027-01-01' });
+  const reg = a('cargaManual', { codigo: '2', fecha: '2026-12-02', hora: '06:20' }).registro;
+  assert.strictEqual(reg.estado, 'Sin turno asignado');
+  const r = a('arranque', { guardar: true, fecha: '2026-12-02' });
+  assert.strictEqual(r.recalculados, 1);
+  assert.notStrictEqual(a('dia', { fecha: '2026-12-02' }).filas.find((x) => x.codigo === '2').estado, 'Sin turno asignado');
 });

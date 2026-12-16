@@ -1064,7 +1064,7 @@
     admin('arranque', { guardar: true, fecha: $('arrFecha').value }).then(function (r) {
       b.disabled = false;
       if (!r.ok) { msg('msgArr', 'error', r.error); return; }
-      pintarArranque(r); msg('msgArr', 'ok', 'Guardado.');
+      pintarArranque(r); msg('msgArr', 'ok', 'Guardado.' + (r.recalculados ? ' Se recalcularon ' + r.recalculados + ' fichajes que habían quedado sin turno.' : ''));
     }).catch(function (e) { b.disabled = false; msg('msgArr', 'error', e.message); });
   });
 

@@ -485,8 +485,21 @@ function accionArranque_(req) {
   if (req.guardar) {
     var f = String(req.fecha || '');
     if (f && !/^\d{4}-\d{2}-\d{2}$/.test(f)) return { ok: false, error: 'Fecha inválida.' };
-    PropertiesService.getScriptProperties().setProperty('FECHA_ARRANQUE', f);
-    LEIDAS_ = {};
+    var recalculados = conLock_(function () {
+      PropertiesService.getScriptProperties().setProperty('FECHA_ARRANQUE', f);
+      LEIDAS_ = {};
+      // Fichajes hechos mientras su día estaba fuera del arranque quedaron "Sin turno asignado": se recalculan.
+      var n = 0;
+      leerHoja_('Registros').forEach(function (r) {
+        if (r.estado !== 'Sin turno asignado' || (f && r.fecha < f)) return;
+        var a = asignacion_(r.codigoEmpleado, r.fecha);
+        if (!a) return;
+        recalcularRegistro_(r.codigoEmpleado, r.fecha, { valor: a.valor, entrada: a.entrada, tarea: a.tarea, ficha: a.ficha === 'true' });
+        n++;
+      });
+      return n;
+    });
+    return { ok: true, fecha: fechaArranque_(), recalculados: recalculados };
   }
   return { ok: true, fecha: fechaArranque_() };
 }
