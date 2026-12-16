@@ -9,6 +9,8 @@ var ACCIONES_PUBLICAS = {
   vincular: accionVincular_,
   estadoDispositivo: accionEstadoDispositivo_,
   fichar: accionFichar_,
+  reclamarQr: function (r) { return accionReclamarQr_(r); },
+  verificarUbicacion: function (r) { return accionVerificarUbicacion_(r); },
   // Las de Mejoras.js van envueltas: en Apps Script el orden de carga de los archivos no está garantizado.
   misLlegadas: function (r) { return accionMisLlegadas_(r); }
 };
@@ -29,6 +31,7 @@ var ACCIONES_ADMIN = {
   marcarRevision: function (r) { return accionMarcarRevision_(r); },
   avisos: function (r) { return accionAvisos_(r); },
   avisoPrueba: function (r) { return accionAvisoPrueba_(r); },
+  ubicacion: function (r) { return accionUbicacion_(r); },
   empleados: accionEmpleados_,
   altaEmpleado: accionAltaEmpleado_,
   importarCronograma: accionImportarCronograma_,
@@ -172,7 +175,13 @@ function proximoTurno_(codigo) {
   return a ? { fecha: a.fecha, entrada: a.entrada, salida: a.salida, turno: a.turno, valor: a.valor, tarea: a.tarea } : null;
 }
 
+/**
+ * Fichar. Camino normal: { token, ticket, selfie } después de reclamarQr y verificarUbicacion (Ubicacion.js).
+ * Camino viejo { token, w, t, selfie }: solo mientras el control de ubicación está apagado.
+ */
 function accionFichar_(req) {
+  if (req.ticket) return accionFicharConTicket_(req);
+  if (configUbicacion_().activa) return { ok: false, error: 'Actualizá la página y escaneá el QR de nuevo.', motivo: 'ticket' };
   return conLock_(function () {
     var d = dispositivoPorToken_(req.token);
     if (!d) return { ok: false, error: 'Este celular no está vinculado.' };
@@ -195,12 +204,28 @@ function accionFichar_(req) {
   });
 }
 
-function registrarEntrada_(codigo, nombre, fecha, hora, fechaHora, origen, nota, selfieId, dispositivoId) {
+function accionFicharConTicket_(req) {
+  return conLock_(function () {
+    var x = ticketDe_(req);
+    if (x.error) return { ok: false, error: x.error, motivo: x.motivo };
+    if (!x.tk.ubicacionOk) return { ok: false, error: 'Falta confirmar tu ubicación.', motivo: 'ubicacion' };
+    var t = ahora_();   // la hora que vale es la de este momento, no la del escaneo
+    var p = puedeFichar_(req.token, t);
+    if (p.error) { quemarTicket_(req.ticket); return { ok: false, error: p.error }; }
+    if (!req.selfie) return { ok: false, error: 'Falta la selfie.', motivo: 'selfie' };
+    var selfieId = guardarSelfie_(req.selfie, p.d.codigoEmpleado, t);
+    quemarTicket_(req.ticket);
+    var reg = registrarEntrada_(p.d.codigoEmpleado, p.d.nombre, t.fecha, t.hora, t.fechaHora, 'qr', '', selfieId, p.d.id, x.tk.distanciaM);
+    return { ok: true, registro: reg };
+  });
+}
+
+function registrarEntrada_(codigo, nombre, fecha, hora, fechaHora, origen, nota, selfieId, dispositivoId, distanciaM) {
   var a = asignacion_(codigo, fecha);
   var reg = {
     id: Utilities.getUuid().slice(0, 8), fechaHora: fechaHora, fecha: fecha, hora: hora, codigoEmpleado: codigo, nombre: nombre,
     turno: '', entradaEsperada: '', diferenciaMin: '', estado: 'Sin turno asignado', tarea: '', selfieId: selfieId || '',
-    dispositivoId: dispositivoId || '', origen: origen, nota: nota || ''
+    dispositivoId: dispositivoId || '', origen: origen, nota: nota || '', distanciaM: distanciaM === undefined ? '' : distanciaM
   };
   if (a && a.ficha === 'true') {
     var e = estadoLlegada(a.entrada, hora);
@@ -332,15 +357,15 @@ function accionDia_(req) {
     else estado = 'Pendiente';
     return { codigo: a.codigoEmpleado, nombre: a.nombre, turno: a.valor, tarea: a.tarea, entrada: a.entrada,
       hora: r ? r.hora : '', diferenciaMin: r ? r.diferenciaMin : '', estado: estado, selfieId: r ? r.selfieId : '', origen: r ? r.origen : '',
-      justificacion: !r && j ? { motivo: j.motivo, detalle: j.detalle, certificado: j.certificado } : null, revision: r ? r.revision : '' };
+      justificacion: !r && j ? { motivo: j.motivo, detalle: j.detalle, certificado: j.certificado } : null, revision: r ? r.revision : '', distanciaM: r ? r.distanciaM : '' };
   });
   Object.keys(porCodigo).forEach(function (k) {
     var r = porCodigo[k];
     filas.push({ codigo: r.codigoEmpleado, nombre: r.nombre, turno: r.turno, tarea: r.tarea, entrada: r.entradaEsperada, hora: r.hora,
-      diferenciaMin: r.diferenciaMin, estado: r.estado, selfieId: r.selfieId, origen: r.origen });
+      diferenciaMin: r.diferenciaMin, estado: r.estado, selfieId: r.selfieId, origen: r.origen, revision: r.revision, distanciaM: r.distanciaM });
   });
   filas.sort(function (a, b) { return (a.entrada || '99') < (b.entrada || '99') ? -1 : (a.entrada === b.entrada ? (a.nombre < b.nombre ? -1 : 1) : 1); });
-  return { ok: true, fecha: fecha, filas: filas };
+  return { ok: true, fecha: fecha, filas: filas, intentos: intentosDelDia_(fecha), ubicacionActiva: configUbicacion_().activa };
 }
 
 function minutosDesde_(desde, hasta) {
@@ -470,6 +495,7 @@ function accionCerrarMes_(req) {
     copiarA_(archivo, 'Cronograma', asig);
     copiarA_(archivo, 'Justificaciones', leer_('Justificaciones').filter(function (j) { return j.fecha.slice(0, 7) === prefijo; }));
     copiarA_(archivo, 'Cambios', leer_('Cambios').filter(function (c) { return c.fecha.slice(0, 7) === prefijo; }));
+    copiarA_(archivo, 'Intentos', leer_('Intentos').filter(function (i) { return i.fecha.slice(0, 7) === prefijo; }));
     var sobrante = archivo.getSheetByName('Hoja 1') || archivo.getSheetByName('Sheet1');
     if (sobrante && archivo.getSheets().length > 1) archivo.deleteSheet(sobrante);
     var carpetaId = prop_('ARCHIVO_FOLDER_ID');
@@ -488,6 +514,7 @@ function accionCerrarMes_(req) {
     borrarDonde_('Cronograma', function (a) { return a.fecha.slice(0, 7) === prefijo; });
     borrarDonde_('Justificaciones', function (j) { return j.fecha.slice(0, 7) === prefijo; });
     borrarDonde_('Cambios', function (c) { return c.fecha.slice(0, 7) === prefijo; });
+    borrarDonde_('Intentos', function (i) { return i.fecha.slice(0, 7) === prefijo; });
     return { ok: true, url: archivo.getUrl(), registros: regs.length, asignaciones: asig.length };
   });
 }

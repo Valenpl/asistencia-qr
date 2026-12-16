@@ -33,6 +33,8 @@
   .ch.F { background: #334155; color: #CBD5E1; } .ch.X { background: #7F1D1D; color: #FECACA; } .ch.J { background: #0C4A6E; color: #BAE6FD; } .ch.Y { background: #713F12; color: #FEF08A; }
   .barra-p { height: 10px; border-radius: 6px; overflow: hidden; display: flex; gap: 2px; background: var(--borde); }
   .barra-p i { display: block; height: 100%; }
+  .pasos { display: flex; gap: 6px; } .pasos i { flex: 1; height: 6px; border-radius: 3px; background: var(--borde); } .pasos i.si { background: #4ADE80; }
+  .pin-ubi { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; margin: 8px auto 0; background: #1E3A8A; }
   .enlace { background: none; border: 0; color: var(--suave); text-decoration: underline; cursor: pointer; min-height: 44px; }
 </style>
 </head>
@@ -98,10 +100,26 @@
   <p class="suave" style="font-size: 14px">Si ves algo mal, hablalo con el encargado.</p>
 </main>
 
+<!-- Ubicación -->
+<main id="vUbicacion" class="app oculto">
+  <div class="pasos" aria-hidden="true"><i class="si"></i><i></i><i></i></div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span class="etiqueta" id="ubiEtiqueta" style="color: #4ADE80">QR válido · paso 1 de 3</span>
+    <h1 id="ubiTitulo">Ahora tu ubicación</h1>
+    <p class="suave" id="ubiTexto">Necesitamos confirmar que estás en la estación. No guardamos dónde estás, solo a cuántos metros.</p>
+  </div>
+  <div class="pin-ubi" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#BFDBFE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0118.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+  <div id="ubiBuscando" style="display: flex; flex-direction: column; gap: 10px"><div class="girar" aria-hidden="true"></div><p class="suave" style="text-align: center; margin: 0">Buscando señal de GPS…</p></div>
+  <div id="ubiAviso" class="aviso info" role="status">Si el celular pregunta, tocá <b>Permitir</b>.</div>
+  <p class="suave" id="ubiResta" style="margin: 0"></p>
+  <div class="abajo"><button id="btnUbiReintentar" class="boton oculto" type="button">Reintentar</button></div>
+</main>
+
 <!-- Selfie -->
 <main id="vSelfie" class="app oculto centro">
+  <div class="pasos" id="selfiePasos" aria-hidden="true" style="width: 100%"><i class="si"></i><i class="si"></i><i></i></div>
   <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
-    <span class="etiqueta" style="color: #4ADE80">QR válido · paso 2 de 2</span>
+    <span class="etiqueta" style="color: #4ADE80" id="selfieEtiqueta">QR válido · paso 2 de 2</span>
     <h1>Mirá a la cámara</h1>
     <p class="suave">La foto se saca sola y queda guardada con tu fichaje.</p>
   </div>
@@ -150,7 +168,7 @@
 (function () {
   var A = window.Asistencia;
   var $ = function (id) { return document.getElementById(id); };
-  var VISTAS = ['vCargando', 'vVincular', 'vPendiente', 'vInicio', 'vLlegadas', 'vSelfie', 'vResultado', 'vError'];
+  var VISTAS = ['vCargando', 'vVincular', 'vPendiente', 'vInicio', 'vLlegadas', 'vUbicacion', 'vSelfie', 'vResultado', 'vError'];
   var TAREAS = {
     'Aplicaciones': 'Descargar apps, chequear las encuestas, entregar folletos.',
     'Turno': 'Llevar el turno, controlar planillas, reposición de stock.',
@@ -164,8 +182,14 @@
   var qr = params.get('w') && params.get('t') ? { w: params.get('w'), t: params.get('t') } : null;
   if (qr) history.replaceState(null, '', location.pathname);
   var qrLeido = Date.now();
-  // Si pasó más de 45 s desde el escaneo (por ejemplo, esperando la aprobación), ese QR ya no sirve.
-  function qrVigente() { if (qr && Date.now() - qrLeido > 45000) qr = null; return !!qr; }
+  // El QR sirve 15 a 30 s: si pasó más (por ejemplo, esperando la aprobación), ya no sirve.
+  function qrVigente() { if (qr && Date.now() - qrLeido > 30000) qr = null; return !!qr; }
+  // Ticket que da el servidor al validar el QR: dura 2 minutos, es de un solo uso y es de este celular.
+  var ticket = null, ticketVence = 0, pideUbicacion = false, reloj = null, qrViejo = null;
+  try { var tg = JSON.parse(sessionStorage.getItem('asistencia.ticket') || 'null'); if (tg && tg.vence > Date.now()) { ticket = tg.id; ticketVence = tg.vence; pideUbicacion = tg.ubi; } } catch (e) {}
+  function guardarTicket() { try { if (ticket) sessionStorage.setItem('asistencia.ticket', JSON.stringify({ id: ticket, vence: ticketVence, ubi: pideUbicacion })); else sessionStorage.removeItem('asistencia.ticket'); } catch (e) {} }
+  function soltarTicket() { ticket = null; guardarTicket(); clearInterval(reloj); }
+  function ticketVigente() { if (ticket && Date.now() > ticketVence) soltarTicket(); return !!ticket; }
 
   var stream = null;
 
@@ -191,7 +215,8 @@
       if (!r.ok) { A.borrar('token'); ver('vVincular'); return; }
       if (r.estado === 'pendiente') { $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre); ver('vPendiente'); return; }
       if (r.estado !== 'aprobado') { A.borrar('token'); error('Celular dado de baja', 'Este celular ya no está habilitado. Hablá con el encargado.'); return; }
-      if (qrVigente()) { iniciarSelfie(); return; }
+      if (qrVigente()) { reclamar(); return; }
+      if (ticketVigente()) { if (pideUbicacion) pedirUbicacion(); else iniciarSelfie(); return; }
       mostrarInicio(r);
     }).catch(function (e) { error('Sin conexión', e.message); });
   }
@@ -234,7 +259,7 @@
     var err = $('errPendiente');
     err.classList.add('oculto');
     A.api('estadoDispositivo', { token: A.leer('token') }).then(function (r) {
-      if (r.ok && r.estado === 'aprobado') { if (qrVigente()) iniciarSelfie(); else mostrarInicio(r, true); return; }
+      if (r.ok && r.estado === 'aprobado') { if (qrVigente()) reclamar(); else mostrarInicio(r, true); return; }
       err.textContent = r.ok ? 'Todavía no está aprobado. Probá en un ratito.' : r.error;
       err.classList.remove('oculto');
     }).catch(function (e) { err.textContent = e.message; err.classList.remove('oculto'); });
@@ -244,9 +269,68 @@
     if (confirm('¿Desvincular este celular? Vas a tener que pedir aprobación de nuevo.')) { A.borrar('token'); ver('vVincular'); }
   });
 
-  // ---------- Selfie automática con cuenta regresiva visible
+  // ---------- Paso 1: el QR se valida apenas se escanea
+  function reclamar() {
+    cargando('Validando el QR…');
+    var q = qr; qr = null;
+    A.api('reclamarQr', { token: A.leer('token'), w: q.w, t: q.t }).then(function (r) {
+      // Servidor todavía sin actualizar: se ficha como antes, con el QR
+      if (!r.ok && r.error === 'Acción desconocida.') { qrViejo = q; ticket = 'viejo'; ticketVence = Date.now() + 60000; pideUbicacion = false; iniciarSelfie(); return; }
+      if (!r.ok) {
+        if (r.estado === 'pendiente') { $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre); ver('vPendiente'); return; }
+        if (r.estado === 'sinVincular') { A.borrar('token'); ver('vVincular'); return; }
+        if (r.estado === 'baja') { A.borrar('token'); }
+        error(r.motivo === 'qr' ? 'El QR venció' : 'No se pudo fichar', r.error);
+        return;
+      }
+      ticket = r.ticket; ticketVence = Date.now() + r.venceEnMs; pideUbicacion = !!r.pideUbicacion; guardarTicket();
+      if (pideUbicacion) pedirUbicacion(); else iniciarSelfie();
+    }).catch(function (e) { error('Sin conexión', e.message + ' Escaneá el QR de nuevo cuando tengas señal.'); });
+  }
+
+  function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function vencido() { soltarTicket(); error('Se terminó el tiempo', 'Pasaron los 2 minutos. Escaneá el QR de la pantalla de nuevo.'); }
+
+  // ---------- Paso 2: ubicación
+  function estadoUbi(titulo, texto, buscando, reintentar, color, etiqueta) {
+    $('ubiTitulo').textContent = titulo; $('ubiAviso').innerHTML = texto;
+    $('ubiEtiqueta').textContent = etiqueta || 'QR válido · paso 1 de 3'; $('ubiEtiqueta').style.color = color || '#4ADE80';
+    $('ubiBuscando').classList.toggle('oculto', !buscando); $('btnUbiReintentar').classList.toggle('oculto', !reintentar);
+  }
+  function pedirUbicacion() {
+    if (!ticketVigente()) { vencido(); return; }
+    ver('vUbicacion');
+    estadoUbi('Ahora tu ubicación', 'Si el celular pregunta, tocá <b>Permitir</b>.', true, false);
+    clearInterval(reloj);
+    var tic = function () { if (!ticketVigente()) { if ($('vUbicacion').classList.contains('oculto')) return; vencido(); return; } $('ubiResta').textContent = 'Te quedan ' + mmss(ticketVence - Date.now()) + ' para terminar sin volver a escanear el QR.'; };
+    reloj = setInterval(tic, 1000); tic();
+    if (!navigator.geolocation) { estadoUbi('Tu navegador no da la ubicación', 'Abrí esta página con Chrome o Safari y escaneá el QR de nuevo.', false, false, '#FCD34D', 'Falta un paso'); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var c = pos.coords;
+      A.api('verificarUbicacion', { token: A.leer('token'), ticket: ticket, lat: c.latitude, lon: c.longitude, precision: c.accuracy }).then(function (r) {
+        if (r.ok) { clearInterval(reloj); iniciarSelfie(); return; }
+        if (r.motivo === 'ticket') { vencido(); return; }
+        if (r.motivo === 'lejos') {
+          clearInterval(reloj); soltarTicket();
+          var km = r.distanciaM >= 1000 ? (r.distanciaM / 1000).toFixed(1).replace('.', ',') + ' km' : r.distanciaM + ' m';
+          error('Tenés que estar en la estación', 'Tu celular marca que estás a ' + km + '. Para fichar tenés que estar a menos de ' + r.radio + ' m de la playa. El intento queda registrado y lo ve el encargado. Cuando estés en la estación, escaneá el QR de nuevo.');
+          return;
+        }
+        estadoUbi('No pudimos ubicarte bien', 'El GPS marca con un margen de <b>' + r.precisionM + ' m</b>. Salí a la playa, lejos del techo, y tocá <b>Reintentar</b>.', false, true, '#FCD34D', 'Falta un paso');
+      }).catch(function (e) { estadoUbi('Sin conexión', 'No pudimos mandar tu ubicación (' + e.message + '). Tocá <b>Reintentar</b>.', false, true, '#FCD34D', 'Falta un paso'); });
+    }, function (err) {
+      if (err.code === 1) estadoUbi('Falta el permiso de ubicación', 'Tocá el candado (o "Aa") al lado de la dirección de la página → <b>Permisos</b> → <b>Ubicación</b> → <b>Permitir</b>. Revisá también que la ubicación del celular esté prendida. Después tocá <b>Reintentar</b>.', false, true, '#FCD34D', 'Falta un paso');
+      else estadoUbi('No pudimos ubicarte bien', 'El celular no encontró señal de GPS. Prendé la ubicación, salí a la playa y tocá <b>Reintentar</b>.', false, true, '#FCD34D', 'Falta un paso');
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  }
+  $('btnUbiReintentar').addEventListener('click', pedirUbicacion);
+
+  // ---------- Paso 3: selfie automática con cuenta regresiva visible
   function iniciarSelfie() {
+    if (!ticketVigente()) { vencido(); return; }
     ver('vSelfie');
+    $('selfieEtiqueta').textContent = pideUbicacion ? 'Estás en la estación · paso 3 de 3' : 'QR válido · paso 2 de 2';
+    $('selfiePasos').classList.toggle('oculto', !pideUbicacion);
     $('sinCamara').classList.add('oculto');
     $('cuenta').classList.remove('oculto');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { sinCamara(); return; }
@@ -295,11 +379,19 @@
   // ---------- Fichar
   function fichar(selfie) {
     cargando('Registrando tu entrada…');
-    A.api('fichar', { token: A.leer('token'), w: qr.w, t: qr.t, selfie: selfie }).then(function (r) {
-      qr = null;
-      if (!r.ok) { error('No se pudo fichar', r.error); return; }
+    if (!ticketVigente()) { vencido(); return; }
+    var datosFichar = qrViejo ? { token: A.leer('token'), w: qrViejo.w, t: qrViejo.t, selfie: selfie } : { token: A.leer('token'), ticket: ticket, selfie: selfie };
+    A.api('fichar', datosFichar).then(function (r) {
+      qrViejo = null;
+      if (!r.ok) {
+        if (r.motivo === 'ticket') { vencido(); return; }
+        if (r.motivo === 'ubicacion') { pedirUbicacion(); return; }
+        if (r.motivo === 'selfie') { iniciarSelfie(); return; }
+        soltarTicket(); error('No se pudo fichar', r.error); return;
+      }
+      soltarTicket();
       mostrarResultado(r.registro);
-    }).catch(function (e) { error('Sin conexión', e.message + ' Escaneá el QR de nuevo cuando tengas señal.'); });
+    }).catch(function (e) { error('Sin conexión', e.message + (ticketVigente() ? ' Tocá Volver para reintentar sin escanear de nuevo.' : ' Escaneá el QR de nuevo cuando tengas señal.')); });
   }
 
   function mostrarResultado(reg) {

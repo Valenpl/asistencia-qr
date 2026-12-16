@@ -9,10 +9,12 @@ var HOJAS = {
   Turnos: ['codigo', 'nombre', 'entrada', 'salida', 'tarea', 'ficha'],
   Cronograma: ['fecha', 'codigoEmpleado', 'nombre', 'valor', 'turno', 'entrada', 'salida', 'tarea', 'ficha', 'importado'],
   Dispositivos: ['id', 'tokenHash', 'codigoEmpleado', 'nombre', 'descripcion', 'estado', 'creado', 'aprobado'],
-  Registros: ['id', 'fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'turno', 'entradaEsperada', 'diferenciaMin', 'estado', 'tarea', 'selfieId', 'dispositivoId', 'origen', 'nota', 'revision'],
+  Registros: ['id', 'fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'turno', 'entradaEsperada', 'diferenciaMin', 'estado', 'tarea', 'selfieId', 'dispositivoId', 'origen', 'nota', 'revision', 'distanciaM'],
   Importaciones: ['fechaHora', 'mes', 'anio', 'empleados', 'asignaciones', 'errores'],
   // Totales por empleado de cada mes cerrado: el panel anual sigue andando después de limpiar la planilla.
   Justificaciones: ['fecha', 'codigoEmpleado', 'nombre', 'motivo', 'detalle', 'certificado', 'cargado'],
+  // Intentos de fichar rechazados por estar lejos de la estación (solo la distancia, nunca coordenadas).
+  Intentos: ['fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'distanciaM', 'precisionM'],
   Cambios: ['fechaHora', 'fecha', 'codigoEmpleado', 'nombre', 'antes', 'ahora', 'motivo'],
   Historico: ['mes', 'codigo', 'nombre', 'diasConTurno', 'temprano', 'aHorario', 'tarde', 'faltas', 'sinTurno', 'minutosTarde', 'justificadas']
 };

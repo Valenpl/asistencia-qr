@@ -162,7 +162,7 @@ GitHub Pages tarda 1 o 2 minutos en publicar. Se puede ver en la pestaña **Acti
 - Pestaña **Empleados**: tienen que estar los 13.
 - Pestaña **Cronograma**: subir `Cronograma_PUMA-LNG_2026-12.xlsx`. Va a marcar 2 celdas con `REVISAR` que quedaron dudosas en la conversión. Corregilas en el Excel y volvé a subirlo, o tocá **Cargar igual, sin las celdas con error**.
 
-**F2. Pantalla:** en la tablet o PC de la estación abrir https://valenpl.github.io/asistencia-qr/pantalla.html → pegar la PANTALLA_KEY → **Pantalla completa**. El QR tiene que cambiar cada 30 segundos. Desactivá el apagado automático de pantalla de ese equipo.
+**F2. Pantalla:** en la tablet o PC de la estación abrir https://valenpl.github.io/asistencia-qr/pantalla.html → pegar la PANTALLA_KEY → **Pantalla completa**. El QR tiene que cambiar cada 15 segundos. Desactivá el apagado automático de pantalla de ese equipo.
 
 **F3. Tu celular de prueba:**
 
@@ -205,6 +205,16 @@ Desde esta versión el sistema manda mails y crea activadores por tiempo, así q
 3. En el portal, sección **Avisos**: poné los mails, el tiempo de espera, activá y **Guardar**. Probá con **Mandar un mail de prueba**.
 
 Los activadores quedan en el editor, menú **Activadores** (reloj): `revisarAusencias` cada 10 minutos y `resumenDelDia` a las 23:30.
+
+### Control de ubicación (actualización de seguridad)
+
+No pide permisos nuevos de Google. Después de `git pull`, `clasp push` y la nueva versión:
+
+1. **Estando en la estación**, abrí el portal (desde el celular o la compu de la playa) → sección **Ubicación** → **Usar mi ubicación actual**. Si la precisión sale alta (más de 50 m), salí a la playa y medí de nuevo.
+2. Elegí el radio (100 m), dejá tildado **Control de ubicación activado** y **Guardar**.
+3. Probá con tu celular: escaneá el QR, aceptá el permiso de ubicación y fichá. Desde tu casa tiene que decir "Tenés que estar en la estación" y aparecer en **Llegadas del día → Intentos fuera de la estación**.
+
+Hasta que hagas el paso 1 el control queda apagado y se ficha como antes. Avisales a los empleados que la primera vez el celular les va a pedir permiso de ubicación y que tienen que tocar **Permitir**.
 
 ---
 

@@ -115,6 +115,8 @@
   .suave { color: var(--gris); font-size: 14px; }
   .vacio { color: var(--gris); text-align: center; padding: 28px 0; }
   .login { max-width: 420px; margin: 12vh auto; }
+  .Fuera { background: #FEE2E2; color: #991B1B; }
+  .dato { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--linea); padding: 9px 0; font-size: 15px; } .dato span { color: var(--gris); } .dato b { text-align: right; }
   .Justificada { background: #E0F2FE; color: #075985; }
   dialog { border: 0; border-radius: 12px; padding: 16px; max-width: 92vw; }
   dialog.form { padding: 22px; width: 460px; }
@@ -178,6 +180,7 @@
   <symbol id="i-salir" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
   <symbol id="i-foto" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></symbol>
   <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5h4"/></symbol>
+  <symbol id="i-ubi" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0118.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
 </svg>
 
@@ -195,6 +198,7 @@
     <button class="item" type="button" data-sec="sFotos" title="Selfies"><svg><use href="#i-foto"/></svg><span>Selfies</span></button>
     <button class="item" type="button" data-sec="sManual" title="Carga manual"><svg><use href="#i-manual"/></svg><span>Carga manual</span></button>
     <button class="item" type="button" data-sec="sAvisos" title="Avisos por mail"><svg><use href="#i-aviso"/></svg><span>Avisos</span></button>
+    <button class="item" type="button" data-sec="sUbi" title="Ubicación de la estación"><svg><use href="#i-ubi"/></svg><span>Ubicación</span></button>
     <button class="item" type="button" data-sec="sCierre" title="Cerrar mes"><svg><use href="#i-cierre"/></svg><span>Cerrar mes</span></button>
   </nav>
   <div class="sep"></div>
@@ -262,7 +266,12 @@
         </div>
       </div>
       <div class="grid g5" id="kpisDia"></div>
-      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n">Min</th><th>Selfie</th><th></th></tr></thead><tbody id="tDia"></tbody></table></div>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n">Min</th><th class="n">Distancia</th><th>Selfie</th><th></th></tr></thead><tbody id="tDia"></tbody></table></div>
+    </div>
+    <div class="tarjeta oculto" id="cardIntentos">
+      <h2>Intentos fuera de la estación</h2>
+      <p class="sub">El sistema no los dejó fichar porque estaban lejos. No se guardan coordenadas, solo la distancia.</p>
+      <div class="tabla"><table><thead><tr><th>Hora</th><th>Empleado</th><th class="n">Distancia</th><th>Qué pasó después</th></tr></thead><tbody id="tIntentos"></tbody></table></div>
     </div>
   </section>
 
@@ -408,6 +417,33 @@
     </div>
   </section>
 
+  <!-- Ubicación -->
+  <section id="sUbi" class="oculto">
+    <div class="grid g2">
+      <div class="tarjeta">
+        <h2>Dónde está la estación</h2>
+        <p class="sub">Hacelo una sola vez, <b>estando en la estación</b> (desde el celular o la compu de la playa). Solo pueden fichar quienes estén dentro del radio.</p>
+        <div class="fila"><button id="btnUbiTomar" class="btn" type="button">Usar mi ubicación actual</button><span class="suave" id="ubiMedida"></span></div>
+        <div class="dato"><span>Ubicación guardada</span><b id="ubiGuardada">Todavía no</b></div>
+        <label class="l">Radio permitido<select id="ubiRadio" class="c"><option value="50">50 metros</option><option value="75">75 metros</option><option value="100" selected>100 metros</option><option value="150">150 metros</option><option value="200">200 metros</option><option value="300">300 metros</option></select></label>
+        <label class="check"><input id="ubiActiva" type="checkbox"> Control de ubicación activado</label>
+        <div id="msgUbi" class="msg oculto"></div>
+        <div class="fila" style="justify-content: flex-end"><button id="btnUbiGuardar" class="btn" type="button">Guardar</button></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Cómo decide</h2>
+        <p class="sub">El GPS da un punto y un margen de error. Se mira el peor y el mejor caso.</p>
+        <div class="dato"><span>Distancia + margen ≤ radio</span><b>Ficha</b></div>
+        <div class="dato"><span>Distancia − margen &gt; radio (aun en el mejor caso, afuera)</span><b>Rechaza, quema el ticket y lo anota</b></div>
+        <div class="dato"><span>Entre medio (GPS impreciso)</span><b>Pide reintentar</b></div>
+        <div class="dato"><span>Sin permiso de ubicación</span><b>No ficha hasta darlo</b></div>
+        <div class="dato"><span>QR de la pantalla</span><b>Cambia cada 15 s, sirve 15 a 30 s</b></div>
+        <div class="dato" style="border: 0"><span>Ticket después de escanear</span><b>2 minutos, un solo uso, de ese celular</b></div>
+        <p class="suave" style="margin: 0">La hora que queda es la del final (después de la ubicación y la selfie), no la del escaneo. Con el control apagado se ficha como antes, sin ubicación.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Cierre -->
   <section id="sCierre" class="oculto">
     <div class="tarjeta">
@@ -490,7 +526,7 @@
   $('btnSalir').addEventListener('click', salir);
 
   // ---------- Navegación y menú lateral
-  var TITULOS = { sPanel: 'Panel general', sHoy: 'Llegadas del día', sMes: 'Resumen del mes', sCrono: 'Cronograma', sCel: 'Celulares', sEmp: 'Empleados', sFotos: 'Selfies', sManual: 'Carga manual', sAvisos: 'Avisos por mail', sCierre: 'Cerrar mes' };
+  var TITULOS = { sPanel: 'Panel general', sHoy: 'Llegadas del día', sMes: 'Resumen del mes', sCrono: 'Cronograma', sCel: 'Celulares', sEmp: 'Empleados', sFotos: 'Selfies', sManual: 'Carga manual', sAvisos: 'Avisos por mail', sUbi: 'Ubicación de la estación', sCierre: 'Cerrar mes' };
   var inicial = false;
   function irA(sec, foco) {
     document.querySelectorAll('nav [data-sec]').forEach(function (x) { if (x.dataset.sec === sec) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
@@ -506,6 +542,7 @@
     if (sec === 'sCrono') { cargarCambios(); previaCambio(); }
     if (sec === 'sFotos') cargarFotos();
     if (sec === 'sAvisos') cargarAvisos();
+    if (sec === 'sUbi') cargarUbicacion();
     if (foco) setTimeout(function () { $(foco).focus(); }, 50);
   }
   document.querySelectorAll('nav [data-sec]').forEach(function (b) { b.addEventListener('click', function () { irA(b.dataset.sec); }); });
@@ -613,10 +650,11 @@
   function cargarDia() {
     var f = $('fechaDia').value || A.hoyISO();
     $('tituloDia').textContent = 'Llegadas del ' + A.fechaLarga(f);
-    $('tDia').innerHTML = '<tr><td colspan="8" class="suave">Cargando…</td></tr>';
+    $('tDia').innerHTML = '<tr><td colspan="9" class="suave">Cargando…</td></tr>';
     admin('dia', { fecha: f }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
       diaFilas = r.filas; diaFecha = f;
+      pintarIntentos(r.intentos || []);
       var c = { 'Temprano': 0, 'A horario': 0, 'Tarde': 0, 'No vino': 0, 'Sin fichar': 0, 'Pendiente': 0, 'Justificada': 0 };
       r.filas.forEach(function (x) { if (x.estado in c) c[x.estado]++; });
       var faltan = c['No vino'] + c['Sin fichar'];
@@ -628,8 +666,8 @@
         else if (x.justificacion) acc = '<span class="suave">' + esc(x.justificacion.motivo) + (x.justificacion.certificado === 'Sí' ? ' · certificado' : '') + (x.justificacion.detalle ? ' · ' + esc(x.justificacion.detalle) : '') + '</span> <button class="link" data-quitar="' + i + '" type="button">Quitar</button>';
         else if (x.revision) acc = '<span class="chip Tarde" title="' + esc(x.revision) + '">Selfie a revisar</span>';
         var dif = x.diferenciaMin === '' ? '' : (x.diferenciaMin > 0 ? '+' : '') + x.diferenciaMin;
-        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td>' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td>' + (x.selfieId ? '<button class="link" data-foto="' + esc(x.selfieId) + '" type="button">Ver</button>' : '') + '</td><td>' + acc + '</td></tr>';
-      }).join('') : '<tr><td colspan="8" class="suave">No hay turnos cargados para ese día. ¿Subiste el cronograma del mes?</td></tr>';
+        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td>' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td class="n">' + (x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null ? esc(x.distanciaM) + ' m' : '') + '</td><td>' + (x.selfieId ? '<button class="link" data-foto="' + esc(x.selfieId) + '" type="button">Ver</button>' : '') + '</td><td>' + acc + '</td></tr>';
+      }).join('') : '<tr><td colspan="9" class="suave">No hay turnos cargados para ese día. ¿Subiste el cronograma del mes?</td></tr>';
     }).catch(fallo);
   }
   $('btnDia').addEventListener('click', cargarDia);
@@ -957,6 +995,52 @@
       if (!r.ok) { msg('msgAv', 'error', r.error); return; }
       msg('msgAv', 'ok', 'Mail de prueba enviado a ' + r.enviadoA.join(', ') + '. Revisá también la carpeta de spam.');
     }).catch(function (e) { b.disabled = false; msg('msgAv', 'error', e.message); });
+  });
+
+
+  // ---------- Ubicación de la estación
+  function metros(m) { m = +m; return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : m + ' m'; }
+  function pintarIntentos(lista) {
+    $('cardIntentos').classList.toggle('oculto', !lista.length);
+    $('tIntentos').innerHTML = lista.map(function (i) {
+      var d = i.despues ? '<span class="suave">· fichó a las ' + esc(i.despues.hora) + (i.despues.distanciaM !== '' ? ' desde la estación (' + esc(i.despues.distanciaM) + ' m)' : (i.despues.origen === 'manual' ? ' (carga manual)' : '')) + '</span>' : '<span class="suave">· no volvió a intentar</span>';
+      return '<tr><td>' + esc(i.hora) + '</td><td><b>' + esc(i.nombre) + '</b></td><td class="n">' + metros(i.distanciaM) + '</td><td><span class="chip Fuera">Rechazado</span> ' + d + '</td></tr>';
+    }).join('');
+  }
+  var ubiNueva = null;
+  function pintarUbicacion(r) {
+    $('ubiRadio').value = String(r.radio || 100); $('ubiActiva').checked = !!r.activa;
+    $('ubiGuardada').innerHTML = r.lat !== null && r.lat !== undefined ? '<a href="https://www.google.com/maps?q=' + r.lat + ',' + r.lon + '" target="_blank" rel="noopener">Ver en el mapa</a>' : 'Todavía no';
+  }
+  function cargarUbicacion() {
+    msg('msgUbi', 'ok', ''); ubiNueva = null; $('ubiMedida').textContent = '';
+    admin('ubicacion').then(function (r) { if (!r.ok) throw new Error(r.error); pintarUbicacion(r); }).catch(fallo);
+  }
+  $('btnUbiTomar').addEventListener('click', function () {
+    if (!navigator.geolocation) { msg('msgUbi', 'error', 'Este navegador no da la ubicación.'); return; }
+    var b = this; b.disabled = true; $('ubiMedida').textContent = 'Midiendo…';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      b.disabled = false;
+      var c = pos.coords;
+      ubiNueva = { lat: +c.latitude.toFixed(6), lon: +c.longitude.toFixed(6) };
+      $('ubiMedida').textContent = 'Precisión de la medición: ' + Math.round(c.accuracy) + ' m' + (c.accuracy > 50 ? ' (alta: si podés, salí a la playa y medí de nuevo)' : '');
+      $('ubiGuardada').innerHTML = '<a href="https://www.google.com/maps?q=' + ubiNueva.lat + ',' + ubiNueva.lon + '" target="_blank" rel="noopener">Nueva, sin guardar: ver en el mapa</a>';
+      $('ubiActiva').checked = true;
+    }, function (err) {
+      b.disabled = false; $('ubiMedida').textContent = '';
+      msg('msgUbi', 'error', err.code === 1 ? 'El navegador no dio permiso de ubicación. Activalo en el candado al lado de la dirección.' : 'No se pudo medir la ubicación. Probá de nuevo.');
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+  $('btnUbiGuardar').addEventListener('click', function () {
+    var datos = { guardar: true, radio: +$('ubiRadio').value, activa: $('ubiActiva').checked };
+    if (ubiNueva) { datos.lat = ubiNueva.lat; datos.lon = ubiNueva.lon; }
+    var b = this; b.disabled = true;
+    admin('ubicacion', datos).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { msg('msgUbi', 'error', r.error); return; }
+      ubiNueva = null; pintarUbicacion(r);
+      msg('msgUbi', 'ok', r.activa ? 'Guardado. Desde ahora solo se puede fichar a menos de ' + r.radio + ' m de la estación.' : 'Guardado. El control de ubicación está apagado: se ficha sin ubicación.');
+    }).catch(function (e) { b.disabled = false; msg('msgUbi', 'error', e.message); });
   });
 
   // ---------- Carga manual

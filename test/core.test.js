@@ -49,15 +49,14 @@ test('llegada que cruza la medianoche', () => {
   assert.deepStrictEqual([r.estado, r.diferenciaMin], ['A horario', -5]);
 });
 
-test('QR: vale la ventana actual y las 2 anteriores, no más', () => {
+test('QR: vale la ventana actual y la anterior (15 a 30 s), no más', () => {
   const ahora = Date.UTC(2026, 11, 15, 12, 0, 10);
   const v = C.ventanaQr(ahora);
   const t = C.tokenQr('secreto', 'PUMA-LNG', v, hmac);
   assert.strictEqual(t.length, 16);
   assert.ok(C.validarQr(t, v, 'PUMA-LNG', 'secreto', ahora, hmac).ok);
-  assert.ok(C.validarQr(t, v, 'PUMA-LNG', 'secreto', ahora + 30000, hmac).ok);
-  assert.ok(C.validarQr(t, v, 'PUMA-LNG', 'secreto', ahora + 60000, hmac).ok);
-  assert.strictEqual(C.validarQr(t, v, 'PUMA-LNG', 'secreto', ahora + 90000, hmac).ok, false);
+  assert.ok(C.validarQr(t, v, 'PUMA-LNG', 'secreto', ahora + 15000, hmac).ok);
+  assert.strictEqual(C.validarQr(t, v, 'PUMA-LNG', 'secreto', ahora + 30000, hmac).ok, false);
   assert.strictEqual(C.validarQr(t, v + 1, 'PUMA-LNG', 'secreto', ahora, hmac).ok, false, 'ventana futura');
   assert.strictEqual(C.validarQr(t, v, 'OTRA', 'secreto', ahora, hmac).ok, false);
   assert.strictEqual(C.validarQr('x' + t.slice(1), v, 'PUMA-LNG', 'secreto', ahora, hmac).ok, false);

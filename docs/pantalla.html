@@ -67,7 +67,7 @@
 (function () {
   var A = window.Asistencia;
   var $ = function (id) { return document.getElementById(id); };
-  var vence = 0, total = 30000, timer = null, wakeLock = null;
+  var vence = 0, total = 15000, timer = null, wakeLock = null;
 
   function mostrar(id) {
     ['configurar', 'principal'].forEach(function (x) { $(x).classList.toggle('oculto', x !== id); });

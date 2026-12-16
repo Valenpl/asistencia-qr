@@ -9,13 +9,14 @@ Registro de entrada del personal de playa. Cada empleado escanea con su celular 
 ## Cómo funciona
 
 ```
-Pantalla de la estación ──pide QR cada 30 s──▶ ┐
+Pantalla de la estación ──pide QR cada 15 s──▶ ┐
 Celular del empleado ──vincular / fichar──▶    ├─ Apps Script (web app) ──▶ Google Sheets + Drive (selfies)
 Portal del encargado ──subir cronograma, ver día──▶ ┘
 ```
 
 - **Cronograma:** el encargado completa el Excel (una fila por empleado, un código por día: `3TM`, `4INT 10-18`, `F`…). El portal lo lee y lo manda al backend, que lo pasa a una fila por empleado y día.
-- **QR:** cambia cada 30 segundos (HMAC con un secreto del servidor). Se acepta el vigente y los dos anteriores, así que un QR escaneado sirve entre 60 y 90 segundos. Si el empleado escaneó antes de que le aprobaran el celular, la web descarta ese QR y le pide escanear de nuevo.
+- **QR:** cambia cada 15 segundos (HMAC con un secreto del servidor). Se acepta el vigente y el anterior, así que un QR sirve entre 15 y 30 segundos. Se valida **apenas se escanea** (`reclamarQr`) y el celular recibe un ticket de un solo uso, atado a ese celular, que dura 2 minutos.
+- **Fichaje en 3 pasos:** QR → ubicación → selfie. La ubicación se compara con la de la estación (sección Ubicación del portal): si distancia + margen del GPS ≤ radio, sigue; si distancia − margen > radio, rechaza, quema el ticket y anota el intento en la hoja `Intentos`; en el medio pide reintentar. La hora que queda es la del último paso. Solo se guarda la distancia en metros, nunca las coordenadas del empleado. Con el control apagado se ficha sin ubicación.
 - **Celular vinculado:** el empleado entra con su código de facturación y un PIN de 4 números. El celular queda pendiente hasta que el encargado lo aprueba. Se guarda solo el hash del token y del PIN.
 - **Estado de llegada:** 10 minutos antes o más es *Temprano*, hasta 5 minutos tarde es *A horario* y más de 5 es *Tarde*. Solo se registra la entrada, una por día.
 - **Seguridad:** 5 PIN incorrectos bloquean ese código 15 minutos. Reiniciar el PIN o dar de baja a un empleado desvincula sus celulares, y un empleado dado de baja no puede fichar.
@@ -33,12 +34,13 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 | `backend/Datos.js` | Lectura y escritura de las hojas. |
 | `backend/Api.js` | Web app: `doPost` con todas las acciones. |
 | `backend/Mejoras.js` | Justificar faltas, cambiar el turno de un día, selfies del día, "Mis llegadas" y avisos por mail. |
+| `backend/Ubicacion.js` | Ticket después de escanear, control de ubicación de la estación e intentos fuera de la estación. |
 | `backend/Setup.js` | `setup()`: crea hojas, carpetas y claves. |
 | `backend/EmpleadosIniciales.example.js` | Modelo de la lista de empleados (la real no se sube). |
 | `docs/index.html` | Web del empleado: vincular el celular, selfie automática con cuenta regresiva, resultado y tarea del día, y pestaña "Mis llegadas" con su puntualidad del mes. |
 | `docs/admin.html` | Portal del encargado: panel general (día, mes o año, torta y ranking por empleado), llegadas del día con selfies y faltas justificadas, resumen del mes (CSV), cronograma con cambios de un día, celulares, empleados, grilla de selfies, carga manual, avisos por mail y cierre de mes. |
 | `docs/plantilla/Plantilla_Cronograma.xlsx` | Plantilla vacía del cronograma (sin datos reales). |
-| `docs/pantalla.html` | Pantalla de la estación: QR que cambia cada 30 s, reloj y pasos. |
+| `docs/pantalla.html` | Pantalla de la estación: QR que cambia cada 15 s, reloj y pasos. |
 | `docs/config.js` | URL de la web app. **Lo único que hay que editar.** |
 | `docs/vendor/` | Generador de QR (qrcode-generator, MIT) y lector de Excel (SheetJS 0.18.5, Apache-2.0). |
 | `test/` | Pruebas de la lógica, del circuito completo con Apps Script simulado y de las páginas en navegador. |
@@ -77,14 +79,17 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | `qr` | Pantalla | `pantallaKey` | `w`, `t`, `venceEnMs` |
 | `vincular` | Empleado | `codigo`, `pin`, `descripcion` | `token` (guardarlo en el celular) |
 | `estadoDispositivo` | Empleado | `token` | `estado`, `nombre`, `proximoTurno` |
-| `fichar` | Empleado | `token`, `w`, `t` (del QR), `selfie` (data URL jpeg) | `registro` con estado, diferencia y tarea |
+| `reclamarQr` | Empleado | `token`, `w`, `t` (del QR) | `ticket` (2 min, un solo uso), `pideUbicacion` |
+| `verificarUbicacion` | Empleado | `token`, `ticket`, `lat`, `lon`, `precision` | `ok`, o `motivo`: `lejos` (quema el ticket y anota el intento), `impreciso`, `ticket` |
+| `fichar` | Empleado | `token`, `ticket`, `selfie` (data URL jpeg). Con el control de ubicación apagado también acepta `w`, `t` | `registro` con estado, diferencia, tarea y distancia |
+| `ubicacion` | Encargado | `adminKey`, `guardar?`, `lat`, `lon`, `radio`, `activa` | ubicación de la estación y radio |
 | `pendientes` | Encargado | `adminKey` | celulares a aprobar |
 | `aprobar` / `rechazar` | Encargado | `adminKey`, `id` | `rechazar` también da de baja un celular ya aprobado |
 | `celulares` | Encargado | `adminKey` | celulares aprobados |
 | `empleados` | Encargado | `adminKey` | lista |
 | `altaEmpleado` | Encargado | `adminKey`, `codigo`, `nombre`, `activo?`, `reiniciarPin?` | alta o actualización |
 | `importarCronograma` | Encargado | `adminKey`, `datos: { mes, anio, filas: [{ codigo, nombre, dias[31] }] }`, `forzar?` | errores o cantidad importada |
-| `dia` | Encargado | `adminKey`, `fecha?` (AAAA-MM-DD) | quién tenía que venir, a qué hora llegó, quién falta |
+| `dia` | Encargado | `adminKey`, `fecha?` (AAAA-MM-DD) | quién tenía que venir, a qué hora llegó, quién falta, distancia e intentos fuera de la estación |
 | `inicio` | Encargado | lo mismo que `panel` | `panel`, `pendientes` y `empleados` en una sola respuesta (lo usa el portal al abrir) |
 | `panel` | Encargado | `adminKey`, `periodo` (`dia`, `mes` o `anio`), `fecha` | totales, detalle por empleado, celulares pendientes |
 | `resumenMes` | Encargado | `adminKey`, `mes`, `anio` | por empleado: temprano, a horario, tarde, faltas, demora promedio |
