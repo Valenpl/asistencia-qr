@@ -21,6 +21,7 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 - **Estado de llegada:** 10 minutos antes o más es *Temprano*, hasta 5 minutos tarde es *A horario* y más de 5 es *Tarde*. Solo se registra la entrada, una por día.
 - **Seguridad:** 5 PIN incorrectos bloquean ese código 15 minutos. Reiniciar el PIN o dar de baja a un empleado desvincula sus celulares, y un empleado dado de baja no puede fichar.
 - **Caché:** las hojas Empleados y Turnos se guardan 10 minutos en la caché de Apps Script. Se borra sola cuando el sistema las cambia o cuando alguien edita esas hojas a mano.
+- **Fecha de arranque:** propiedad `FECHA_ARRANQUE` (se carga en el portal, sección Cronograma). Los turnos anteriores se ignoran en todo el sistema (día, panel, resumen, avisos, Mis llegadas).
 - **Faltas justificadas:** se guardan en la hoja `Justificaciones` y no cuentan como falta en el panel ni en el resumen (se muestran aparte).
 - **Cambios de un día:** se aplican sobre el cronograma y quedan anotados en la hoja `Cambios`. Si se vuelve a subir el Excel de ese mes, los cambios se pisan.
 - **Avisos por mail:** un activador cada 10 minutos avisa al encargado quién no fichó pasado el tiempo elegido (una vez por persona y día, hasta 2 horas después de la entrada). Otro manda un resumen a las 23:30. Usa MailApp (unos 100 mails por día gratis).
@@ -105,6 +106,7 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | `avisos` | Encargado | `adminKey`, `guardar?`, `activos`, `emails`, `minutos`, `resumen` | configuración de avisos por mail |
 | `avisoPrueba` | Encargado | `adminKey` | manda un mail de prueba |
 | `misLlegadas` | Empleado | `token` | sus días del mes con estado y totales |
+| `arranque` | Encargado | `adminKey`, `guardar?`, `fecha` (vacía = sin límite) | fecha de arranque del sistema |
 | `cerrarMes` | Encargado | `adminKey`, `mes`, `anio` | URL del archivo del mes |
 
 ## Códigos del cronograma

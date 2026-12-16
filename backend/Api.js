@@ -32,6 +32,7 @@ var ACCIONES_ADMIN = {
   avisos: function (r) { return accionAvisos_(r); },
   avisoPrueba: function (r) { return accionAvisoPrueba_(r); },
   ubicacion: function (r) { return accionUbicacion_(r); },
+  arranque: function (r) { return accionArranque_(r); },
   empleados: accionEmpleados_,
   altaEmpleado: accionAltaEmpleado_,
   importarCronograma: accionImportarCronograma_,
@@ -365,7 +366,7 @@ function accionDia_(req) {
       diferenciaMin: r.diferenciaMin, estado: r.estado, selfieId: r.selfieId, origen: r.origen, revision: r.revision, distanciaM: r.distanciaM });
   });
   filas.sort(function (a, b) { return (a.entrada || '99') < (b.entrada || '99') ? -1 : (a.entrada === b.entrada ? (a.nombre < b.nombre ? -1 : 1) : 1); });
-  return { ok: true, fecha: fecha, filas: filas, intentos: intentosDelDia_(fecha), ubicacionActiva: configUbicacion_().activa };
+  return { ok: true, fecha: fecha, filas: filas, intentos: intentosDelDia_(fecha), ubicacionActiva: configUbicacion_().activa, arranque: fechaArranque_() };
 }
 
 function minutosDesde_(desde, hasta) {
@@ -477,6 +478,17 @@ function accionCargaManual_(req) {
     var reg = registrarEntrada_(emp.codigo, emp.nombre, req.fecha, hora, req.fecha + ' ' + hora + ':00', 'manual', String(req.nota || 'Carga manual'), '', '');
     return { ok: true, registro: reg };
   });
+}
+
+/** Portal: fecha de arranque del sistema. { guardar?, fecha } (fecha vacía = sin límite). */
+function accionArranque_(req) {
+  if (req.guardar) {
+    var f = String(req.fecha || '');
+    if (f && !/^\d{4}-\d{2}-\d{2}$/.test(f)) return { ok: false, error: 'Fecha inválida.' };
+    PropertiesService.getScriptProperties().setProperty('FECHA_ARRANQUE', f);
+    LEIDAS_ = {};
+  }
+  return { ok: true, fecha: fechaArranque_() };
 }
 
 /** Copia registros y cronograma del mes a un archivo aparte y los saca de la planilla. */

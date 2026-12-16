@@ -64,8 +64,20 @@ function hoja_(nombre) {
 
 /** Devuelve las filas como objetos. Agrega _fila (número de fila en la hoja). */
 function leer_(nombre) {
-  if (!LEIDAS_[nombre]) LEIDAS_[nombre] = leerConCache_(nombre);
+  if (!LEIDAS_[nombre]) {
+    var filas = leerConCache_(nombre);
+    // Los turnos anteriores a la fecha de arranque del sistema no cuentan (ni faltas, ni avisos, ni panel).
+    var arranque = nombre === 'Cronograma' ? fechaArranque_() : '';
+    if (arranque) filas = filas.filter(function (a) { return a.fecha >= arranque; });
+    LEIDAS_[nombre] = filas;
+  }
   return LEIDAS_[nombre];
+}
+
+/** Fecha (AAAA-MM-DD) desde la que el sistema está en uso. Vacía = sin límite. */
+function fechaArranque_() {
+  var f = PropertiesService.getScriptProperties().getProperty('FECHA_ARRANQUE') || '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : '';
 }
 
 function leerConCache_(nombre) {

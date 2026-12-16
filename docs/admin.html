@@ -290,6 +290,16 @@
   <!-- Cronograma -->
   <section id="sCrono" class="oculto">
     <div class="tarjeta">
+      <h2>Arranque del sistema</h2>
+      <p class="sub">Los días anteriores a esta fecha no cuentan: no hay faltas, avisos ni datos en el panel, aunque el Excel tenga turnos. Ponela en el primer día en que los empleados fichan de verdad.</p>
+      <div class="fila" style="align-items: flex-end">
+        <label class="l">Primer día en uso<input id="arrFecha" class="c" type="date"></label>
+        <button id="btnArr" class="btn" type="button">Guardar</button>
+        <span class="suave" id="arrEstado"></span>
+      </div>
+      <div id="msgArr" class="msg oculto"></div>
+    </div>
+    <div class="tarjeta">
       <h2>Subir cronograma del mes</h2>
       <p class="suave" style="margin: 0">Elegí el Excel completo. Se revisa antes de cargarlo; si hay celdas mal escritas te las mostramos. Si subís de nuevo un mes, reemplaza al anterior.</p>
       <div class="fila">
@@ -539,7 +549,7 @@
     if (sec === 'sMes') cargarMes();
     if (sec === 'sCel') { cargarPendientes(); cargarHabilitados(); }
     if (sec === 'sEmp') cargarEmpleados();
-    if (sec === 'sCrono') { cargarCambios(); previaCambio(); }
+    if (sec === 'sCrono') { cargarCambios(); previaCambio(); cargarArranque(); }
     if (sec === 'sFotos') cargarFotos();
     if (sec === 'sAvisos') cargarAvisos();
     if (sec === 'sUbi') cargarUbicacion();
@@ -667,7 +677,7 @@
         else if (x.revision) acc = '<span class="chip Tarde" title="' + esc(x.revision) + '">Selfie a revisar</span>';
         var dif = x.diferenciaMin === '' ? '' : (x.diferenciaMin > 0 ? '+' : '') + x.diferenciaMin;
         return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td>' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td class="n">' + (x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null ? esc(x.distanciaM) + ' m' : '') + '</td><td>' + (x.selfieId ? '<button class="link" data-foto="' + esc(x.selfieId) + '" type="button">Ver</button>' : '') + '</td><td>' + acc + '</td></tr>';
-      }).join('') : '<tr><td colspan="9" class="suave">No hay turnos cargados para ese día. ¿Subiste el cronograma del mes?</td></tr>';
+      }).join('') : '<tr><td colspan="9" class="suave">' + (r.arranque && f < r.arranque ? 'Este día es anterior al arranque del sistema (' + esc(A.fechaLarga(r.arranque)) + '): no cuenta.' : 'No hay turnos cargados para ese día. ¿Subiste el cronograma del mes?') + '</td></tr>';
     }).catch(fallo);
   }
   $('btnDia').addEventListener('click', cargarDia);
@@ -1041,6 +1051,21 @@
       ubiNueva = null; pintarUbicacion(r);
       msg('msgUbi', 'ok', r.activa ? 'Guardado. Desde ahora solo se puede fichar a menos de ' + r.radio + ' m de la estación.' : 'Guardado. El control de ubicación está apagado: se ficha sin ubicación.');
     }).catch(function (e) { b.disabled = false; msg('msgUbi', 'error', e.message); });
+  });
+
+  // ---------- Arranque del sistema
+  function pintarArranque(r) {
+    $('arrFecha').value = r.fecha || '';
+    $('arrEstado').textContent = r.fecha ? 'Cuenta desde el ' + A.fechaLarga(r.fecha) + '.' : 'Sin fecha: cuenta todo el cronograma.';
+  }
+  function cargarArranque() { admin('arranque').then(function (r) { if (!r.ok) throw new Error(r.error); pintarArranque(r); }).catch(fallo); }
+  $('btnArr').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    admin('arranque', { guardar: true, fecha: $('arrFecha').value }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { msg('msgArr', 'error', r.error); return; }
+      pintarArranque(r); msg('msgArr', 'ok', 'Guardado.');
+    }).catch(function (e) { b.disabled = false; msg('msgArr', 'error', e.message); });
   });
 
   // ---------- Carga manual

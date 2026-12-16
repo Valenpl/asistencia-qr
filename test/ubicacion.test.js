@@ -103,3 +103,18 @@ test('ticket vence a los 2 minutos', () => {
   g.fijarHora(art('2026-12-02', '05:55') + 121000);
   assert.strictEqual(g.llamar({ accion: 'fichar', token, ticket: r.ticket, selfie: SELFIE }).motivo, 'ticket');
 });
+
+test('fecha de arranque: los días anteriores no cuentan como falta', () => {
+  const { a } = preparar('09:00');
+  assert.ok(a('dia', { fecha: '2026-12-01' }).filas.length > 0);
+  assert.strictEqual(a('arranque', { guardar: true, fecha: 'mal' }).ok, false);
+  assert.strictEqual(a('arranque', { guardar: true, fecha: '2026-12-02' }).fecha, '2026-12-02');
+  const d1 = a('dia', { fecha: '2026-12-01' });
+  assert.deepStrictEqual([d1.filas.length, d1.arranque], [0, '2026-12-02']);
+  assert.ok(a('dia', { fecha: '2026-12-02' }).filas.length > 0);
+  const p = a('panel', { periodo: 'mes', fecha: '2026-12-02' });
+  const antes = a('arranque', { guardar: true, fecha: '' });
+  assert.strictEqual(antes.fecha, '');
+  const p2 = a('panel', { periodo: 'mes', fecha: '2026-12-02' });
+  assert.ok(p2.totales.faltas > p.totales.faltas, 'sin arranque vuelven las faltas del 1/12');
+});
