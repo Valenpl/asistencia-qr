@@ -121,7 +121,7 @@ function accionQr_(req) {
   var v = ventanaQr(ms);
   var estacion = prop_('ESTACION');
   var vence = (v + 1) * VENTANA_QR_SEG * 1000;
-  return { ok: true, estacion: estacion, w: v, t: tokenQr(prop_('QR_SECRET'), estacion, v, hmacGas_), venceEnMs: vence - ms };
+  return { ok: true, estacion: estacion, w: v, t: tokenQr(prop_('QR_SECRET'), estacion, v, hmacGas_), venceEnMs: vence - ms, ahoraMs: ms };
 }
 
 // ---------- Empleado

@@ -1,26 +1,32 @@
+/* Misma identidad que el portal: IBM Plex Sans, fondo carbón y acento ámbar. */
 :root {
-  --fondo: #0F172A; --panel: #1E293B; --borde: #334155; --texto: #F8FAFC; --suave: #94A3B8; --medio: #CBD5E1;
-  --acento: #60A5FA; --temprano: #1D4ED8; --horario: #15803D; --tarde: #C2410C; --error: #B91C1C;
+  --fondo: #17212B; --panel: #222E3B; --borde: #33414F; --texto: #F8FAFC; --suave: #9AA6B2; --medio: #C9D1DA;
+  --acento: #F2A900; --temprano: #1D4ED8; --horario: #15803D; --tarde: #C2410C; --error: #B91C1C;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; background: var(--fondo); color: var(--texto); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+html, body { margin: 0; min-height: 100%; background: var(--fondo); color: var(--texto); font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 body { -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; }
 .oculto { display: none !important; }
 .app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 24px 20px; gap: 20px; }
 .etiqueta { font-size: 13px; font-weight: 600; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
-h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.15; }
+h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; }
 p { margin: 0; line-height: 1.5; }
 .suave { color: var(--suave); }
 .tarjeta { background: var(--panel); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
 label.campo { display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 600; color: var(--medio); }
-input.texto { min-height: 52px; border-radius: 12px; border: 1px solid #475569; background: var(--panel); color: var(--texto); padding: 0 16px; font-size: 20px; }
+input.texto { min-height: 52px; border-radius: 12px; border: 1px solid #4A5866; background: var(--panel); color: var(--texto); padding: 0 16px; font-size: 20px; }
 input.texto:focus { outline: 3px solid var(--acento); outline-offset: 1px; }
 .boton { min-height: 56px; border: 0; border-radius: 16px; background: var(--texto); color: var(--fondo); font-size: 18px; font-weight: 700; cursor: pointer; width: 100%; }
-.boton.secundario { background: transparent; color: var(--texto); border: 1px solid #475569; }
+.boton.secundario { background: transparent; color: var(--texto); border: 1px solid #4A5866; }
 .boton:disabled { opacity: .6; cursor: default; }
 .aviso { border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
-.aviso.error { background: #450A0A; color: #FECACA; }
+.aviso.error { background: #4A1414; color: #FECACA; }
+.aviso.ok { background: #14532D; color: #BBF7D0; }
+dialog.conf { border: 0; border-radius: 18px; padding: 22px; background: var(--panel); color: var(--texto); width: min(420px, 90vw); }
+dialog.conf::backdrop { background: rgba(0,0,0,.55); }
+dialog.conf h2 { margin: 0 0 8px; font-size: 21px; }
+dialog.conf .botones { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
 .aviso.info { background: var(--panel); color: var(--medio); }
 .abajo { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
 .centro { text-align: center; align-items: center; }

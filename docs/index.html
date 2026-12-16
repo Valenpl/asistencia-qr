@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0F172A">
+<meta name="theme-color" content="#17212B">
 <title>Fichaje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 <style>
   .visor { position: relative; width: 100%; max-width: 300px; aspect-ratio: 3 / 4; margin: 0 auto; border-radius: 150px / 200px; overflow: hidden; background: var(--panel); border: 4px dashed var(--acento); }
   .visor video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-  .cuenta { width: 84px; height: 84px; border-radius: 999px; background: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; margin: 0 auto; }
+  .cuenta { width: 84px; height: 84px; border-radius: 999px; background: var(--acento); color: var(--fondo); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; margin: 0 auto; }
   .resultado { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 32px 24px 24px; }
   .resultado .hora { font-size: 56px; font-weight: 800; letter-spacing: -.02em; }
   .caja-osc { background: rgba(0,0,0,.18); border-radius: 20px; padding: 18px 28px; display: flex; flex-direction: column; gap: 4px; min-width: 240px; }
@@ -34,7 +37,10 @@
   .barra-p { height: 10px; border-radius: 6px; overflow: hidden; display: flex; gap: 2px; background: var(--borde); }
   .barra-p i { display: block; height: 100%; }
   .pasos { display: flex; gap: 6px; } .pasos i { flex: 1; height: 6px; border-radius: 3px; background: var(--borde); } .pasos i.si { background: #4ADE80; }
-  .pin-ubi { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; margin: 8px auto 0; background: #1E3A8A; }
+  .pin-ubi { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; margin: 8px auto 0; background: var(--panel); }
+  .icono { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 4px; }
+  .icono.error { background: #4A1414; color: #FCA5A5; } .icono.aviso { background: #4A3A0B; color: #FCD34D; } .icono.info { background: #14532D; color: #86EFAC; }
+  .icono svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .enlace { background: none; border: 0; color: var(--suave); text-decoration: underline; cursor: pointer; min-height: 44px; }
 </style>
 </head>
@@ -65,21 +71,19 @@
   <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px">
     <span class="etiqueta">Esperando aprobación</span>
     <h1 id="nomPendiente">Listo</h1>
-    <p class="suave">Avisale al encargado que apruebe tu celular. Cuando lo haga, ya podés fichar.</p>
+    <p class="suave">Avisale al encargado que apruebe tu celular. Esta pantalla se actualiza sola cuando lo apruebe.</p>
   </div>
+  <div class="tarjeta" style="flex-direction: row; align-items: center; gap: 14px"><div class="girar" aria-hidden="true" style="margin: 0; width: 28px; height: 28px; border-width: 3px"></div><span class="suave">Esperando al encargado…</span></div>
   <div id="errPendiente" class="aviso error oculto" role="alert"></div>
   <div class="abajo">
-    <button id="btnRevisar" class="boton" type="button">Ya me aprobaron</button>
+    <button id="btnRevisar" class="boton secundario" type="button">Revisar ahora</button>
   </div>
 </main>
 
 <!-- Inicio -->
 <main id="vInicio" class="app oculto">
-  <div class="pestanas" role="group" aria-label="Secciones"><button type="button" data-tab="vInicio" aria-pressed="true">Fichar</button><button type="button" data-tab="vLlegadas" aria-pressed="false">Mis llegadas</button></div>
-  <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
-    <span class="etiqueta">Fichaje</span>
-    <h1 id="nomInicio"></h1>
-  </div>
+  <div class="pestanas" role="group" aria-label="Secciones"><button type="button" data-tab="vInicio" aria-pressed="true">Mi turno</button><button type="button" data-tab="vLlegadas" aria-pressed="false">Mis llegadas</button></div>
+  <h1 id="nomInicio" style="margin-top: 8px"></h1>
   <div class="tarjeta" id="proximo">
     <span class="etiqueta" id="proxCuando">Tu próximo turno</span>
     <span class="turno-hoy" id="proxHora"></span>
@@ -91,7 +95,7 @@
 
 <!-- Mis llegadas -->
 <main id="vLlegadas" class="app oculto">
-  <div class="pestanas" role="group" aria-label="Secciones"><button type="button" data-tab="vInicio" aria-pressed="false">Fichar</button><button type="button" data-tab="vLlegadas" aria-pressed="true">Mis llegadas</button></div>
+  <div class="pestanas" role="group" aria-label="Secciones"><button type="button" data-tab="vInicio" aria-pressed="false">Mi turno</button><button type="button" data-tab="vLlegadas" aria-pressed="true">Mis llegadas</button></div>
   <div style="display: flex; flex-direction: column; gap: 6px">
     <span class="etiqueta" id="llMes"></span>
     <h1 id="llNombre"></h1>
@@ -108,7 +112,7 @@
     <h1 id="ubiTitulo">Ahora tu ubicación</h1>
     <p class="suave" id="ubiTexto">Necesitamos confirmar que estás en la estación. No guardamos dónde estás, solo a cuántos metros.</p>
   </div>
-  <div class="pin-ubi" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#BFDBFE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0118.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+  <div class="pin-ubi" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#F2A900" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0118.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
   <div id="ubiBuscando" style="display: flex; flex-direction: column; gap: 10px"><div class="girar" aria-hidden="true"></div><p class="suave" style="text-align: center; margin: 0">Buscando señal de GPS…</p></div>
   <div id="ubiAviso" class="aviso info" role="status">Si el celular pregunta, tocá <b>Permitir</b>.</div>
   <p class="suave" id="ubiResta" style="margin: 0"></p>
@@ -153,14 +157,21 @@
 </main>
 
 <!-- Error -->
-<main id="vError" class="app oculto">
-  <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px">
-    <span class="etiqueta" style="color: #FCA5A5">No se pudo fichar</span>
-    <h1 id="errTitulo">Algo salió mal</h1>
+<main id="vError" class="app oculto centro" style="justify-content: center; gap: 14px">
+  <div class="icono error" id="errIcono" aria-hidden="true"></div>
+  <h1 id="errTitulo">Algo salió mal</h1>
+  <p class="suave" id="errTexto" role="alert" style="max-width: 380px; font-size: 17px"></p>
+  <div style="width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 18px">
+    <button id="btnErrorVolver" class="boton" type="button">Volver</button>
+    <button id="btnErrorLlegadas" class="boton secundario oculto" type="button">Ver mis llegadas</button>
   </div>
-  <div class="aviso error" id="errTexto" role="alert"></div>
-  <div class="abajo"><button id="btnErrorVolver" class="boton" type="button">Volver</button></div>
 </main>
+
+<dialog id="dlgOlvidar" class="conf">
+  <h2>¿Desvincular este celular?</h2>
+  <p class="suave">Vas a tener que cargar tu código y PIN de nuevo, y esperar a que el encargado lo apruebe.</p>
+  <div class="botones"><button id="olvSi" class="boton" type="button" style="background: #FCA5A5">Sí, desvincular</button><button id="olvNo" class="boton secundario" type="button">Cancelar</button></div>
+</dialog>
 
 <script src="config.js"></script>
 <script src="comun.js"></script>
@@ -199,11 +210,19 @@
     window.scrollTo(0, 0);
   }
 
-  function error(titulo, texto) {
+  var ICONOS = { error: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>', aviso: '<svg viewBox="0 0 24 24"><path d="M12 6v8M12 18h.01"/></svg>', info: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' };
+  // tipo: error (rojo), aviso (ámbar: algo para corregir) o info (verde: no es un problema)
+  function error(titulo, texto, tipo) {
+    tipo = tipo || 'error';
+    $('errIcono').className = 'icono ' + tipo; $('errIcono').innerHTML = ICONOS[tipo];
     $('errTitulo').textContent = titulo;
     $('errTexto').textContent = texto;
+    $('btnErrorLlegadas').classList.toggle('oculto', tipo !== 'info');
+    $('btnErrorVolver').textContent = tipo === 'info' ? 'Listo' : 'Volver';
     ver('vError');
   }
+  function yaFicho(texto) { return /^Ya registraste/.test(texto || ''); }
+  function fmtMin(n) { n = Math.abs(n); return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + (n % 60) + ' min' : ''); }
 
   function cargando(texto) { $('txtCargando').textContent = texto || 'Cargando…'; ver('vCargando'); }
 
@@ -213,12 +232,12 @@
     cargando();
     A.api('estadoDispositivo', { token: token }).then(function (r) {
       if (!r.ok) { A.borrar('token'); ver('vVincular'); return; }
-      if (r.estado === 'pendiente') { $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre); ver('vPendiente'); return; }
+      if (r.estado === 'pendiente') { $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre); verPendiente(); return; }
       if (r.estado !== 'aprobado') { A.borrar('token'); error('Celular dado de baja', 'Este celular ya no está habilitado. Hablá con el encargado.'); return; }
       if (qrVigente()) { reclamar(); return; }
       if (ticketVigente()) { if (pideUbicacion) pedirUbicacion(); else iniciarSelfie(); return; }
       mostrarInicio(r);
-    }).catch(function (e) { error('Sin conexión', e.message); });
+    }).catch(function (e) { error('Sin conexión', e.message, 'aviso'); });
   }
 
   function nombreCorto(n) { var p = String(n || '').split(' '); return p.length > 1 ? p[1] : p[0]; }
@@ -251,23 +270,29 @@
       if (!r.ok) { err.textContent = r.error; err.classList.remove('oculto'); return; }
       A.guardar('token', r.token);
       $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre);
-      ver('vPendiente');
+      verPendiente();
     }).catch(function (e) { btn.disabled = false; err.textContent = e.message; err.classList.remove('oculto'); });
   });
 
-  $('btnRevisar').addEventListener('click', function () {
+  // Esperando aprobación: se consulta sola cada 15 s
+  var sondeo = null;
+  function verPendiente() { ver('vPendiente'); clearInterval(sondeo); sondeo = setInterval(function () { if (!document.hidden) revisarAprobacion(true); }, 15000); }
+  function revisarAprobacion(silencioso) {
     var err = $('errPendiente');
-    err.classList.add('oculto');
+    if ($('vPendiente').classList.contains('oculto')) { clearInterval(sondeo); return; }
     A.api('estadoDispositivo', { token: A.leer('token') }).then(function (r) {
-      if (r.ok && r.estado === 'aprobado') { if (qrVigente()) reclamar(); else mostrarInicio(r, true); return; }
-      err.textContent = r.ok ? 'Todavía no está aprobado. Probá en un ratito.' : r.error;
+      if (r.ok && r.estado === 'aprobado') { clearInterval(sondeo); if (qrVigente()) reclamar(); else mostrarInicio(r, true); return; }
+      if (r.ok && r.estado !== 'pendiente') { clearInterval(sondeo); A.borrar('token'); ver('vVincular'); return; }
+      if (silencioso) return;
+      err.textContent = r.ok ? 'Todavía no está aprobado.' : r.error;
       err.classList.remove('oculto');
-    }).catch(function (e) { err.textContent = e.message; err.classList.remove('oculto'); });
-  });
+    }).catch(function (e) { if (!silencioso) { err.textContent = e.message; err.classList.remove('oculto'); } });
+  }
+  $('btnRevisar').addEventListener('click', function () { $('errPendiente').classList.add('oculto'); revisarAprobacion(false); });
 
-  $('btnOlvidar').addEventListener('click', function () {
-    if (confirm('¿Desvincular este celular? Vas a tener que pedir aprobación de nuevo.')) { A.borrar('token'); ver('vVincular'); }
-  });
+  $('btnOlvidar').addEventListener('click', function () { $('dlgOlvidar').showModal(); });
+  $('olvNo').addEventListener('click', function () { $('dlgOlvidar').close(); });
+  $('olvSi').addEventListener('click', function () { $('dlgOlvidar').close(); A.borrar('token'); ver('vVincular'); });
 
   // ---------- Paso 1: el QR se valida apenas se escanea
   function reclamar() {
@@ -277,19 +302,20 @@
       // Servidor todavía sin actualizar: se ficha como antes, con el QR
       if (!r.ok && r.error === 'Acción desconocida.') { qrViejo = q; ticket = 'viejo'; ticketVence = Date.now() + 60000; pideUbicacion = false; iniciarSelfie(); return; }
       if (!r.ok) {
-        if (r.estado === 'pendiente') { $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre); ver('vPendiente'); return; }
+        if (r.estado === 'pendiente') { $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre); verPendiente(); return; }
         if (r.estado === 'sinVincular') { A.borrar('token'); ver('vVincular'); return; }
         if (r.estado === 'baja') { A.borrar('token'); }
-        error(r.motivo === 'qr' ? 'El QR venció' : 'No se pudo fichar', r.error);
+        if (r.estado === 'yaFicho' || yaFicho(r.error)) { error('Ya fichaste hoy', r.error.replace('Ya registraste tu entrada hoy', 'Tu entrada quedó registrada'), 'info'); return; }
+        error(r.motivo === 'qr' ? 'El QR venció' : 'No se pudo fichar', r.error, r.motivo === 'qr' ? 'aviso' : 'error');
         return;
       }
       ticket = r.ticket; ticketVence = Date.now() + r.venceEnMs; pideUbicacion = !!r.pideUbicacion; guardarTicket();
       if (pideUbicacion) pedirUbicacion(); else iniciarSelfie();
-    }).catch(function (e) { error('Sin conexión', e.message + ' Escaneá el QR de nuevo cuando tengas señal.'); });
+    }).catch(function (e) { error('Sin conexión', e.message + ' Escaneá el QR de nuevo cuando tengas señal.', 'aviso'); });
   }
 
   function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
-  function vencido() { soltarTicket(); error('Se terminó el tiempo', 'Pasaron los 2 minutos. Escaneá el QR de la pantalla de nuevo.'); }
+  function vencido() { soltarTicket(); error('Se terminó el tiempo', 'Pasaron los 2 minutos. Escaneá el QR de la pantalla de nuevo.', 'aviso'); }
 
   // ---------- Paso 2: ubicación
   function estadoUbi(titulo, texto, buscando, reintentar, color, etiqueta) {
@@ -313,7 +339,7 @@
         if (r.motivo === 'lejos') {
           clearInterval(reloj); soltarTicket();
           var km = r.distanciaM >= 1000 ? (r.distanciaM / 1000).toFixed(1).replace('.', ',') + ' km' : r.distanciaM + ' m';
-          error('Tenés que estar en la estación', 'Tu celular marca que estás a ' + km + '. Para fichar tenés que estar a menos de ' + r.radio + ' m de la playa. El intento queda registrado y lo ve el encargado. Cuando estés en la estación, escaneá el QR de nuevo.');
+          error('Tenés que estar en la estación', 'Tu celular marca que estás a ' + km + '. Para fichar tenés que estar a menos de ' + r.radio + ' m de la playa. El intento queda registrado y lo ve el encargado. Cuando estés en la estación, escaneá el QR de nuevo.', 'aviso');
           return;
         }
         estadoUbi('No pudimos ubicarte bien', 'El GPS marca con un margen de <b>' + r.precisionM + ' m</b>. Salí a la playa, lejos del techo, y tocá <b>Reintentar</b>.', false, true, '#FCD34D', 'Falta un paso');
@@ -387,11 +413,13 @@
         if (r.motivo === 'ticket') { vencido(); return; }
         if (r.motivo === 'ubicacion') { pedirUbicacion(); return; }
         if (r.motivo === 'selfie') { iniciarSelfie(); return; }
-        soltarTicket(); error('No se pudo fichar', r.error); return;
+        soltarTicket();
+        if (yaFicho(r.error)) { error('Ya fichaste hoy', r.error.replace('Ya registraste tu entrada hoy', 'Tu entrada quedó registrada'), 'info'); return; }
+        error('No se pudo fichar', r.error); return;
       }
       soltarTicket();
       mostrarResultado(r.registro);
-    }).catch(function (e) { error('Sin conexión', e.message + (ticketVigente() ? ' Tocá Volver para reintentar sin escanear de nuevo.' : ' Escaneá el QR de nuevo cuando tengas señal.')); });
+    }).catch(function (e) { error('Sin conexión', e.message + (ticketVigente() ? ' Tocá Volver para reintentar sin escanear de nuevo.' : ' Escaneá el QR de nuevo cuando tengas señal.'), 'aviso'); });
   }
 
   function mostrarResultado(reg) {
@@ -399,7 +427,7 @@
     $('rHora').textContent = reg.hora;
     $('rEstado').textContent = reg.estado;
     var dif = parseInt(reg.diferenciaMin, 10);
-    $('rDif').textContent = isNaN(dif) ? 'No tenías turno cargado hoy. Queda registrado igual.' : (dif < 0 ? -dif + ' min antes de tu horario' : (dif === 0 ? 'Justo a horario' : dif + ' min después de tu horario'));
+    $('rDif').textContent = isNaN(dif) ? 'No tenías turno cargado hoy. Queda registrado igual.' : (dif < 0 ? fmtMin(dif) + ' antes de tu horario' : (dif === 0 ? 'Justo a horario' : fmtMin(dif) + ' después de tu horario'));
     $('rTurno').textContent = reg.entradaEsperada ? 'Turno ' + reg.turno + ' · entrada ' + reg.entradaEsperada : '';
     if (reg.tarea) {
       var nombre = reg.tarea.replace(/^\d+\.\s*/, '');
@@ -438,7 +466,7 @@
         var f = new Date(d.fecha + 'T12:00:00');
         var detalle = d.estado === 'Libre' ? (d.turno === 'F' ? 'Franco' : d.turno) : escH(d.turno) + (d.entrada ? ' · entrada ' + escH(d.entrada) : '') + (d.hora ? ' · llegaste ' + escH(d.hora) : '');
         var dif = parseInt(d.diferenciaMin, 10);
-        var etiqueta = d.estado === 'Libre' ? (d.turno === 'F' ? 'Franco' : 'Libre') : d.estado === 'Hoy' ? 'Todavía no fichaste' : d.estado + (d.estado === 'Tarde' && !isNaN(dif) ? ' +' + dif : '');
+        var etiqueta = d.estado === 'Libre' ? (d.turno === 'F' ? 'Franco' : 'Libre') : d.estado === 'Hoy' ? 'Todavía no fichaste' : d.estado + (d.estado === 'Tarde' && !isNaN(dif) ? ' +' + fmtMin(dif) : '');
         return '<div class="dia"><div><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + '</b><small>' + detalle + '</small></div><span class="ch ' + (CHIPS[d.estado] || 'F') + '">' + escH(etiqueta) + '</span></div>';
       }).join('') + '</div>';
       $('llCuerpo').innerHTML = html;
@@ -447,6 +475,7 @@
 
   $('btnListo').addEventListener('click', arrancar);
   $('btnErrorVolver').addEventListener('click', arrancar);
+  $('btnErrorLlegadas').addEventListener('click', misLlegadas);
 
   arrancar();
 })();

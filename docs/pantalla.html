@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Pantalla de fichaje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 <style>
   .pantalla { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; padding: 40px; align-items: center; }
@@ -14,12 +17,12 @@
   #qr { width: min(60vh, 100%); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
   #qr svg { width: 100%; height: 100%; }
   .barra { width: min(60vh, 100%); height: 10px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
-  .barra > div { height: 100%; width: 100%; background: #2563EB; transition: width 1s linear; }
-  .reloj { font-size: clamp(64px, 12vw, 140px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .barra > div { height: 100%; width: 100%; background: var(--acento); transition: width 1s linear; }
+  .reloj { font-size: clamp(64px, 12vw, 140px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; }
   .lado { display: flex; flex-direction: column; gap: 16px; }
   .pasos { display: flex; flex-direction: column; gap: 10px; font-size: 20px; color: var(--medio); padding: 0; margin: 8px 0 0; list-style: none; counter-reset: p; }
   .pasos li { counter-increment: p; display: flex; gap: 12px; align-items: baseline; }
-  .pasos li::before { content: counter(p); font-weight: 800; color: var(--texto); background: var(--panel); border-radius: 999px; min-width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+  .pasos li::before { content: counter(p); font-weight: 700; color: var(--fondo); background: var(--acento); border-radius: 999px; min-width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; }
   .estado { font-size: 15px; color: var(--suave); }
   .mini { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; }
   .mini button { min-height: 44px; border-radius: 10px; border: 1px solid var(--borde); background: transparent; color: var(--suave); padding: 0 14px; cursor: pointer; }
@@ -49,7 +52,7 @@
     <ol class="pasos">
       <li>Abrí la cámara del celular</li>
       <li>Apuntá al código</li>
-      <li>Tocá el enlace y mirá a la cámara</li>
+      <li>Tocá el enlace, permití la ubicación y mirá a la cámara</li>
     </ol>
     <span class="estado" id="estado" aria-live="polite"></span>
   </div>
@@ -68,6 +71,9 @@
   var A = window.Asistencia;
   var $ = function (id) { return document.getElementById(id); };
   var vence = 0, total = 15000, timer = null, wakeLock = null;
+  // Diferencia entre la hora del servidor (la que queda registrada) y la de este equipo
+  var desfase = 0;
+  function ahora() { return new Date(Date.now() + desfase); }
 
   function mostrar(id) {
     ['configurar', 'principal'].forEach(function (x) { $(x).classList.toggle('oculto', x !== id); });
@@ -91,6 +97,7 @@
         if (/no autorizada/i.test(r.error)) { A.borrar('pantallaKey'); $('errorConfig').textContent = r.error; $('errorConfig').classList.remove('oculto'); mostrar('configurar'); return; }
         throw new Error(r.error);
       }
+      if (r.ahoraMs) desfase = r.ahoraMs - Date.now();
       dibujarQr(r.w, r.t);
       vence = Date.now() + r.venceEnMs;
       $('estado').textContent = '';
@@ -103,8 +110,8 @@
   }
 
   function tic() {
-    var d = new Date();
-    $('reloj').textContent = A.horaActual();
+    var d = ahora();
+    $('reloj').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     $('fecha').textContent = (A.cfg.ESTACION_NOMBRE || '') + ' · ' + A.fechaLarga(A.hoyISO());
     var resta = Math.max(0, vence - Date.now());
     $('barra').style.width = (100 * resta / total) + '%';

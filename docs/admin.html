@@ -22,9 +22,9 @@
   h1, h2, h3 { font-family: var(--titulos); letter-spacing: .01em; }
 
   /* ---------- Estructura: menú lateral fijo + contenido */
-  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; transition: grid-template-columns .18s ease; }
-  .app.mini { grid-template-columns: 68px 1fr; }
-  aside { position: sticky; top: 0; height: 100vh; background: var(--lado); color: var(--lado-txt); display: flex; flex-direction: column; padding: 14px 10px; gap: 6px; overflow: hidden; }
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; background: var(--lado); color: var(--lado-txt); display: flex; flex-direction: column; padding: 14px 10px; gap: 4px; overflow-y: auto; }
+  aside nav { display: flex; flex-direction: column; gap: 2px; }
   .marca { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; border-bottom: 1px solid #2A3643; margin-bottom: 8px; min-height: 58px; }
   .marca .logo { flex: 0 0 36px; height: 36px; border-radius: 8px; background: var(--acento); color: var(--lado); display: grid; place-items: center; font: 700 15px var(--titulos); }
   .marca b { display: block; color: #fff; font: 700 17px var(--titulos); white-space: nowrap; }
@@ -34,17 +34,18 @@
   .item[aria-current="page"] { background: #263442; color: #fff; }
   .item[aria-current="page"]::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--acento); }
   .item svg { flex: 0 0 20px; width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .item .badge { margin-left: auto; background: var(--acento); color: var(--lado); font-weight: 700; font-size: 12px; border-radius: 999px; padding: 1px 8px; }
+  .item .badge { font-style: normal; margin-left: auto; background: var(--acento); color: var(--lado); font-weight: 700; font-size: 12px; border-radius: 999px; padding: 1px 8px; }
   .item .badge:empty { display: none; }
   .sep { flex: 1; }
   .grupo { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #7D8996; padding: 12px 12px 4px; white-space: nowrap; }
-  .app.mini .item span, .app.mini .marca div, .app.mini .grupo { display: none; }
-  .app.mini .item { justify-content: center; padding: 0; }
-  .app.mini .item .badge { display: block; position: absolute; top: 4px; right: 6px; padding: 0 5px; font-size: 10px; }
-  .app.mini .item .badge:empty { display: none; }
 
   .contenido { min-width: 0; }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 32px; border-bottom: 1px solid var(--linea); background: var(--fondo); position: sticky; top: 0; z-index: 2; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 18px 32px; border-bottom: 1px solid var(--linea); background: var(--fondo); position: sticky; top: 0; z-index: 2; }
+  .top .titulos { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex: 1; min-width: 0; flex-wrap: wrap; }
+  .hamb { display: none; width: 42px; height: 42px; flex: 0 0 42px; border: 1px solid #CFC9BD; border-radius: 8px; background: var(--sup); cursor: pointer; place-items: center; }
+  .hamb svg, .abajo-nav svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .velo { display: none; }
+  .abajo-nav { display: none; }
   .top h1 { margin: 0; font-size: 26px; font-weight: 700; }
   .top .hoy { color: var(--gris); font-size: 14px; }
   main { padding: 24px 32px 56px; max-width: 1280px; }
@@ -63,7 +64,24 @@
   .btn.sec { background: var(--sup); color: var(--tinta); border-color: #CFC9BD; }
   .btn.sec:hover { border-color: var(--tinta); }
   .btn.peligro { background: var(--rojo); border-color: var(--rojo); }
-  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.peligro-sec { background: var(--sup); color: var(--rojo); border-color: #F1B9B3; }
+  .btn.peligro-sec:hover { border-color: var(--rojo); }
+  .btn.chico { min-height: 34px; padding: 0 12px; font-size: 14px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ayuda { margin: 0; font-size: 13px; color: var(--gris); }
+  .mesnav { display: inline-flex; align-items: center; gap: 4px; background: var(--sup); border: 1px solid #CFC9BD; border-radius: 8px; min-height: 42px; padding: 0 4px; }
+  .mesnav button { width: 34px; height: 34px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font-size: 20px; line-height: 1; color: var(--tinta); }
+  .mesnav button:hover { background: #F0EDE6; }
+  .mesnav span { min-width: 150px; text-align: center; font-weight: 600; white-space: nowrap; }
+  .aviso-flot { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--lado); color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; z-index: 30; box-shadow: 0 6px 24px rgba(0,0,0,.18); max-width: 92vw; }
+  .buscar { min-width: 260px; }
+  tr.inactivo td { color: #98A0AA; } tr.inactivo td b { color: #6B7480; }
+  th[data-orden] { cursor: pointer; user-select: none; } th[data-orden]:hover { color: var(--tinta); }
+  th[data-orden][aria-sort]::after { content: " ▾"; } th[data-orden][aria-sort="ascending"]::after { content: " ▴"; }
+  tfoot td { font-weight: 700; border-top: 1px solid #D6D0C4; border-bottom: 0; background: #FBFAF7; }
+  .sin-dist .c-dist { display: none; }
+  td.nw, td:first-child { white-space: nowrap; }
   input.c, select.c { min-height: 42px; border-radius: 8px; border: 1px solid #CFC9BD; padding: 0 12px; background: var(--sup); }
   input.c:focus, select.c:focus, .btn:focus-visible, .item:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
   label.l { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--gris); }
@@ -88,7 +106,7 @@
   .leyenda b { font-variant-numeric: tabular-nums; }
   .leyenda span.p { color: var(--gris); font-size: 13px; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
 
-  .accesos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .accesos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
   .acceso { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--linea); border-radius: 10px; background: #FBFAF7; cursor: pointer; text-align: left; text-decoration: none; color: var(--tinta); }
   .acceso:hover { border-color: var(--tinta); background: var(--sup); }
   .acceso svg { flex: 0 0 34px; width: 34px; height: 34px; padding: 7px; border-radius: 8px; background: var(--lado); stroke: var(--acento); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -108,7 +126,8 @@
 
   .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
   .Temprano { background: #DBEAFE; color: #1E40AF; } .A-horario { background: #DCFCE7; color: #166534; } .Tarde { background: #FFEDD5; color: #9A3412; }
-  .No-vino { background: #FEE2E2; color: #991B1B; } .Sin-fichar { background: #FEF3C7; color: #92400E; } .Pendiente { background: #ECEAE4; color: #3F4752; }
+  .No-vino { background: #E2E8F0; color: #334155; } .Sin-fichar { background: #FEE2E2; color: #991B1B; } .Pendiente { background: transparent; color: var(--gris); border: 1px solid #D6D0C4; padding: 2px 9px; }
+  .Activo, .Vinculado { background: #DCFCE7; color: #166534; } .De-baja, .Sin-celular { background: #ECEAE4; color: #5B6573; }
   .Sin-turno-asignado, .Fichó-en-día-libre { background: #EDE9FE; color: #5B21B6; }
   .msg { border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
   .msg.error { background: #FEE4E2; color: #912018; } .msg.ok { background: #DCFAE6; color: #085D3A; } .msg.info { background: #F0EDE6; color: var(--gris); }
@@ -141,18 +160,58 @@
   .mail .cab { background: #FBFAF7; padding: 12px 16px; border-bottom: 1px solid var(--linea); font-size: 14px; color: var(--gris); display: flex; flex-direction: column; gap: 3px; }
   .mail .cuerpo { padding: 16px; font-size: 15px; line-height: 1.5; }
   dialog img { max-width: min(420px, 85vw); max-height: 70vh; border-radius: 8px; display: block; }
-  .link { background: none; border: 0; color: #1D4ED8; text-decoration: underline; cursor: pointer; padding: 0; min-height: 32px; font-weight: 500; }
+  a { color: var(--tinta); text-decoration-color: var(--acento); text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }
+  .btn, .acceso { text-decoration: none; }
   .tip { position: fixed; pointer-events: none; background: var(--lado); color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 6px; z-index: 10; white-space: nowrap; }
 
   @media (max-width: 1050px) { .g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
-    .app, .app.mini { grid-template-columns: 60px 1fr; }
-    .app .item span, .app .marca div, .app .grupo { display: none; }
-    .app .item { justify-content: center; padding: 0; }
-    .app .item .badge { position: absolute; top: 3px; right: 4px; padding: 0 5px; font-size: 10px; margin: 0; }
-    main { padding: 16px; } .top { padding: 14px 16px; } .top h1 { font-size: 21px; }
-    .accesos { grid-template-columns: 1fr; }
+    /* Menú: cajón que se abre con el botón y barra fija abajo */
+    .app { grid-template-columns: 1fr; }
+    aside { position: fixed; left: 0; top: 0; bottom: 0; width: 272px; z-index: 40; transform: translateX(-100%); transition: transform .2s ease; visibility: hidden; }
+    .app.abierto aside { transform: none; visibility: visible; box-shadow: 0 0 40px rgba(0,0,0,.3); }
+    .app.abierto .velo { display: block; position: fixed; inset: 0; background: rgba(23,33,43,.45); z-index: 35; }
+    .hamb { display: grid; }
+    .abajo-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--lado); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+    .abajo-nav button { position: relative; border: 0; background: transparent; color: var(--lado-txt); display: flex; flex-direction: column; align-items: center; gap: 3px; font: 600 12px var(--titulos); min-height: 52px; justify-content: center; border-radius: 8px; cursor: pointer; }
+    .abajo-nav button[aria-current="page"] { color: #fff; background: #263442; }
+    .abajo-nav button[aria-current="page"] svg { stroke: var(--acento); }
+    .abajo-nav .badge { font-style: normal; position: absolute; top: 4px; left: calc(50% + 6px); background: var(--acento); color: var(--lado); font-size: 11px; font-weight: 700; border-radius: 999px; padding: 0 6px; }
+    .abajo-nav .badge:empty { display: none; }
+    main { padding: 16px 14px 96px; } .top { padding: 12px 14px; }
+    .top .titulos { flex-direction: column; align-items: flex-start; gap: 0; }
+    .top h1 { font-size: 20px; } .top .hoy { font-size: 13px; }
+    .tarjeta { padding: 16px; }
+    .accesos { grid-template-columns: 1fr; grid-auto-rows: auto; }
     .dona svg { margin: 0 auto; }
+    .g4, .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .g5 > :last-child:nth-child(odd) { grid-column: span 2; }
+    .tabla td > .v { text-align: right; }
+    .kpi { padding: 12px 14px; } .kpi .num { font-size: 28px; } .kpi .nom { font-size: 13px; }
+    /* Formularios: cada campo a lo ancho */
+    .fila > label.l, .fila > input.c, .fila > select.c, .fila > .mesnav { flex: 1 1 100%; }
+    .fila > .btn { flex: 1 1 auto; justify-content: center; }
+    .mesnav span { flex: 1; min-width: 0; }
+    input[type=file].c { width: 100%; }
+    .antes-despues { grid-template-columns: 1fr; } .antes-despues > span { transform: rotate(90deg); justify-self: center; }
+    /* Tablas: cada fila es una tarjeta */
+    .tabla { overflow: visible; }
+    .tabla table, .tabla tbody, .tabla tfoot, .tabla tr, .tabla td { display: block; width: 100%; }
+    .tabla thead { display: none; }
+    .tabla tr { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: var(--sup); }
+    .tabla tbody tr:hover td { background: transparent; }
+    .tabla td { border: 0; padding: 5px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: right; white-space: normal; }
+    .tabla td::before { content: attr(data-label); color: var(--gris); font-size: 13px; font-weight: 600; text-align: left; flex: 0 0 auto; }
+    .tabla td:first-child { font-size: 16px; padding-bottom: 8px; text-align: left; }
+    .tabla td:first-child::before, .tabla td.acc::before, .tabla td.todo::before { display: none; }
+    .tabla td:empty { display: none; }
+    .tabla td.acc { display: block; padding-top: 10px; }
+    .tabla td.acc .acciones { width: 100%; } .tabla td.acc .btn { flex: 1 1 auto; justify-content: center; min-height: 42px; white-space: nowrap; }
+    .tabla td.todo { display: block; text-align: center; }
+    .tabla .barra { flex: 1; min-width: 0; }
+    .tabla tfoot tr { background: #FBFAF7; } .tabla tfoot td { background: transparent; border: 0; }
+    .sin-dist td.c-dist { display: none; }
+    .buscar { min-width: 0; }
   }
 </style>
 </head>
@@ -163,7 +222,7 @@
   <p class="suave" style="margin: 0">Pegá la clave de administrador (ADMIN_KEY). Queda guardada en esta computadora.</p>
   <label class="l">Clave<input id="clave" class="c" type="password" autocomplete="off"></label>
   <div id="errLogin" class="msg error oculto"></div>
-  <button id="btnEntrar" class="btn" type="button">Entrar</button>
+  <button id="btnEntrar" class="btn" type="button" data-enter>Entrar</button>
 </div>
 
 <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -182,32 +241,42 @@
   <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5h4"/></symbol>
   <symbol id="i-ubi" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0118.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </svg>
 
 <div id="vApp" class="app oculto">
 <aside>
   <div class="marca"><span class="logo">QR</span><div><b>Asistencia</b><small id="estacion">Estación</small></div></div>
   <nav aria-label="Secciones">
-    <button class="item" type="button" data-sec="sPanel" title="Panel general" aria-current="page"><svg><use href="#i-panel"/></svg><span>Panel general</span></button>
-    <button class="item" type="button" data-sec="sHoy" title="Llegadas del día"><svg><use href="#i-dia"/></svg><span>Llegadas del día</span></button>
-    <button class="item" type="button" data-sec="sMes" title="Resumen del mes"><svg><use href="#i-mes"/></svg><span>Resumen del mes</span></button>
-    <div class="grupo">Administrar</div>
-    <button class="item" type="button" data-sec="sCrono" title="Cronograma"><svg><use href="#i-crono"/></svg><span>Cronograma</span></button>
-    <button class="item" type="button" data-sec="sCel" title="Celulares"><svg><use href="#i-cel"/></svg><span>Celulares</span><em class="badge" id="badgePend"></em></button>
-    <button class="item" type="button" data-sec="sEmp" title="Empleados"><svg><use href="#i-emp"/></svg><span>Empleados</span></button>
-    <button class="item" type="button" data-sec="sFotos" title="Selfies"><svg><use href="#i-foto"/></svg><span>Selfies</span></button>
-    <button class="item" type="button" data-sec="sManual" title="Carga manual"><svg><use href="#i-manual"/></svg><span>Carga manual</span></button>
-    <button class="item" type="button" data-sec="sAvisos" title="Avisos por mail"><svg><use href="#i-aviso"/></svg><span>Avisos</span></button>
-    <button class="item" type="button" data-sec="sUbi" title="Ubicación de la estación"><svg><use href="#i-ubi"/></svg><span>Ubicación</span></button>
-    <button class="item" type="button" data-sec="sCierre" title="Cerrar mes"><svg><use href="#i-cierre"/></svg><span>Cerrar mes</span></button>
+    <div class="grupo">Día a día</div>
+    <button class="item" type="button" data-sec="sPanel" aria-current="page"><svg><use href="#i-panel"/></svg><span>Panel general</span></button>
+    <button class="item" type="button" data-sec="sHoy"><svg><use href="#i-dia"/></svg><span>Llegadas del día</span></button>
+    <button class="item" type="button" data-sec="sMes"><svg><use href="#i-mes"/></svg><span>Resumen del mes</span></button>
+    <button class="item" type="button" data-sec="sFotos"><svg><use href="#i-foto"/></svg><span>Selfies</span></button>
+    <div class="grupo">Gestión</div>
+    <button class="item" type="button" data-sec="sCrono"><svg><use href="#i-crono"/></svg><span>Cronograma</span></button>
+    <button class="item" type="button" data-sec="sEmp"><svg><use href="#i-emp"/></svg><span>Empleados</span></button>
+    <button class="item" type="button" data-sec="sCel"><svg><use href="#i-cel"/></svg><span>Celulares</span><em class="badge" id="badgePend"></em></button>
+    <button class="item" type="button" data-sec="sManual"><svg><use href="#i-manual"/></svg><span>Carga manual</span></button>
+    <div class="grupo">Configuración</div>
+    <button class="item" type="button" data-sec="sAvisos"><svg><use href="#i-aviso"/></svg><span>Avisos por mail</span></button>
+    <button class="item" type="button" data-sec="sUbi"><svg><use href="#i-ubi"/></svg><span>Ubicación</span></button>
+    <button class="item" type="button" data-sec="sCierre"><svg><use href="#i-cierre"/></svg><span>Cerrar mes</span></button>
   </nav>
   <div class="sep"></div>
-  <a class="item" href="pantalla.html" target="_blank" rel="noopener" title="Abrir la pantalla del QR"><svg><use href="#i-qr"/></svg><span>Pantalla del QR</span></a>
-  <button id="btnSalir" class="item" type="button" title="Salir"><svg><use href="#i-salir"/></svg><span>Salir</span></button>
+  <a class="item" href="pantalla.html" target="_blank" rel="noopener"><svg><use href="#i-qr"/></svg><span>Pantalla del QR</span></a>
+  <button id="btnSalir" class="item" type="button"><svg><use href="#i-salir"/></svg><span>Salir</span></button>
 </aside>
+<div class="velo" id="velo"></div>
+<nav class="abajo-nav" aria-label="Accesos">
+  <button type="button" data-sec="sHoy"><svg><use href="#i-dia"/></svg>Hoy</button>
+  <button type="button" data-sec="sCel"><svg><use href="#i-cel"/></svg>Celulares<em class="badge" id="badgePend2"></em></button>
+  <button type="button" data-sec="sFotos"><svg><use href="#i-foto"/></svg>Selfies</button>
+  <button type="button" id="btnMenu2"><svg><use href="#i-menu"/></svg>Menú</button>
+</nav>
 
 <div class="contenido">
-<header class="top"><h1 id="tituloSec">Panel general</h1><span class="hoy" id="hoyTxt"></span></header>
+<header class="top"><button class="hamb" id="btnMenu" type="button" aria-label="Abrir el menú"><svg><use href="#i-menu"/></svg></button><div class="titulos"><h1 id="tituloSec">Panel general</h1><span class="hoy" id="hoyTxt"></span></div></header>
 <main>
   <div id="msgGlobal" class="msg error oculto" role="alert" style="margin-bottom: 16px"></div>
 
@@ -219,7 +288,7 @@
         <button type="button" data-periodo="mes" aria-pressed="true">Mes</button>
         <button type="button" data-periodo="anio" aria-pressed="false">Año</button>
       </div>
-      <div class="fila"><span id="panelTitulo" style="font: 600 18px var(--titulos)"></span><input id="panelFecha" class="c" type="date" aria-label="Fecha del período"></div>
+      <div class="fila"><div class="mesnav"><button type="button" id="panAnt" aria-label="Período anterior">‹</button><span id="panelTitulo"></span><button type="button" id="panSig" aria-label="Período siguiente">›</button></div><input id="panelFecha" class="c" type="date" aria-label="Elegir día"></div>
     </div>
     <div class="grid g4" style="margin-bottom: 18px" id="kpisPanel"></div>
     <div class="grid g2">
@@ -258,15 +327,12 @@
   <!-- Día -->
   <section id="sHoy">
     <div class="tarjeta">
-      <div class="fila" style="justify-content: space-between">
+      <div class="fila entre">
         <h2 id="tituloDia">Llegadas del día</h2>
-        <div class="fila">
-          <input id="fechaDia" class="c" type="date" aria-label="Fecha">
-          <button id="btnDia" class="btn sec" type="button">Actualizar</button>
-        </div>
+        <input id="fechaDia" class="c" type="date" aria-label="Fecha">
       </div>
       <div class="grid g5" id="kpisDia"></div>
-      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n">Min</th><th class="n">Distancia</th><th>Selfie</th><th></th></tr></thead><tbody id="tDia"></tbody></table></div>
+      <div class="tabla" id="tablaDia"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n">Min</th><th class="n c-dist">Distancia</th><th>Selfie</th><th></th></tr></thead><tbody id="tDia"></tbody></table></div>
     </div>
     <div class="tarjeta oculto" id="cardIntentos">
       <h2>Intentos fuera de la estación</h2>
@@ -279,11 +345,11 @@
   <section id="sMes" class="oculto">
     <div class="tarjeta">
       <div class="fila" style="justify-content: space-between">
-        <h2>Resumen del mes por empleado</h2>
-        <div class="fila"><input id="mesResumen" class="c" type="month" aria-label="Mes"><button id="btnMes" class="btn sec" type="button">Ver</button><button id="btnCsv" class="btn sec" type="button">Descargar CSV</button></div>
+        <h2>Por empleado</h2>
+        <div class="fila"><div class="mesnav" data-mes="mesResumen"><button type="button" data-paso="-1" aria-label="Mes anterior">‹</button><span></span><button type="button" data-paso="1" aria-label="Mes siguiente">›</button></div><input id="mesResumen" type="hidden"><button id="btnCsv" class="btn sec" type="button">Descargar CSV</button></div>
       </div>
-      <div class="tabla"><table><thead><tr><th>Empleado</th><th class="n">Días con turno</th><th class="n">Temprano</th><th class="n">A horario</th><th class="n">Tarde</th><th class="n">Faltas</th><th class="n">Justificadas</th><th class="n">Demora prom. (min)</th><th class="n">Sin turno</th></tr></thead><tbody id="tMes"></tbody></table></div>
-      <p class="suave" style="margin: 0">Faltas: días con turno ya pasados sin fichaje ni justificación. Las justificadas se cuentan aparte. Demora promedio: solo de los días que llegó tarde.</p>
+      <div class="tabla"><table><thead><tr><th data-orden="nombre">Empleado</th><th class="n" data-orden="diasConTurno">Días con turno</th><th class="n" data-orden="temprano">Temprano</th><th class="n" data-orden="aHorario">A horario</th><th class="n" data-orden="tarde">Tarde</th><th class="n" data-orden="faltas">Faltas</th><th class="n" data-orden="justificadas">Justificadas</th><th class="n" data-orden="promedioTardeMin">Demora prom. (min)</th><th class="n" data-orden="sinTurno">Sin turno</th></tr></thead><tbody id="tMes"></tbody><tfoot id="fMes"></tfoot></table></div>
+      <p class="suave" style="margin: 0">Faltas: días con turno ya pasados sin fichaje ni justificación. Las justificadas se cuentan aparte. Demora promedio: solo de los días que llegó tarde. Tocá un encabezado para ordenar.</p>
     </div>
   </section>
 
@@ -294,9 +360,9 @@
       <p class="sub">Los días anteriores a esta fecha no cuentan: no hay faltas, avisos ni datos en el panel, aunque el Excel tenga turnos. Ponela en el primer día en que los empleados fichan de verdad.</p>
       <div class="fila" style="align-items: flex-end">
         <label class="l">Primer día en uso<input id="arrFecha" class="c" type="date"></label>
-        <button id="btnArr" class="btn" type="button">Guardar</button>
-        <span class="suave" id="arrEstado"></span>
+        <button id="btnArr" class="btn" type="button" data-guarda data-enter>Guardar</button>
       </div>
+      <p class="ayuda" id="arrEstado"></p>
       <div id="msgArr" class="msg oculto"></div>
     </div>
     <div class="tarjeta">
@@ -304,11 +370,11 @@
       <p class="suave" style="margin: 0">Elegí el Excel completo. Se revisa antes de cargarlo; si hay celdas mal escritas te las mostramos. Si subís de nuevo un mes, reemplaza al anterior.</p>
       <div class="fila">
         <input id="archivoCrono" type="file" accept=".xlsx,.xls" class="c" style="padding-top: 8px">
-        <a class="btn sec" href="plantilla/Plantilla_Cronograma.xlsx" download style="display: inline-flex; align-items: center; text-decoration: none">Descargar plantilla vacía</a>
+        <a class="btn sec" href="plantilla/Plantilla_Cronograma.xlsx" download>Descargar plantilla vacía</a>
       </div>
       <div id="resCrono"></div>
       <div class="fila oculto" id="accionesCrono">
-        <button id="btnImportar" class="btn" type="button">Cargar cronograma</button>
+        <button id="btnImportar" class="btn" type="button" data-guarda="Cargando…">Cargar cronograma</button>
         <button id="btnForzar" class="btn sec oculto" type="button">Cargar igual, sin las celdas con error</button>
       </div>
     </div>
@@ -330,7 +396,7 @@
         <div id="crPrevia" style="display: flex; flex-direction: column; gap: 10px"></div>
         <label class="l">Motivo<input id="crMotivo" class="c" placeholder="Ej.: cambio pedido por los dos, autorizó el encargado"></label>
         <div id="msgCr" class="msg oculto"></div>
-        <div class="fila" style="justify-content: flex-end"><button id="btnCambio" class="btn" type="button">Guardar cambio</button></div>
+        <div class="fila" style="justify-content: flex-end"><button id="btnCambio" class="btn" type="button" data-guarda data-enter>Guardar cambio</button></div>
       </div>
       <div class="tarjeta">
         <h2 id="tituloCambios">Cambios del mes</h2>
@@ -348,12 +414,12 @@
   <!-- Celulares -->
   <section id="sCel" class="oculto">
     <div class="tarjeta">
-      <h2>Celulares esperando aprobación</h2>
-      <p class="suave" style="margin: 0">Aprobá solo si el empleado está con vos o te avisó que se vinculó recién.</p>
+      <h2>Esperando aprobación</h2>
+      <p class="sub">Aprobá solo si el empleado está con vos o te avisó que se vinculó recién.</p>
       <div class="tabla"><table><thead><tr><th>Empleado</th><th>Código</th><th>Pedido</th><th>Equipo</th><th></th></tr></thead><tbody id="tCel"></tbody></table></div>
     </div>
     <div class="tarjeta">
-      <h2>Celulares habilitados</h2>
+      <h2>Habilitados</h2>
       <p class="sub">Si alguien perdió o cambió el celular, o dejó de trabajar, dale de baja acá. Ese celular ya no puede fichar.</p>
       <div class="tabla"><table><thead><tr><th>Empleado</th><th>Código</th><th>Aprobado</th><th>Equipo</th><th></th></tr></thead><tbody id="tCelOk"></tbody></table></div>
     </div>
@@ -362,17 +428,20 @@
   <!-- Empleados -->
   <section id="sEmp" class="oculto">
     <div class="tarjeta">
-      <h2>Alta o cambio de empleado</h2>
+      <h2 id="tituloAlta">Dar de alta un empleado</h2>
+      <p class="sub" id="subAlta">Con el código de facturación, que no cambia nunca.</p>
       <div class="fila" style="align-items: flex-end">
-        <label class="l">Código de facturación<input id="empCodigo" class="c"></label>
-        <label class="l">Apellido y nombre<input id="empNombre" class="c"></label>
-        <button id="btnAlta" class="btn" type="button">Guardar</button>
+        <label class="l">Código de facturación<input id="empCodigo" class="c" autocomplete="off"></label>
+        <label class="l" style="flex: 1; min-width: 220px">Apellido y nombre<input id="empNombre" class="c" autocomplete="off"></label>
+        <button id="btnAltaCancelar" class="btn sec oculto" type="button">Cancelar</button>
+        <button id="btnAlta" class="btn" type="button" data-guarda data-enter>Dar de alta</button>
       </div>
       <div id="msgEmp" class="msg oculto"></div>
     </div>
     <div class="tarjeta">
-      <h2>Empleados</h2>
-      <div class="tabla"><table><thead><tr><th>Código</th><th>Nombre</th><th>Activo</th><th>PIN</th><th></th></tr></thead><tbody id="tEmp"></tbody></table></div>
+      <div class="fila entre"><h2>Personal</h2><input id="empBuscar" class="c buscar" type="search" placeholder="Buscar por nombre o código" aria-label="Buscar empleado"></div>
+      <div class="tabla"><table><thead><tr><th>Nombre</th><th>Código</th><th>Estado</th><th>Celular</th><th></th></tr></thead><tbody id="tEmp"></tbody></table></div>
+      <label class="check"><input id="empBajas" type="checkbox"> Mostrar también los dados de baja</label>
     </div>
   </section>
 
@@ -381,7 +450,7 @@
     <div class="tarjeta">
       <div class="fila entre">
         <h2 id="tituloFotos">Selfies del día</h2>
-        <div class="fila"><input id="fotosFecha" class="c" type="date" aria-label="Fecha"><button id="btnFotos" class="btn sec" type="button">Actualizar</button></div>
+        <input id="fotosFecha" class="c" type="date" aria-label="Fecha">
       </div>
       <p class="sub">Todas las fotos del día juntas, para ver de un vistazo si alguien fichó por otro. Tocá una foto para agrandarla. Las que marques quedan anotadas en la planilla (columna "revision").</p>
       <div class="fotos" id="gridFotos"></div>
@@ -392,13 +461,13 @@
   <section id="sManual" class="oculto">
     <div class="tarjeta">
       <h2>Cargar una entrada a mano</h2>
-      <p class="suave" style="margin: 0">Para quien no pudo fichar (sin batería, sin datos). Queda marcada como manual.</p>
+      <p class="sub">Para quien no pudo fichar (sin batería, sin datos). Queda marcada como manual.</p>
       <div class="fila" style="align-items: flex-end">
         <label class="l">Empleado<select id="manEmp" class="c"></select></label>
         <label class="l">Fecha<input id="manFecha" class="c" type="date"></label>
         <label class="l">Hora de llegada<input id="manHora" class="c" type="time"></label>
         <label class="l" style="flex: 1; min-width: 200px">Motivo<input id="manNota" class="c" placeholder="Ej.: se quedó sin batería"></label>
-        <button id="btnManual" class="btn" type="button">Guardar</button>
+        <button id="btnManual" class="btn" type="button" data-guarda data-enter>Guardar entrada</button>
       </div>
       <div id="msgManual" class="msg oculto"></div>
     </div>
@@ -416,7 +485,7 @@
         <label class="check"><input id="avResumen" type="checkbox"> Mandar también un resumen del día a las 23:30</label>
         <p class="suave" style="margin: 0" id="avCuota">Gratis: sale del Gmail de la cuenta dueña del sistema (hasta 100 mails por día).</p>
         <div id="msgAv" class="msg oculto"></div>
-        <div class="fila" style="justify-content: flex-end"><button id="btnAvPrueba" class="btn sec" type="button">Mandar un mail de prueba</button><button id="btnAvGuardar" class="btn" type="button">Guardar</button></div>
+        <div class="fila" style="justify-content: flex-end"><button id="btnAvPrueba" class="btn sec" type="button">Mandar un mail de prueba</button><button id="btnAvGuardar" class="btn" type="button" data-guarda>Guardar</button></div>
       </div>
       <div class="tarjeta">
         <h2>Así llega el mail</h2>
@@ -433,12 +502,13 @@
       <div class="tarjeta">
         <h2>Dónde está la estación</h2>
         <p class="sub">Hacelo una sola vez, <b>estando en la estación</b> (desde el celular o la compu de la playa). Solo pueden fichar quienes estén dentro del radio.</p>
-        <div class="fila"><button id="btnUbiTomar" class="btn" type="button">Usar mi ubicación actual</button><span class="suave" id="ubiMedida"></span></div>
+        <button id="btnUbiTomar" class="btn sec" type="button" style="align-self: flex-start">Usar mi ubicación actual</button>
+        <p class="ayuda" id="ubiMedida" style="margin-top: -6px"></p>
         <div class="dato"><span>Ubicación guardada</span><b id="ubiGuardada">Todavía no</b></div>
         <label class="l">Radio permitido<select id="ubiRadio" class="c"><option value="50">50 metros</option><option value="75">75 metros</option><option value="100" selected>100 metros</option><option value="150">150 metros</option><option value="200">200 metros</option><option value="300">300 metros</option></select></label>
         <label class="check"><input id="ubiActiva" type="checkbox"> Control de ubicación activado</label>
         <div id="msgUbi" class="msg oculto"></div>
-        <div class="fila" style="justify-content: flex-end"><button id="btnUbiGuardar" class="btn" type="button">Guardar</button></div>
+        <div class="fila" style="justify-content: flex-end"><button id="btnUbiGuardar" class="btn" type="button" data-guarda>Guardar</button></div>
       </div>
       <div class="tarjeta">
         <h2>Cómo decide</h2>
@@ -457,9 +527,9 @@
   <!-- Cierre -->
   <section id="sCierre" class="oculto">
     <div class="tarjeta">
-      <h2>Cerrar un mes</h2>
-      <p class="suave" style="margin: 0">Copia los fichajes y el cronograma del mes a un archivo aparte en Drive ("Asistencia QR - Meses cerrados") y los saca del sistema para arrancar de cero. Las selfies quedan en su carpeta del mes. Solo se puede cerrar un mes que ya terminó.</p>
-      <div class="fila"><input id="mesCierre" class="c" type="month" aria-label="Mes a cerrar"><button id="btnCierre" class="btn peligro" type="button">Cerrar mes</button></div>
+      <h2>Archivar y empezar de cero</h2>
+      <p class="sub">Copia los fichajes y el cronograma del mes a un archivo aparte en Drive ("Asistencia QR - Meses cerrados") y los saca del sistema para arrancar de cero. Las selfies quedan en su carpeta del mes. Solo se puede cerrar un mes que ya terminó.</p>
+      <div class="fila"><div class="mesnav" data-mes="mesCierre"><button type="button" data-paso="-1" aria-label="Mes anterior">‹</button><span></span><button type="button" data-paso="1" aria-label="Mes siguiente">›</button></div><input id="mesCierre" type="hidden"><button id="btnCierre" class="btn peligro" type="button">Cerrar este mes</button></div>
       <div id="msgCierre" class="msg oculto"></div>
     </div>
   </section>
@@ -475,8 +545,14 @@
   <label class="l">Detalle (opcional)<input id="jDetalle" class="c" maxlength="200" placeholder="Ej.: avisó por WhatsApp a las 5:40"></label>
   <label class="check"><input id="jCert" type="checkbox"> Presentó certificado</label>
   <div id="msgJ" class="msg oculto"></div>
-  <div class="fila" style="justify-content: flex-end"><button class="btn sec" type="button" onclick="this.closest('dialog').close()">Cancelar</button><button id="btnJust" class="btn" type="button">Guardar justificación</button></div>
+  <div class="fila" style="justify-content: flex-end"><button class="btn sec" type="button" onclick="this.closest('dialog').close()">Cancelar</button><button id="btnJust" class="btn" type="button" data-guarda>Guardar justificación</button></div>
 </div></dialog>
+<dialog id="dlgConf" class="form"><div>
+  <h2 style="margin: 0" id="cfTitulo"></h2>
+  <p class="suave" style="margin: 0; line-height: 1.5" id="cfTexto"></p>
+  <div class="fila" style="justify-content: flex-end"><button class="btn sec" type="button" id="cfNo">Cancelar</button><button class="btn peligro" type="button" id="cfSi"></button></div>
+</div></dialog>
+<div id="avisoFlot" class="aviso-flot oculto" role="status"></div>
 <dialog id="dlgFoto"><img id="imgFoto" alt="Selfie del fichaje"><div class="fila" style="justify-content: flex-end; margin-top: 12px"><button class="btn sec" type="button" onclick="this.closest('dialog').close()">Cerrar</button></div></dialog>
 
 <script src="config.js"></script>
@@ -492,13 +568,96 @@
 
   function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function chip(e) { return '<span class="chip ' + esc(String(e).replace(/ /g, '-')) + '">' + esc(e) + '</span>'; }
-  function msg(id, tipo, texto) { var m = $(id); m.className = 'msg ' + tipo; m.textContent = texto; m.classList.toggle('oculto', !texto); }
+  // Mensajes: los de "listo" se van solos; los errores quedan hasta la próxima acción.
+  var tMsg = {};
+  function msg(id, tipo, texto) {
+    var m = $(id); m.className = 'msg ' + tipo; m.textContent = texto; m.classList.toggle('oculto', !texto);
+    clearTimeout(tMsg[id]);
+    if (texto && tipo === 'ok') tMsg[id] = setTimeout(function () { m.classList.add('oculto'); }, 6000);
+  }
+  function avisar(texto) {
+    var a = $('avisoFlot'); a.textContent = texto; a.classList.remove('oculto');
+    clearTimeout(tMsg.flot); tMsg.flot = setTimeout(function () { a.classList.add('oculto'); }, 4000);
+  }
+  // El botón con data-guarda que disparó la consulta queda en "Guardando…" y no admite doble clic.
+  var botonActivo = null;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-guarda]');
+    if (b) { botonActivo = b; setTimeout(function () { botonActivo = null; }, 0); }
+  }, true);
   function admin(accion, datos) {
+    var b = botonActivo, texto; botonActivo = null;
+    if (b) { texto = b.textContent; b.disabled = true; b.textContent = b.dataset.guarda || 'Guardando…'; }
+    var soltar = function () { if (b) { b.disabled = false; b.textContent = texto; } };
     return A.api(accion, Object.assign({ adminKey: clave }, datos || {})).then(function (r) {
+      soltar();
       if (!r.ok && /administrador/.test(r.error || '')) { salir(); throw new Error(r.error); }
       return r;
+    }, function (e) { soltar(); throw e; });
+  }
+  // Enter en un campo = el botón principal de esa tarjeta
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('input.c')) return;
+    var cont = e.target.closest('.tarjeta, dialog'), b = cont && cont.querySelector('[data-enter]');
+    if (b) { e.preventDefault(); b.click(); }
+  });
+  // Confirmación propia (en vez de la ventana del navegador)
+  function confirmar(titulo, texto, boton, peligro) {
+    return new Promise(function (ok) {
+      var d = $('dlgConf');
+      $('cfTitulo').textContent = titulo; $('cfTexto').textContent = texto;
+      $('cfSi').textContent = boton; $('cfSi').className = 'btn' + (peligro === false ? '' : ' peligro');
+      var fin = function (v) { $('cfSi').onclick = $('cfNo').onclick = d.onclose = null; if (d.open) d.close(); ok(v); };
+      $('cfSi').onclick = function () { fin(true); }; $('cfNo').onclick = function () { fin(false); }; d.onclose = function () { fin(false); };
+      d.showModal(); $('cfNo').focus();
     });
   }
+  // En el celular las tablas se ven como tarjetas: cada celda lleva el nombre de su columna.
+  function etiquetar(cuerpo) {
+    var ths = cuerpo.closest('table').querySelectorAll('thead th');
+    cuerpo.querySelectorAll('tr').forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, i) {
+        if (td.hasAttribute('colspan')) { td.classList.add('todo'); return; }
+        var t = ths[i] ? ths[i].textContent.replace(/[▾▴]/g, '').trim() : '';
+        if (ths[i] && ths[i].classList.contains('c-dist')) td.classList.add('c-dist');
+        if (t) td.setAttribute('data-label', t); else td.classList.add('acc');
+        // Varias piezas en una celda: se agrupan para que en el celular no se separen
+        if (t && i > 0 && td.childNodes.length > 1 && !td.querySelector(':scope > .v')) { var v = document.createElement('span'); v.className = 'v'; while (td.firstChild) v.appendChild(td.firstChild); td.appendChild(v); }
+      });
+    });
+  }
+  new MutationObserver(function (ms) { ms.forEach(function (m) {
+    if (m.target.tagName === 'TBODY' || m.target.tagName === 'TFOOT') etiquetar(m.target);
+    else if (m.target.querySelectorAll) m.target.querySelectorAll('.tabla tbody').forEach(etiquetar);
+  }); })
+    .observe(document.body, { childList: true, subtree: true });
+  // Fechas legibles: 16/12 09:14
+  function fFecha(v) {
+    if (!v) return '';
+    var d = new Date(v); if (isNaN(d)) return String(v);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function equipo(ua) {
+    ua = String(ua || '');
+    var so = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : '';
+    var nav = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Edg\//.test(ua) ? 'Edge' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+    return [so, nav].filter(Boolean).join(' · ') || 'Otro equipo';
+  }
+  // Navegadores de mes "‹ diciembre 2026 ›"
+  function pintarMesNav(nav) {
+    var v = $(nav.dataset.mes).value; if (!v) return;
+    nav.querySelector('span').textContent = MESES[+v.slice(5, 7) - 1] + ' ' + v.slice(0, 4);
+  }
+  document.querySelectorAll('.mesnav[data-mes]').forEach(function (nav) {
+    nav.addEventListener('click', function (e) {
+      var paso = e.target.getAttribute('data-paso'); if (!paso) return;
+      var inp = $(nav.dataset.mes), p = inp.value.split('-'), d = new Date(+p[0], +p[1] - 1 + (+paso), 1);
+      inp.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      pintarMesNav(nav); inp.dispatchEvent(new Event('change'));
+    });
+  });
+  function pintarMesNavs() { document.querySelectorAll('.mesnav[data-mes]').forEach(pintarMesNav); }
   function fallo(e) { msg('msgGlobal', 'error', e.message || String(e)); }
   function mesActual() { return A.hoyISO().slice(0, 7); }
 
@@ -515,6 +674,7 @@
     $('fotosFecha').value = A.hoyISO();
     var d = new Date(); d.setDate(0);
     $('mesCierre').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    pintarMesNavs(); $('panelFecha').classList.toggle('oculto', periodo !== 'dia');
     // Una sola consulta al abrir: panel, celulares y empleados juntos
     inicial = true; irA('sPanel'); inicial = false;
     $('panelTitulo').textContent = tituloPeriodo($('panelFecha').value);
@@ -538,7 +698,13 @@
   // ---------- Navegación y menú lateral
   var TITULOS = { sPanel: 'Panel general', sHoy: 'Llegadas del día', sMes: 'Resumen del mes', sCrono: 'Cronograma', sCel: 'Celulares', sEmp: 'Empleados', sFotos: 'Selfies', sManual: 'Carga manual', sAvisos: 'Avisos por mail', sUbi: 'Ubicación de la estación', sCierre: 'Cerrar mes' };
   var inicial = false;
+  function menu(abrir) { $('vApp').classList.toggle('abierto', abrir); }
+  $('btnMenu').addEventListener('click', function () { menu(true); });
+  $('btnMenu2').addEventListener('click', function () { menu(true); });
+  $('velo').addEventListener('click', function () { menu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu(false); });
   function irA(sec, foco) {
+    menu(false);
     document.querySelectorAll('nav [data-sec]').forEach(function (x) { if (x.dataset.sec === sec) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     document.querySelectorAll('main section').forEach(function (s) { s.classList.toggle('oculto', s.id !== sec); });
     $('tituloSec').textContent = TITULOS[sec] || '';
@@ -579,10 +745,19 @@
     b.addEventListener('click', function () {
       periodo = b.dataset.periodo;
       document.querySelectorAll('[data-periodo]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $('panelFecha').classList.toggle('oculto', periodo !== 'dia');
       cargarPanel();
     });
   });
   $('panelFecha').addEventListener('change', cargarPanel);
+  function moverPeriodo(paso) {
+    var p = ($('panelFecha').value || A.hoyISO()).split('-').map(Number);
+    var d = periodo === 'dia' ? new Date(p[0], p[1] - 1, p[2] + paso) : periodo === 'mes' ? new Date(p[0], p[1] - 1 + paso, 1) : new Date(p[0] + paso, 0, 1);
+    $('panelFecha').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    cargarPanel();
+  }
+  $('panAnt').addEventListener('click', function () { moverPeriodo(-1); });
+  $('panSig').addEventListener('click', function () { moverPeriodo(1); });
   $('rankOrden').addEventListener('change', function () { if (panelDatos) dibujarRanking(panelDatos); });
   $('btnTodos').addEventListener('click', function () { verTodos = !verTodos; dibujarRanking(panelDatos); });
 
@@ -602,8 +777,8 @@
   function dibujarKpis(r) {
     var t = r.totales, total = t.temprano + t.aHorario + t.tarde + t.faltas;
     $('kpisPanel').innerHTML = ESTADOS.map(function (e) {
-      var extra = e.k === 'faltas' && t.justificadas ? ' · ' + t.justificadas + (t.justificadas === 1 ? ' justificada aparte' : ' justificadas aparte') : '';
-      return '<div class="kpi" style="--c:' + e.c + '"><span class="nom">' + e.nom + '</span><span class="num">' + t[e.k] + '</span><span class="pct">' + pct(t[e.k], total) + ' de las entradas' + extra + '</span></div>';
+      var extra = e.k === 'faltas' && t.justificadas ? '<span class="pct">+' + t.justificadas + (t.justificadas === 1 ? ' justificada' : ' justificadas') + '</span>' : '';
+      return '<div class="kpi" style="--c:' + e.c + '"><span class="nom">' + e.nom + '</span><span class="num">' + t[e.k] + '</span><span class="pct">' + pct(t[e.k], total) + ' de los turnos</span>' + extra + '</div>';
     }).join('');
   }
 
@@ -624,7 +799,7 @@
       return '<li style="--c:' + e.c + '"><i></i><span>' + e.nom + '</span><b>' + t[e.k] + '</b><span class="p">' + pct(t[e.k], total) + '</span></li>';
     }).join('') + '</ul>';
     $('dona').innerHTML = svg + ley;
-    $('donaSub').textContent = total ? total + ' entradas con turno en el período. "A tiempo" suma Temprano y A horario.' : 'Todavía no hay entradas en este período.';
+    $('donaSub').textContent = total ? total + ' turnos en el período. "A tiempo" suma Temprano y A horario.' : 'Todavía no hay turnos en este período.';
   }
   $('dona').addEventListener('mousemove', function (e) { var d = e.target.getAttribute && e.target.getAttribute('data-tip'); tip(e, d); });
   $('dona').addEventListener('mouseleave', function (e) { tip(e, ''); });
@@ -657,65 +832,92 @@
   $('tRank').addEventListener('mouseleave', function (e) { tip(e, ''); });
 
   // ---------- Día
-  function cargarDia() {
+  function cargarDia(silencioso) {
     var f = $('fechaDia').value || A.hoyISO();
-    $('tituloDia').textContent = 'Llegadas del ' + A.fechaLarga(f);
-    $('tDia').innerHTML = '<tr><td colspan="9" class="suave">Cargando…</td></tr>';
+    $('tituloDia').textContent = (f === A.hoyISO() ? 'Hoy, ' : '') + A.fechaLarga(f);
+    if (silencioso !== true) $('tDia').innerHTML = '<tr><td colspan="9" class="suave">Cargando…</td></tr>';
     admin('dia', { fecha: f }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
       diaFilas = r.filas; diaFecha = f;
       pintarIntentos(r.intentos || []);
+      $('tablaDia').classList.toggle('sin-dist', !r.ubicacionActiva && !r.filas.some(function (x) { return x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null; }));
       var c = { 'Temprano': 0, 'A horario': 0, 'Tarde': 0, 'No vino': 0, 'Sin fichar': 0, 'Pendiente': 0, 'Justificada': 0 };
       r.filas.forEach(function (x) { if (x.estado in c) c[x.estado]++; });
-      var faltan = c['No vino'] + c['Sin fichar'];
-      $('kpisDia').innerHTML = [['Temprano', c['Temprano'], 'var(--temprano)'], ['A horario', c['A horario'], 'var(--horario)'], ['Tarde', c['Tarde'], 'var(--tarde)'], ['Falta fichar', faltan, 'var(--rojo)', c['Justificada'] ? '+ ' + c['Justificada'] + ' justificada' + (c['Justificada'] > 1 ? 's' : '') : ''], ['Todavía no entran', c['Pendiente'], 'var(--falta)']]
+      var pasado = f < A.hoyISO(), just = c['Justificada'] ? '+' + c['Justificada'] + ' justificada' + (c['Justificada'] > 1 ? 's' : '') : '';
+      var k4 = pasado ? ['No vino', c['No vino'] + c['Sin fichar'], 'var(--falta)', just] : ['Sin fichar', c['No vino'] + c['Sin fichar'], 'var(--rojo)', just];
+      var k5 = pasado ? ['Justificadas', c['Justificada'], '#0284C7'] : ['Por entrar', c['Pendiente'], '#CFC9BD'];
+      $('kpisDia').innerHTML = [['Temprano', c['Temprano'], 'var(--temprano)'], ['A horario', c['A horario'], 'var(--horario)'], ['Tarde', c['Tarde'], 'var(--tarde)'], k4, k5]
         .map(function (k) { return '<div class="kpi" style="--c:' + k[2] + '"><span class="nom">' + k[0] + '</span><span class="num">' + k[1] + '</span>' + (k[3] ? '<span class="pct">' + k[3] + '</span>' : '') + '</div>'; }).join('');
       $('tDia').innerHTML = r.filas.length ? r.filas.map(function (x, i) {
         var acc = '';
-        if (x.estado === 'No vino' || x.estado === 'Sin fichar') acc = '<button class="btn sec" style="min-height: 34px" data-just="' + i + '" type="button">Justificar</button>';
-        else if (x.justificacion) acc = '<span class="suave">' + esc(x.justificacion.motivo) + (x.justificacion.certificado === 'Sí' ? ' · certificado' : '') + (x.justificacion.detalle ? ' · ' + esc(x.justificacion.detalle) : '') + '</span> <button class="link" data-quitar="' + i + '" type="button">Quitar</button>';
+        if (x.estado === 'No vino' || x.estado === 'Sin fichar') acc = '<div class="acciones"><button class="btn sec chico" data-just="' + i + '" type="button">Justificar</button></div>';
+        else if (x.justificacion) acc = '<div class="acciones" style="align-items: center"><span class="suave">' + esc(x.justificacion.motivo) + (x.justificacion.certificado === 'Sí' ? ' · certificado' : '') + (x.justificacion.detalle ? ' · ' + esc(x.justificacion.detalle) : '') + '</span><button class="btn peligro-sec chico" data-quitar="' + i + '" type="button">Quitar</button></div>';
         else if (x.revision) acc = '<span class="chip Tarde" title="' + esc(x.revision) + '">Selfie a revisar</span>';
         var dif = x.diferenciaMin === '' ? '' : (x.diferenciaMin > 0 ? '+' : '') + x.diferenciaMin;
-        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td>' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td class="n">' + (x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null ? esc(x.distanciaM) + ' m' : '') + '</td><td>' + (x.selfieId ? '<button class="link" data-foto="' + esc(x.selfieId) + '" type="button">Ver</button>' : '') + '</td><td>' + acc + '</td></tr>';
+        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td class="nw" title="' + esc(x.tarea || 'Refuerzo') + '">' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td class="n">' + (x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null ? esc(x.distanciaM) + ' m' : '') + '</td><td>' + (x.selfieId ? '<button class="btn sec chico" data-foto="' + esc(x.selfieId) + '" type="button">Ver foto</button>' : '') + '</td><td>' + acc + '</td></tr>';
       }).join('') : '<tr><td colspan="9" class="suave">' + (r.arranque && f < r.arranque ? 'Este día es anterior al arranque del sistema (' + esc(A.fechaLarga(r.arranque)) + '): no cuenta.' : 'No hay turnos cargados para ese día. ¿Subiste el cronograma del mes?') + '</td></tr>';
     }).catch(fallo);
   }
-  $('btnDia').addEventListener('click', cargarDia);
   $('fechaDia').addEventListener('change', cargarDia);
+  // Mirando hoy, se actualiza sola cada minuto
+  setInterval(function () { if (clave && !$('sHoy').classList.contains('oculto') && $('fechaDia').value === A.hoyISO() && !document.hidden) cargarDia(true); }, 60000);
   $('tDia').addEventListener('click', function (e) {
     var ij = e.target.getAttribute && e.target.getAttribute('data-just');
     if (ij !== null && ij !== undefined) { abrirJustificar(diaFilas[+ij]); return; }
     var iq = e.target.getAttribute && e.target.getAttribute('data-quitar');
     if (iq !== null && iq !== undefined) {
       var fq = diaFilas[+iq];
-      if (!confirm('¿Quitar la justificación de ' + fq.nombre + '? Vuelve a contar como falta.')) return;
-      admin('quitarJustificacion', { codigo: fq.codigo, fecha: diaFecha }).then(function (x) { if (!x.ok) throw new Error(x.error); cargarDia(); }).catch(fallo);
+      confirmar('¿Quitar la justificación?', fq.nombre + ' vuelve a contar como falta ese día.', 'Quitar justificación').then(function (si) {
+        if (!si) return;
+        admin('quitarJustificacion', { codigo: fq.codigo, fecha: diaFecha }).then(function (x) { if (!x.ok) throw new Error(x.error); avisar('Justificación quitada.'); cargarDia(); }).catch(fallo);
+      });
       return;
     }
     var id = e.target.getAttribute && e.target.getAttribute('data-foto');
     if (!id) return;
     e.target.textContent = 'Cargando…';
     admin('selfie', { id: id }).then(function (r) {
-      e.target.textContent = 'Ver';
+      e.target.textContent = 'Ver foto';
       if (!r.ok) throw new Error(r.error);
       $('imgFoto').src = r.dataUrl; $('dlgFoto').showModal();
-    }).catch(function (err) { e.target.textContent = 'Ver'; fallo(err); });
+    }).catch(function (err) { e.target.textContent = 'Ver foto'; fallo(err); });
   });
 
   // ---------- Mes
-  var ultimoMes = [];
+  var ultimoMes = [], ordenMes = { k: 'nombre', asc: true };
   function cargarMes() {
     var p = ($('mesResumen').value || mesActual()).split('-');
-    $('tMes').innerHTML = '<tr><td colspan="9" class="suave">Cargando…</td></tr>';
+    $('tMes').innerHTML = '<tr><td colspan="9" class="suave">Cargando…</td></tr>'; $('fMes').innerHTML = '';
     admin('resumenMes', { mes: +p[1], anio: +p[0] }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
-      ultimoMes = r.empleados;
-      $('tMes').innerHTML = r.empleados.length ? r.empleados.map(function (x) {
-        return '<tr><td><b>' + esc(x.nombre) + '</b></td><td class="n">' + x.diasConTurno + '</td><td class="n">' + x.temprano + '</td><td class="n">' + x.aHorario + '</td><td class="n" style="' + (x.tarde ? 'color:#9A3412;font-weight:700' : '') + '">' + x.tarde + '</td><td class="n" style="' + (x.faltas ? 'font-weight:700' : '') + '">' + x.faltas + '</td><td class="n">' + (x.justificadas || 0) + '</td><td class="n">' + x.promedioTardeMin + '</td><td class="n">' + x.sinTurno + '</td></tr>';
-      }).join('') : '<tr><td colspan="9" class="suave">Sin datos para ese mes.</td></tr>';
+      ultimoMes = r.empleados; dibujarMes();
     }).catch(fallo);
   }
-  $('btnMes').addEventListener('click', cargarMes);
+  function dibujarMes() {
+    var k = ordenMes.k, s = ordenMes.asc ? 1 : -1;
+    var lista = ultimoMes.slice().sort(function (a, b) {
+      var x = k === 'nombre' ? a.nombre : +(a[k] || 0), y = k === 'nombre' ? b.nombre : +(b[k] || 0);
+      return (x < y ? -1 : x > y ? 1 : 0) * s || (a.nombre < b.nombre ? -1 : 1);
+    });
+    document.querySelectorAll('#sMes th[data-orden]').forEach(function (th) { if (th.dataset.orden === k) th.setAttribute('aria-sort', ordenMes.asc ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+    var fila = function (x, total) {
+      return '<tr><td>' + (total ? 'Total' : '<b>' + esc(x.nombre) + '</b>') + '</td><td class="n">' + x.diasConTurno + '</td><td class="n">' + x.temprano + '</td><td class="n">' + x.aHorario + '</td><td class="n" style="' + (x.tarde ? 'color:#9A3412;font-weight:700' : '') + '">' + x.tarde + '</td><td class="n" style="' + (x.faltas ? 'font-weight:700' : '') + '">' + x.faltas + '</td><td class="n">' + (x.justificadas || 0) + '</td><td class="n">' + x.promedioTardeMin + '</td><td class="n">' + x.sinTurno + '</td></tr>';
+    };
+    $('tMes').innerHTML = lista.length ? lista.map(function (x) { return fila(x); }).join('') : '<tr><td colspan="9" class="suave">Sin datos para ese mes.</td></tr>';
+    if (!lista.length) { $('fMes').innerHTML = ''; return; }
+    var t = { diasConTurno: 0, temprano: 0, aHorario: 0, tarde: 0, faltas: 0, justificadas: 0, sinTurno: 0 }, dem = 0;
+    lista.forEach(function (x) { Object.keys(t).forEach(function (c) { t[c] += +(x[c] || 0); }); dem += (+x.promedioTardeMin || 0) * x.tarde; });
+    t.promedioTardeMin = t.tarde ? Math.round(dem / t.tarde) : 0;
+    $('fMes').innerHTML = fila(t, true);
+  }
+  $('mesResumen').addEventListener('change', cargarMes);
+  document.querySelectorAll('#sMes th[data-orden]').forEach(function (th) {
+    th.addEventListener('click', function () {
+      var k = th.dataset.orden;
+      ordenMes = { k: k, asc: ordenMes.k === k ? !ordenMes.asc : k === 'nombre' };
+      dibujarMes();
+    });
+  });
   $('btnCsv').addEventListener('click', function () {
     var filas = [['Empleado', 'Código', 'Días con turno', 'Temprano', 'A horario', 'Tarde', 'Faltas', 'Justificadas', 'Demora promedio', 'Sin turno']].concat(ultimoMes.map(function (x) { return [x.nombre, x.codigo, x.diasConTurno, x.temprano, x.aHorario, x.tarde, x.faltas, x.justificadas || 0, x.promedioTardeMin, x.sinTurno]; }));
     var csv = '﻿' + filas.map(function (f) { return f.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
@@ -784,66 +986,94 @@
     admin('celulares').then(function (r) {
       if (!r.ok) throw new Error(r.error);
       $('tCelOk').innerHTML = r.dispositivos.length ? r.dispositivos.map(function (d) {
-        return '<tr><td><b>' + esc(d.nombre) + '</b></td><td>' + esc(d.codigoEmpleado) + '</td><td>' + esc(d.aprobado) + '</td><td class="suave" style="max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(d.descripcion) + '</td><td><button class="link" data-baja="' + esc(d.id) + '" data-nombre="' + esc(d.nombre) + '" type="button">Dar de baja</button></td></tr>';
+        return '<tr><td><b>' + esc(d.nombre) + '</b></td><td>' + esc(d.codigoEmpleado) + '</td><td>' + esc(fFecha(d.aprobado)) + '</td><td class="suave" title="' + esc(d.descripcion) + '">' + esc(equipo(d.descripcion)) + '</td><td><div class="acciones"><button class="btn peligro-sec chico" data-baja="' + esc(d.id) + '" data-nombre="' + esc(d.nombre) + '" type="button">Dar de baja</button></div></td></tr>';
       }).join('') : '<tr><td colspan="5" class="suave">Todavía no hay celulares habilitados.</td></tr>';
     }).catch(fallo);
   }
   $('tCelOk').addEventListener('click', function (e) {
-    var id = e.target.getAttribute('data-baja');
-    if (!id || !confirm('¿Dar de baja el celular de ' + e.target.getAttribute('data-nombre') + '? Para volver a fichar tiene que vincularse de nuevo y que lo apruebes.')) return;
-    e.target.disabled = true;
-    admin('rechazar', { id: id }).then(function (x) { if (!x.ok) throw new Error(x.error); cargarHabilitados(); }).catch(fallo);
+    var id = e.target.getAttribute('data-baja'), b = e.target;
+    if (!id) return;
+    confirmar('¿Dar de baja este celular?', 'El celular de ' + b.getAttribute('data-nombre') + ' deja de poder fichar. Para volver a usarlo tiene que vincularse de nuevo y que lo apruebes.', 'Dar de baja').then(function (si) {
+      if (!si) return;
+      b.disabled = true;
+      admin('rechazar', { id: id }).then(function (x) { if (!x.ok) throw new Error(x.error); avisar('Celular dado de baja.'); cargarHabilitados(); }).catch(function (err) { b.disabled = false; fallo(err); });
+    });
   });
   function pintarPendientes(r) {
       if (!r.ok) throw new Error(r.error);
-      $('badgePend').textContent = r.dispositivos.length ? r.dispositivos.length : '';
+      $('badgePend').textContent = $('badgePend2').textContent = r.dispositivos.length ? r.dispositivos.length : '';
       $('accPend').textContent = r.dispositivos.length ? r.dispositivos.length + ' esperando aprobación' : 'Ninguno esperando';
       $('tCel').innerHTML = r.dispositivos.length ? r.dispositivos.map(function (d) {
-        return '<tr><td><b>' + esc(d.nombre) + '</b></td><td>' + esc(d.codigoEmpleado) + '</td><td>' + esc(d.creado) + '</td><td class="suave" style="max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(d.descripcion) + '</td><td><div class="fila"><button class="btn" data-aprobar="' + esc(d.id) + '" type="button">Aprobar</button><button class="btn sec" data-rechazar="' + esc(d.id) + '" type="button">Rechazar</button></div></td></tr>';
+        return '<tr><td><b>' + esc(d.nombre) + '</b></td><td><b>' + esc(d.codigoEmpleado) + '</b></td><td>' + esc(fFecha(d.creado)) + '</td><td class="suave" title="' + esc(d.descripcion) + '">' + esc(equipo(d.descripcion)) + '</td><td><div class="acciones"><button class="btn" data-aprobar="' + esc(d.id) + '" type="button">Aprobar</button><button class="btn peligro-sec" data-rechazar="' + esc(d.id) + '" type="button">Rechazar</button></div></td></tr>';
       }).join('') : '<tr><td colspan="5" class="suave">No hay celulares esperando.</td></tr>';
   }
   $('tCel').addEventListener('click', function (e) {
     var a = e.target.getAttribute('data-aprobar'), r = e.target.getAttribute('data-rechazar');
     if (!a && !r) return;
     e.target.disabled = true;
-    admin(a ? 'aprobar' : 'rechazar', { id: a || r }).then(function (x) { if (!x.ok) throw new Error(x.error); cargarPendientes(); cargarHabilitados(); }).catch(fallo);
+    admin(a ? 'aprobar' : 'rechazar', { id: a || r }).then(function (x) { if (!x.ok) throw new Error(x.error); avisar(a ? 'Celular aprobado. Ya puede fichar.' : 'Pedido rechazado.'); cargarPendientes(); cargarHabilitados(); }).catch(function (err) { e.target.disabled = false; fallo(err); });
   });
 
   // ---------- Empleados
   function cargarEmpleados() { admin('empleados').then(pintarEmpleados).catch(fallo); }
   function pintarEmpleados(r) {
       if (!r.ok) throw new Error(r.error);
-      empleados = r.empleados;
-      $('tEmp').innerHTML = empleados.map(function (e) {
-        return '<tr><td>' + esc(e.codigo) + '</td><td><b>' + esc(e.nombre) + '</b></td><td>' + esc(e.activo) + '</td><td>' + (e.tienePin ? 'Sí' : 'Todavía no') + '</td><td><div class="fila">' +
-          (e.tienePin ? '<button class="link" data-pin="' + esc(e.codigo) + '" type="button">Reiniciar PIN</button>' : '') +
-          '<button class="link" data-activo="' + esc(e.codigo) + '" type="button">' + (e.activo === 'No' ? 'Reactivar' : 'Dar de baja') + '</button></div></td></tr>';
-      }).join('');
+      empleados = r.empleados.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+      dibujarEmpleados();
       var opciones = empleados.filter(function (e) { return e.activo !== 'No'; }).map(function (e) { return '<option value="' + esc(e.codigo) + '">' + esc(e.nombre) + ' (' + esc(e.codigo) + ')</option>'; }).join('');
       ['manEmp', 'crEmp', 'crCon'].forEach(function (id) { var v = $(id).value; $(id).innerHTML = opciones; if (v) $(id).value = v; });
   }
+  function dibujarEmpleados() {
+    var q = $('empBuscar').value.trim().toLowerCase(), bajas = $('empBajas').checked;
+    var lista = empleados.filter(function (e) { return (bajas || e.activo !== 'No') && (!q || e.nombre.toLowerCase().indexOf(q) >= 0 || String(e.codigo).toLowerCase().indexOf(q) >= 0); });
+    lista.sort(function (a, b) { return (a.activo === 'No') - (b.activo === 'No'); });
+    $('tEmp').innerHTML = lista.length ? lista.map(function (e) {
+      var baja = e.activo === 'No';
+      return '<tr' + (baja ? ' class="inactivo"' : '') + '><td><b>' + esc(e.nombre) + '</b></td><td>' + esc(e.codigo) + '</td><td>' + chip(baja ? 'De baja' : 'Activo') + '</td><td>' + chip(e.tienePin ? 'Vinculado' : 'Sin celular') + '</td><td><div class="acciones">' +
+        '<button class="btn sec chico" data-editar="' + esc(e.codigo) + '" type="button">Editar</button>' +
+        (e.tienePin && !baja ? '<button class="btn sec chico" data-pin="' + esc(e.codigo) + '" type="button">Reiniciar PIN</button>' : '') +
+        (baja ? '<button class="btn sec chico" data-activo="' + esc(e.codigo) + '" type="button">Reactivar</button>' : '<button class="btn peligro-sec chico" data-activo="' + esc(e.codigo) + '" type="button">Dar de baja</button>') + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="5" class="vacio">' + (q ? 'Nadie coincide con "' + esc(q) + '".' : 'Todavía no hay empleados.') + '</td></tr>';
+  }
+  $('empBuscar').addEventListener('input', dibujarEmpleados);
+  $('empBajas').addEventListener('change', dibujarEmpleados);
+  function modoAlta(emp) {
+    $('tituloAlta').textContent = emp ? 'Editar a ' + emp.nombre : 'Dar de alta un empleado';
+    $('subAlta').textContent = emp ? 'El código de facturación no se cambia; solo el nombre.' : 'Con el código de facturación, que no cambia nunca.';
+    $('empCodigo').value = emp ? emp.codigo : ''; $('empNombre').value = emp ? emp.nombre : '';
+    $('empCodigo').readOnly = !!emp;
+    $('btnAlta').textContent = emp ? 'Guardar cambios' : 'Dar de alta';
+    $('btnAltaCancelar').classList.toggle('oculto', !emp);
+  }
+  $('btnAltaCancelar').addEventListener('click', function () { modoAlta(null); });
   $('btnAlta').addEventListener('click', function () {
     var c = $('empCodigo').value.trim(), n = $('empNombre').value.trim();
     if (!c || !n) { msg('msgEmp', 'error', 'Completá código y nombre.'); return; }
-    admin('altaEmpleado', { codigo: c, nombre: n }).then(function (r) {
+    var emp = empleados.filter(function (x) { return x.codigo === c; })[0];
+    admin('altaEmpleado', { codigo: c, nombre: n, activo: emp ? emp.activo : undefined }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
-      msg('msgEmp', 'ok', r.creado ? 'Empleado dado de alta. Ya se puede vincular y aparecer en el cronograma.' : 'Datos actualizados.');
-      $('empCodigo').value = ''; $('empNombre').value = ''; cargarEmpleados();
+      msg('msgEmp', 'ok', r.creado ? n + ' quedó dado de alta. Ya puede vincular su celular y aparecer en el cronograma.' : 'Datos de ' + n + ' actualizados.');
+      modoAlta(null); cargarEmpleados();
     }).catch(function (e) { msg('msgEmp', 'error', e.message); });
   });
   $('tEmp').addEventListener('click', function (e) {
-    var pin = e.target.getAttribute('data-pin'), act = e.target.getAttribute('data-activo');
-    var emp = empleados.filter(function (x) { return x.codigo === (pin || act); })[0];
+    var ed = e.target.getAttribute('data-editar'), pin = e.target.getAttribute('data-pin'), act = e.target.getAttribute('data-activo');
+    var emp = empleados.filter(function (x) { return x.codigo === (ed || pin || act); })[0];
     if (!emp) return;
-    if (pin && !confirm('¿Reiniciar el PIN de ' + emp.nombre + '? También se desvincula su celular: tiene que escanear el QR, elegir un PIN nuevo y que lo apruebes.')) return;
-    if (act && emp.activo !== 'No' && !confirm('¿Dar de baja a ' + emp.nombre + '? No va a poder fichar y su celular queda desvinculado. Sus registros se conservan.')) return;
-    var datos = { codigo: emp.codigo, nombre: emp.nombre, activo: emp.activo };
-    if (pin) datos.reiniciarPin = true; else datos.activo = emp.activo === 'No' ? 'Sí' : 'No';
-    admin('altaEmpleado', datos).then(function (r) {
-      if (!r.ok) throw new Error(r.error);
-      msg('msgEmp', 'ok', emp.nombre + ': ' + (pin ? 'PIN reiniciado' : (datos.activo === 'No' ? 'dado de baja' : 'reactivado')) + (r.celularesDadosDeBaja ? ' y celular desvinculado.' : '.'));
-      cargarEmpleados();
-    }).catch(fallo);
+    if (ed) { modoAlta(emp); window.scrollTo({ top: 0, behavior: 'smooth' }); $('empNombre').focus(); return; }
+    var pregunta = pin ? confirmar('¿Reiniciar el PIN de ' + emp.nombre + '?', 'También se desvincula su celular: tiene que escanear el QR, elegir un PIN nuevo y que lo apruebes.', 'Reiniciar PIN')
+      : emp.activo !== 'No' ? confirmar('¿Dar de baja a ' + emp.nombre + '?', 'No va a poder fichar y su celular queda desvinculado. Sus registros se conservan y lo podés reactivar cuando quieras.', 'Dar de baja')
+      : Promise.resolve(true);
+    pregunta.then(function (si) {
+      if (!si) return;
+      var datos = { codigo: emp.codigo, nombre: emp.nombre, activo: emp.activo };
+      if (pin) datos.reiniciarPin = true; else datos.activo = emp.activo === 'No' ? 'Sí' : 'No';
+      admin('altaEmpleado', datos).then(function (r) {
+        if (!r.ok) throw new Error(r.error);
+        avisar(emp.nombre + ': ' + (pin ? 'PIN reiniciado' : (datos.activo === 'No' ? 'dado de baja' : 'reactivado')) + (r.celularesDadosDeBaja ? ' y celular desvinculado.' : '.'));
+        cargarEmpleados();
+      }).catch(fallo);
+    });
   });
 
 
@@ -870,7 +1100,7 @@
     admin('justificar', { codigo: justFila.codigo, fecha: diaFecha, motivo: motivo, detalle: $('jDetalle').value.trim(), certificado: $('jCert').checked }).then(function (r) {
       b.disabled = false;
       if (!r.ok) { msg('msgJ', 'error', r.error); return; }
-      $('dlgJust').close(); cargarDia();
+      $('dlgJust').close(); avisar('Falta justificada.'); cargarDia();
     }).catch(function (e) { b.disabled = false; msg('msgJ', 'error', e.message); });
   });
 
@@ -949,11 +1179,10 @@
       $('gridFotos').innerHTML = fotos.length ? fotos.map(function (x, i) {
         return '<div class="foto' + (x.revision ? ' marcada' : '') + '">' + (x.foto ? '<img src="' + x.foto + '" alt="Selfie de ' + esc(x.nombre) + '" data-ver="' + i + '">' : '<div class="sinfoto">Foto no disponible</div>') +
           '<div class="pie"><b>' + esc(x.nombre) + '</b><span class="suave">' + esc(x.hora) + ' · ' + esc(x.turno || '') + '</span>' + chip(x.estado) +
-          '<button class="link" style="align-self: flex-start" data-marcar="' + i + '" type="button">' + (x.revision ? 'Quitar marca' : 'Marcar para revisar') + '</button></div></div>';
+          '<button class="btn sec chico" style="align-self: flex-start" data-marcar="' + i + '" type="button">' + (x.revision ? 'Quitar marca' : 'Marcar para revisar') + '</button></div></div>';
       }).join('') : '<p class="suave">No hay selfies ese día.</p>';
     }).catch(fallo);
   }
-  $('btnFotos').addEventListener('click', cargarFotos);
   $('fotosFecha').addEventListener('change', cargarFotos);
   $('gridFotos').addEventListener('click', function (e) {
     var v = e.target.getAttribute('data-ver');
@@ -1080,15 +1309,17 @@
   // ---------- Cierre de mes
   $('btnCierre').addEventListener('click', function () {
     var v = $('mesCierre').value; if (!v) return;
-    var p = v.split('-');
-    if (!confirm('¿Cerrar ' + v + '? Se copia todo a un archivo aparte en Drive y se borra del sistema.')) return;
-    this.disabled = true; var b = this;
+    var p = v.split('-'), b = this, nombreMes = MESES[+p[1] - 1] + ' ' + p[0];
+    confirmar('¿Cerrar ' + nombreMes + '?', 'Se copian los fichajes y el cronograma a un archivo aparte en Drive y se borran del sistema. No se puede deshacer desde el portal.', 'Cerrar ' + nombreMes).then(function (si) {
+    if (!si) return;
+    b.disabled = true;
     admin('cerrarMes', { mes: +p[1], anio: +p[0] }).then(function (r) {
       b.disabled = false;
       if (!r.ok) throw new Error(r.error);
       $('msgCierre').className = 'msg ok';
       $('msgCierre').innerHTML = 'Mes cerrado: ' + r.registros + ' fichajes archivados. <a href="' + esc(r.url) + '" target="_blank" rel="noopener">Abrir el archivo</a>';
     }).catch(function (e) { b.disabled = false; msg('msgCierre', 'error', e.message); });
+    });
   });
 
   if (clave) entrar();
