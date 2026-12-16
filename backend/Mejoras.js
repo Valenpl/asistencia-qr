@@ -218,7 +218,8 @@ function instalarActivadores_() {
     if (existentes.indexOf('resumenDelDia') < 0) ScriptApp.newTrigger('resumenDelDia').timeBased().atHour(23).nearMinute(30).everyDays(1).create();
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: 'Falta autorizar los permisos nuevos: en el editor de Apps Script corré la función autorizarAvisos una vez (ver INSTALACION.md).' };
+    console.log('No se pudieron crear los activadores: ' + err);
+    return { ok: false, error: 'No se pudieron crear los activadores (' + (err && err.message ? err.message : err) + '). Si es un tema de permisos, corré autorizarAvisos en el editor (ver INSTALACION.md).' };
   }
 }
 
