@@ -209,7 +209,7 @@ Los cambios en `docs/` (las páginas) solo necesitan `git push`.
 | Cambié el backend y no se nota | Se hizo `clasp push` pero no se actualizó la versión de la implementación | Ver "Cuando cambie el código" |
 | "Clave de administrador incorrecta" | Clave mal copiada (espacios) | Copiarla de Propiedades de la secuencia de comandos |
 | El empleado dice "Este celular no está vinculado" después de haberse vinculado | Se vinculó desde otro navegador o borró los datos del navegador | Reiniciar PIN y vincularse desde el navegador que abre la cámara |
-| "El QR venció" | Tardó más de 60 s o escaneó una foto vieja | Escanear de nuevo la pantalla |
+| "El QR venció" | Tardó más de 1 minuto o escaneó una foto vieja | Escanear de nuevo la pantalla |
 | La selfie no abre la cámara | El navegador no tiene permiso de cámara | Permitir cámara para `valenpl.github.io` en el navegador del celular; si no, la web ofrece sacar la foto con la cámara del teléfono |
 
 ---

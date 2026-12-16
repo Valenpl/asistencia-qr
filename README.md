@@ -15,7 +15,7 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 ```
 
 - **Cronograma:** el encargado completa el Excel (una fila por empleado, un código por día: `3TM`, `4INT 10-18`, `F`…). El portal lo lee y lo manda al backend, que lo pasa a una fila por empleado y día.
-- **QR:** cambia cada 30 segundos (HMAC con un secreto del servidor). Se acepta el vigente o el anterior, así que una foto del QR sirve como mucho 60 segundos.
+- **QR:** cambia cada 30 segundos (HMAC con un secreto del servidor). Se acepta el vigente y los dos anteriores, así que un QR escaneado sirve entre 60 y 90 segundos. Si el empleado escaneó antes de que le aprobaran el celular, la web descarta ese QR y le pide escanear de nuevo.
 - **Celular vinculado:** el empleado entra con su código de facturación y un PIN de 4 números. El celular queda pendiente hasta que el encargado lo aprueba. Se guarda solo el hash del token y del PIN.
 - **Estado de llegada:** 10 minutos antes o más es *Temprano*, hasta 5 minutos tarde es *A horario* y más de 5 es *Tarde*. Solo se registra la entrada, una por día.
 - **Cierre de mes:** copia registros y cronograma a un archivo aparte en Drive y limpia la planilla.

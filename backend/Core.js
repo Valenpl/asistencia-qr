@@ -6,6 +6,7 @@
 var TOLERANCIA_TARDE_MIN = 5;      // hasta +5 min es "A horario"
 var TOLERANCIA_TEMPRANO_MIN = 10;  // 10 min antes o más es "Temprano"
 var VENTANA_QR_SEG = 30;           // el QR de la pantalla cambia cada 30 s
+var QR_VENTANAS_VIEJAS = 2;        // además del vigente se aceptan los 2 anteriores: un QR sirve entre 60 y 90 s
 
 var TURNOS_DEFAULT = [
   { codigo: '1TM', nombre: 'Puesto 1 · Mañana 5 a 13', entrada: '05:00', salida: '13:00', tarea: '1. Aplicaciones', ficha: true },
@@ -176,11 +177,11 @@ function tokenQr(secreto, estacion, ventana, hmacFn) {
   return base64Url(hmacFn(secreto, estacion + ':' + ventana)).slice(0, 16);
 }
 
-/** Acepta el QR de la ventana actual o de la anterior (hasta 60 s de vida). */
+/** Acepta el QR de la ventana actual o de las QR_VENTANAS_VIEJAS anteriores (entre 60 y 90 s de vida). */
 function validarQr(token, ventanaDelToken, estacion, secreto, ahoraMs, hmacFn) {
   var actual = ventanaQr(ahoraMs);
   var v = parseInt(ventanaDelToken, 10);
-  if (!(v === actual || v === actual - 1)) return { ok: false, motivo: 'El QR venció. Escaneá el que está en la pantalla ahora.' };
+  if (!(v <= actual && v >= actual - QR_VENTANAS_VIEJAS)) return { ok: false, motivo: 'El QR venció. Escaneá el que está en la pantalla ahora.' };
   if (tokenQr(secreto, estacion, v, hmacFn) !== String(token)) return { ok: false, motivo: 'QR inválido.' };
   return { ok: true };
 }

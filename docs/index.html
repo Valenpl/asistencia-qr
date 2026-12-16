@@ -137,6 +137,9 @@
   var params = new URLSearchParams(location.search);
   var qr = params.get('w') && params.get('t') ? { w: params.get('w'), t: params.get('t') } : null;
   if (qr) history.replaceState(null, '', location.pathname);
+  var qrLeido = Date.now();
+  // Si pasó más de 45 s desde el escaneo (por ejemplo, esperando la aprobación), ese QR ya no sirve.
+  function qrVigente() { if (qr && Date.now() - qrLeido > 45000) qr = null; return !!qr; }
 
   var stream = null;
 
@@ -162,15 +165,15 @@
       if (!r.ok) { A.borrar('token'); ver('vVincular'); return; }
       if (r.estado === 'pendiente') { $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre); ver('vPendiente'); return; }
       if (r.estado !== 'aprobado') { A.borrar('token'); error('Celular dado de baja', 'Este celular ya no está habilitado. Hablá con el encargado.'); return; }
-      if (qr) { iniciarSelfie(); return; }
+      if (qrVigente()) { iniciarSelfie(); return; }
       mostrarInicio(r);
     }).catch(function (e) { error('Sin conexión', e.message); });
   }
 
   function nombreCorto(n) { var p = String(n || '').split(' '); return p.length > 1 ? p[1] : p[0]; }
 
-  function mostrarInicio(r) {
-    $('nomInicio').textContent = 'Hola, ' + nombreCorto(r.nombre);
+  function mostrarInicio(r, recienAprobado) {
+    $('nomInicio').textContent = recienAprobado ? '¡Listo, ' + nombreCorto(r.nombre) + '! Ya te aprobaron' : 'Hola, ' + nombreCorto(r.nombre);
     var p = r.proximoTurno;
     if (p) {
       $('proxCuando').textContent = p.fecha === A.hoyISO() ? 'Hoy entrás' : 'Tu próximo turno: ' + A.fechaLarga(p.fecha);
@@ -205,7 +208,7 @@
     var err = $('errPendiente');
     err.classList.add('oculto');
     A.api('estadoDispositivo', { token: A.leer('token') }).then(function (r) {
-      if (r.ok && r.estado === 'aprobado') { if (qr) iniciarSelfie(); else mostrarInicio(r); return; }
+      if (r.ok && r.estado === 'aprobado') { if (qrVigente()) iniciarSelfie(); else mostrarInicio(r, true); return; }
       err.textContent = r.ok ? 'Todavía no está aprobado. Probá en un ratito.' : r.error;
       err.classList.remove('oculto');
     }).catch(function (e) { err.textContent = e.message; err.classList.remove('oculto'); });

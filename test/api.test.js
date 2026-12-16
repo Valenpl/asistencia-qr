@@ -56,7 +56,7 @@ test('circuito completo: importar, vincular, aprobar, fichar, ver el día, cerra
   assert.deepStrictEqual([r.registro.estado, r.registro.diferenciaMin, r.registro.tarea], ['A horario', -5, '5. Aplicaciones']);
   assert.match(g.llamar({ accion: 'fichar', token, w: qr.w, t: qr.t, selfie: SELFIE }).error, /Ya registraste/);
 
-  // QR viejo (más de 60 s) se rechaza
+  // QR viejo (más de 90 s) se rechaza
   g.fijarHora(art('2026-12-01', '13:57'));
   assert.match(g.llamar({ accion: 'fichar', token, w: qr.w, t: qr.t, selfie: SELFIE }).error, /venció/);
 
