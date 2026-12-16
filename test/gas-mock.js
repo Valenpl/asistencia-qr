@@ -11,6 +11,7 @@ function crearHoja(nombre) {
     nombre, datos: [], congeladas: 0,
     getName: () => nombre,
     getLastRow: () => h.datos.length,
+    getLastColumn: () => h.datos.reduce((m, f) => Math.max(m, f.length), 0),
     getDataRange: () => ({ getValues: () => (h.datos.length ? h.datos.map((f) => f.slice()) : [[]]) }),
     appendRow: (fila) => { h.datos.push(fila.map(limpiar)); },
     getRange: (r, c, nr = 1, nc = 1) => {
@@ -53,6 +54,7 @@ const entorno = { carpetas: {}, archivos: {} };
 
 function crearEntorno(ahoraInicial) {
   let ahora = ahoraInicial;
+  entorno.mails = []; entorno.activadores = [];
   const RealDate = Date;
   class FakeDate extends RealDate {
     constructor(...a) { if (a.length) super(...a); else super(ahora); }
@@ -84,6 +86,9 @@ function crearEntorno(ahoraInicial) {
       }
     },
     CacheService: { getScriptCache: () => ({ get: (k) => (k in cache ? cache[k] : null), put: (k, v) => { cache[k] = String(v); }, remove: (k) => { delete cache[k]; } }) },
+    MailApp: { sendEmail: (m) => { entorno.mails.push(m); }, getRemainingDailyQuota: () => 100 },
+    ScriptApp: { getProjectTriggers: () => entorno.activadores.map((n) => ({ getHandlerFunction: () => n })),
+      newTrigger: (n) => { const b = { timeBased: () => b, everyMinutes: () => b, atHour: () => b, nearMinute: () => b, everyDays: () => b, create: () => { entorno.activadores.push(n); } }; return b; } },
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     DriveApp: {
       createFolder: (n) => { const c = crearCarpeta(n); entorno.carpetas[c.id] = c; return c; },
@@ -94,11 +99,11 @@ function crearEntorno(ahoraInicial) {
     Session: { getScriptTimeZone: () => 'America/Argentina/Buenos_Aires' }
   };
   vm.createContext(ctx);
-  for (const f of ['Core.js', 'Datos.js', 'Api.js', 'Setup.js', '../test/fixtures/empleados.js']) {
+  for (const f of ['Core.js', 'Datos.js', 'Api.js', 'Mejoras.js', 'Setup.js', '../test/fixtures/empleados.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'backend', f), 'utf8'), ctx, { filename: f });
   }
   return {
-    ctx, libro, props, creados,
+    ctx, libro, props, creados, mails: entorno.mails, activadores: entorno.activadores,
     fijarHora: (ms) => { ahora = ms; },
     llamar: (body) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).contenido)
   };

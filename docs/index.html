@@ -19,6 +19,20 @@
   .turno-hoy { font-size: 40px; font-weight: 800; line-height: 1; }
   .girar { width: 40px; height: 40px; border: 4px solid var(--borde); border-top-color: var(--acento); border-radius: 999px; animation: g 1s linear infinite; margin: 0 auto; }
   @keyframes g { to { transform: rotate(360deg); } }
+  .pestanas { display: flex; gap: 8px; }
+  .pestanas button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: var(--panel); color: var(--suave); font: inherit; font-weight: 600; cursor: pointer; }
+  .pestanas button[aria-pressed="true"] { background: var(--texto); color: var(--fondo); }
+  .kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .kp div { background: var(--panel); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+  .kp b { font-size: 26px; } .kp span { font-size: 13px; color: var(--suave); }
+  .dias { display: flex; flex-direction: column; gap: 8px; }
+  .dia { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--panel); border-radius: 12px; padding: 12px 14px; }
+  .dia small { color: var(--suave); display: block; }
+  .ch { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .ch.T { background: #1E3A8A; color: #BFDBFE; } .ch.H { background: #14532D; color: #BBF7D0; } .ch.D { background: #7C2D12; color: #FED7AA; }
+  .ch.F { background: #334155; color: #CBD5E1; } .ch.X { background: #7F1D1D; color: #FECACA; } .ch.J { background: #0C4A6E; color: #BAE6FD; } .ch.Y { background: #713F12; color: #FEF08A; }
+  .barra-p { height: 10px; border-radius: 6px; overflow: hidden; display: flex; gap: 2px; background: var(--borde); }
+  .barra-p i { display: block; height: 100%; }
   .enlace { background: none; border: 0; color: var(--suave); text-decoration: underline; cursor: pointer; min-height: 44px; }
 </style>
 </head>
@@ -59,6 +73,7 @@
 
 <!-- Inicio -->
 <main id="vInicio" class="app oculto">
+  <div class="pestanas" role="group" aria-label="Secciones"><button type="button" data-tab="vInicio" aria-pressed="true">Fichar</button><button type="button" data-tab="vLlegadas" aria-pressed="false">Mis llegadas</button></div>
   <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
     <span class="etiqueta">Fichaje</span>
     <h1 id="nomInicio"></h1>
@@ -70,6 +85,17 @@
   </div>
   <div class="aviso info">Para fichar, abrí la cámara del celular y escaneá el QR de la pantalla de la estación.</div>
   <div class="abajo"><button id="btnOlvidar" class="enlace" type="button">Este no es mi celular</button></div>
+</main>
+
+<!-- Mis llegadas -->
+<main id="vLlegadas" class="app oculto">
+  <div class="pestanas" role="group" aria-label="Secciones"><button type="button" data-tab="vInicio" aria-pressed="false">Fichar</button><button type="button" data-tab="vLlegadas" aria-pressed="true">Mis llegadas</button></div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span class="etiqueta" id="llMes"></span>
+    <h1 id="llNombre"></h1>
+  </div>
+  <div id="llCuerpo" style="display: flex; flex-direction: column; gap: 14px"><div class="girar" aria-hidden="true"></div></div>
+  <p class="suave" style="font-size: 14px">Si ves algo mal, hablalo con el encargado.</p>
 </main>
 
 <!-- Selfie -->
@@ -124,7 +150,7 @@
 (function () {
   var A = window.Asistencia;
   var $ = function (id) { return document.getElementById(id); };
-  var VISTAS = ['vCargando', 'vVincular', 'vPendiente', 'vInicio', 'vSelfie', 'vResultado', 'vError'];
+  var VISTAS = ['vCargando', 'vVincular', 'vPendiente', 'vInicio', 'vLlegadas', 'vSelfie', 'vResultado', 'vError'];
   var TAREAS = {
     'Aplicaciones': 'Descargar apps, chequear las encuestas, entregar folletos.',
     'Turno': 'Llevar el turno, controlar planillas, reposición de stock.',
@@ -293,6 +319,38 @@
     }
     ver('vResultado');
     document.body.style.background = COLORES[reg.estado] || '#475569';
+  }
+
+
+  // ---------- Mis llegadas
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { if (b.dataset.tab === 'vLlegadas') misLlegadas(); else ver('vInicio'); });
+  });
+  var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  var DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  var CHIPS = { 'Temprano': 'T', 'A horario': 'H', 'Tarde': 'D', 'Libre': 'F', 'Falta': 'X', 'Justificada': 'J', 'Hoy': 'Y' };
+  function escH(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function misLlegadas() {
+    ver('vLlegadas');
+    $('llCuerpo').innerHTML = '<div class="girar" aria-hidden="true"></div>';
+    A.api('misLlegadas', { token: A.leer('token') }).then(function (r) {
+      if (!r.ok) { $('llCuerpo').innerHTML = '<div class="aviso error">' + escH(r.error) + '</div>'; return; }
+      $('llMes').textContent = MESES[+r.mes.slice(5, 7) - 1] + ' ' + r.mes.slice(0, 4);
+      $('llNombre').textContent = 'Hola, ' + nombreCorto(r.nombre);
+      var t = r.totales, aTiempo = t.temprano + t.aHorario, total = aTiempo + t.tarde + t.faltas;
+      var html = '<div class="tarjeta"><span class="etiqueta">Tu puntualidad del mes</span><span class="turno-hoy">' + (total ? Math.round(aTiempo * 100 / total) + '%' : '—') + '</span>' +
+        (total ? '<div class="barra-p">' + [[t.temprano, '#3B82F6'], [t.aHorario, '#22C55E'], [t.tarde, '#F97316'], [t.faltas, '#94A3B8']].filter(function (x) { return x[0]; }).map(function (x) { return '<i style="flex:' + x[0] + ';background:' + x[1] + '"></i>'; }).join('') + '</div>' : '') +
+        '<span class="suave">' + (total ? aTiempo + ' de ' + total + ' días llegaste a tiempo' + (t.faltas ? ' · ' + t.faltas + (t.faltas === 1 ? ' falta' : ' faltas') : '') : 'Todavía no tenés días con turno este mes.') + '</span></div>' +
+        '<div class="kp"><div><b style="color:#93C5FD">' + t.temprano + '</b><span>Temprano</span></div><div><b style="color:#86EFAC">' + t.aHorario + '</b><span>A horario</span></div><div><b style="color:#FDBA74">' + t.tarde + '</b><span>Tarde</span></div></div>';
+      html += '<div class="dias">' + r.dias.map(function (d) {
+        var f = new Date(d.fecha + 'T12:00:00');
+        var detalle = d.estado === 'Libre' ? (d.turno === 'F' ? 'Franco' : d.turno) : escH(d.turno) + (d.entrada ? ' · entrada ' + escH(d.entrada) : '') + (d.hora ? ' · llegaste ' + escH(d.hora) : '');
+        var dif = parseInt(d.diferenciaMin, 10);
+        var etiqueta = d.estado === 'Libre' ? (d.turno === 'F' ? 'Franco' : 'Libre') : d.estado === 'Hoy' ? 'Todavía no fichaste' : d.estado + (d.estado === 'Tarde' && !isNaN(dif) ? ' +' + dif : '');
+        return '<div class="dia"><div><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + '</b><small>' + detalle + '</small></div><span class="ch ' + (CHIPS[d.estado] || 'F') + '">' + escH(etiqueta) + '</span></div>';
+      }).join('') + '</div>';
+      $('llCuerpo').innerHTML = html;
+    }).catch(function (e) { $('llCuerpo').innerHTML = '<div class="aviso error">' + escH(e.message) + '</div>'; });
   }
 
   $('btnListo').addEventListener('click', arrancar);

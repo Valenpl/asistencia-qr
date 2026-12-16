@@ -9,10 +9,12 @@ var HOJAS = {
   Turnos: ['codigo', 'nombre', 'entrada', 'salida', 'tarea', 'ficha'],
   Cronograma: ['fecha', 'codigoEmpleado', 'nombre', 'valor', 'turno', 'entrada', 'salida', 'tarea', 'ficha', 'importado'],
   Dispositivos: ['id', 'tokenHash', 'codigoEmpleado', 'nombre', 'descripcion', 'estado', 'creado', 'aprobado'],
-  Registros: ['id', 'fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'turno', 'entradaEsperada', 'diferenciaMin', 'estado', 'tarea', 'selfieId', 'dispositivoId', 'origen', 'nota'],
+  Registros: ['id', 'fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'turno', 'entradaEsperada', 'diferenciaMin', 'estado', 'tarea', 'selfieId', 'dispositivoId', 'origen', 'nota', 'revision'],
   Importaciones: ['fechaHora', 'mes', 'anio', 'empleados', 'asignaciones', 'errores'],
   // Totales por empleado de cada mes cerrado: el panel anual sigue andando después de limpiar la planilla.
-  Historico: ['mes', 'codigo', 'nombre', 'diasConTurno', 'temprano', 'aHorario', 'tarde', 'faltas', 'sinTurno', 'minutosTarde']
+  Justificaciones: ['fecha', 'codigoEmpleado', 'nombre', 'motivo', 'detalle', 'certificado', 'cargado'],
+  Cambios: ['fechaHora', 'fecha', 'codigoEmpleado', 'nombre', 'antes', 'ahora', 'motivo'],
+  Historico: ['mes', 'codigo', 'nombre', 'diasConTurno', 'temprano', 'aHorario', 'tarde', 'faltas', 'sinTurno', 'minutosTarde', 'justificadas']
 };
 
 // Hojas que cambian poco: se guardan unos minutos en la caché de Apps Script para no leer la planilla en cada consulta.
@@ -53,6 +55,8 @@ function hoja_(nombre) {
     h.setFrozenRows(1);
   }
   if (!h) throw new Error('Falta la hoja "' + nombre + '". Corré setup().');
+  // Columnas agregadas en versiones nuevas: se completa el encabezado
+  if (HOJAS[nombre] && h.getLastColumn() < HOJAS[nombre].length) h.getRange(1, 1, 1, HOJAS[nombre].length).setValues([HOJAS[nombre]]).setFontWeight('bold');
   return h;
 }
 

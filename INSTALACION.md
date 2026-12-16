@@ -196,6 +196,16 @@ Después, en el editor: **Implementar → Administrar implementaciones → lápi
 
 Los cambios en `docs/` (las páginas) solo necesitan `git push`.
 
+### Permisos nuevos (actualización de los avisos por mail)
+
+Desde esta versión el sistema manda mails y crea activadores por tiempo, así que Google pide permisos nuevos una sola vez:
+
+1. Después de `clasp push` (si pregunta si querés pisar el manifiesto `appsscript.json`, contestá **y**) y de la nueva versión, en el editor elegí el archivo **Mejoras.gs**, arriba la función **autorizarAvisos** y tocá **Ejecutar**.
+2. Aceptá los permisos con la cuenta dueña del sistema (aparecen "Enviar correo electrónico en tu nombre" y "Permitir que se ejecute cuando no estés presente").
+3. En el portal, sección **Avisos**: poné los mails, el tiempo de espera, activá y **Guardar**. Probá con **Mandar un mail de prueba**.
+
+Los activadores quedan en el editor, menú **Activadores** (reloj): `revisarAusencias` cada 10 minutos y `resumenDelDia` a las 23:30.
+
 ---
 
 ## Si algo falla

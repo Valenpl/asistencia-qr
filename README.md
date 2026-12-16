@@ -20,6 +20,9 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 - **Estado de llegada:** 10 minutos antes o más es *Temprano*, hasta 5 minutos tarde es *A horario* y más de 5 es *Tarde*. Solo se registra la entrada, una por día.
 - **Seguridad:** 5 PIN incorrectos bloquean ese código 15 minutos. Reiniciar el PIN o dar de baja a un empleado desvincula sus celulares, y un empleado dado de baja no puede fichar.
 - **Caché:** las hojas Empleados y Turnos se guardan 10 minutos en la caché de Apps Script. Se borra sola cuando el sistema las cambia o cuando alguien edita esas hojas a mano.
+- **Faltas justificadas:** se guardan en la hoja `Justificaciones` y no cuentan como falta en el panel ni en el resumen (se muestran aparte).
+- **Cambios de un día:** se aplican sobre el cronograma y quedan anotados en la hoja `Cambios`. Si se vuelve a subir el Excel de ese mes, los cambios se pisan.
+- **Avisos por mail:** un activador cada 10 minutos avisa al encargado quién no fichó pasado el tiempo elegido (una vez por persona y día, hasta 2 horas después de la entrada). Otro manda un resumen a las 23:30. Usa MailApp (unos 100 mails por día gratis).
 - **Cierre de mes:** copia registros y cronograma a un archivo aparte en Drive y limpia la planilla. Antes guarda los totales por empleado en la hoja `Historico`, así el panel del año sigue mostrando los meses cerrados.
 
 ## Estructura
@@ -29,10 +32,11 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 | `backend/Core.js` | Lógica pura: códigos de turno, lectura del cronograma, tolerancias, token del QR. Se prueba en Node. |
 | `backend/Datos.js` | Lectura y escritura de las hojas. |
 | `backend/Api.js` | Web app: `doPost` con todas las acciones. |
+| `backend/Mejoras.js` | Justificar faltas, cambiar el turno de un día, selfies del día, "Mis llegadas" y avisos por mail. |
 | `backend/Setup.js` | `setup()`: crea hojas, carpetas y claves. |
 | `backend/EmpleadosIniciales.example.js` | Modelo de la lista de empleados (la real no se sube). |
-| `docs/index.html` | Web del empleado: vincular el celular, selfie automática con cuenta regresiva, resultado y tarea del día. |
-| `docs/admin.html` | Portal del encargado: panel general (día, mes o año, torta y ranking por empleado), llegadas del día con selfies, resumen del mes (CSV), subir cronograma, aprobar celulares, empleados, carga manual y cierre de mes. |
+| `docs/index.html` | Web del empleado: vincular el celular, selfie automática con cuenta regresiva, resultado y tarea del día, y pestaña "Mis llegadas" con su puntualidad del mes. |
+| `docs/admin.html` | Portal del encargado: panel general (día, mes o año, torta y ranking por empleado), llegadas del día con selfies y faltas justificadas, resumen del mes (CSV), cronograma con cambios de un día, celulares, empleados, grilla de selfies, carga manual, avisos por mail y cierre de mes. |
 | `docs/plantilla/Plantilla_Cronograma.xlsx` | Plantilla vacía del cronograma (sin datos reales). |
 | `docs/pantalla.html` | Pantalla de la estación: QR que cambia cada 30 s, reloj y pasos. |
 | `docs/config.js` | URL de la web app. **Lo único que hay que editar.** |
@@ -86,6 +90,16 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | `resumenMes` | Encargado | `adminKey`, `mes`, `anio` | por empleado: temprano, a horario, tarde, faltas, demora promedio |
 | `cargaManual` | Encargado | `adminKey`, `codigo`, `fecha`, `hora`, `nota` | registro marcado como manual |
 | `selfie` | Encargado | `adminKey`, `id` (selfieId de un registro) | `dataUrl` (la foto) |
+| `justificar` | Encargado | `adminKey`, `codigo`, `fecha`, `motivo` (Enfermedad, Permiso, Trámite, Problema de transporte, Otro), `detalle?`, `certificado?` | la falta deja de contar como falta |
+| `quitarJustificacion` | Encargado | `adminKey`, `codigo`, `fecha` | |
+| `cambiarTurno` | Encargado | `adminKey`, `fecha`, `codigo` y `valor` (código como en el Excel) o `con` (código del compañero para intercambiar), `motivo?` | antes y después; recalcula el fichaje si ya existía |
+| `cambios` | Encargado | `adminKey`, `mes`, `anio` | cambios de turno hechos desde el portal |
+| `turnoDe` | Encargado | `adminKey`, `codigo`, `fecha` | turno de ese día |
+| `selfiesDia` | Encargado | `adminKey`, `fecha?` | fotos del día (hasta 60) |
+| `marcarRevision` | Encargado | `adminKey`, `id`, `marcar` | anota "Revisar" en la columna `revision` |
+| `avisos` | Encargado | `adminKey`, `guardar?`, `activos`, `emails`, `minutos`, `resumen` | configuración de avisos por mail |
+| `avisoPrueba` | Encargado | `adminKey` | manda un mail de prueba |
+| `misLlegadas` | Empleado | `token` | sus días del mes con estado y totales |
 | `cerrarMes` | Encargado | `adminKey`, `mes`, `anio` | URL del archivo del mes |
 
 ## Códigos del cronograma
@@ -116,5 +130,5 @@ npm run navegador   # páginas en Chrome con cámara simulada (necesita playwrig
 
 - Horario del turno noche y si el sereno ficha.
 - Cómo se registra cuando otro cubre al sereno.
-- Canal de avisos del turno (mail, Telegram o WhatsApp).
+- Aviso al empleado con su turno (mail, Telegram o WhatsApp). El aviso al encargado ya está hecho.
 - **GitHub Pages en un repo privado necesita GitHub Pro** (gratis con el GitHub Student Developer Pack). Si el repo pasa a público, revisar que no quede ningún dato personal.

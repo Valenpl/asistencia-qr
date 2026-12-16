@@ -8,7 +8,9 @@ var ACCIONES_PUBLICAS = {
   qr: accionQr_,
   vincular: accionVincular_,
   estadoDispositivo: accionEstadoDispositivo_,
-  fichar: accionFichar_
+  fichar: accionFichar_,
+  // Las de Mejoras.js van envueltas: en Apps Script el orden de carga de los archivos no está garantizado.
+  misLlegadas: function (r) { return accionMisLlegadas_(r); }
 };
 
 var ACCIONES_ADMIN = {
@@ -18,6 +20,15 @@ var ACCIONES_ADMIN = {
   panel: accionPanel_,
   inicio: accionInicio_,
   celulares: accionCelulares_,
+  justificar: function (r) { return accionJustificar_(r); },
+  quitarJustificacion: function (r) { return accionQuitarJustificacion_(r); },
+  cambiarTurno: function (r) { return accionCambiarTurno_(r); },
+  cambios: function (r) { return accionCambios_(r); },
+  turnoDe: function (r) { return accionTurnoDe_(r); },
+  selfiesDia: function (r) { return accionSelfiesDia_(r); },
+  marcarRevision: function (r) { return accionMarcarRevision_(r); },
+  avisos: function (r) { return accionAvisos_(r); },
+  avisoPrueba: function (r) { return accionAvisoPrueba_(r); },
   empleados: accionEmpleados_,
   altaEmpleado: accionAltaEmpleado_,
   importarCronograma: accionImportarCronograma_,
@@ -309,15 +320,19 @@ function accionDia_(req) {
   var registros = leer_('Registros').filter(function (r) { return r.fecha === fecha; });
   var porCodigo = {};
   registros.forEach(function (r) { porCodigo[r.codigoEmpleado.toUpperCase()] = r; });
+  var just = mapaJustificaciones_();
   var filas = leer_('Cronograma').filter(function (a) { return a.fecha === fecha && a.ficha === 'true'; }).map(function (a) {
     var r = porCodigo[a.codigoEmpleado.toUpperCase()];
+    var j = just[a.codigoEmpleado.toUpperCase() + '|' + fecha];
     var estado;
     if (r) { estado = r.estado; delete porCodigo[a.codigoEmpleado.toUpperCase()]; }
+    else if (j) estado = 'Justificada';
     else if (fecha < t.fecha) estado = 'No vino';
     else if (fecha === t.fecha && minutosDesde_(a.entrada, t.hora) > TOLERANCIA_TARDE_MIN) estado = 'Sin fichar';
     else estado = 'Pendiente';
     return { codigo: a.codigoEmpleado, nombre: a.nombre, turno: a.valor, tarea: a.tarea, entrada: a.entrada,
-      hora: r ? r.hora : '', diferenciaMin: r ? r.diferenciaMin : '', estado: estado, selfieId: r ? r.selfieId : '', origen: r ? r.origen : '' };
+      hora: r ? r.hora : '', diferenciaMin: r ? r.diferenciaMin : '', estado: estado, selfieId: r ? r.selfieId : '', origen: r ? r.origen : '',
+      justificacion: !r && j ? { motivo: j.motivo, detalle: j.detalle, certificado: j.certificado } : null, revision: r ? r.revision : '' };
   });
   Object.keys(porCodigo).forEach(function (k) {
     var r = porCodigo[k];
@@ -353,19 +368,22 @@ function resumenRango_(desde, hasta) {
     else if (r.estado === 'Tarde') { x.tarde++; x.minutosTarde += parseInt(r.diferenciaMin, 10) || 0; }
     else x.sinTurno++;
   });
+  var just = mapaJustificaciones_();
   asig.forEach(function (a) {
     var x = de(a.codigoEmpleado, a.nombre);
+    var k = a.codigoEmpleado.toUpperCase() + '|' + a.fecha;
     if (a.fecha <= t.fecha) x.diasConTurno++;
-    if (a.fecha < t.fecha && !fichado[a.codigoEmpleado.toUpperCase() + '|' + a.fecha]) x.faltas++;
+    if (a.fecha <= t.fecha && !fichado[k] && just[k]) x.justificadas++;
+    else if (a.fecha < t.fecha && !fichado[k]) x.faltas++;
   });
   return res;
 }
 
 function nuevoResumen_(codigo, nombre) {
-  return { codigo: codigo, nombre: nombre, diasConTurno: 0, temprano: 0, aHorario: 0, tarde: 0, faltas: 0, sinTurno: 0, minutosTarde: 0 };
+  return { codigo: codigo, nombre: nombre, diasConTurno: 0, temprano: 0, aHorario: 0, tarde: 0, faltas: 0, sinTurno: 0, minutosTarde: 0, justificadas: 0 };
 }
 
-var CAMPOS_RESUMEN_ = ['diasConTurno', 'temprano', 'aHorario', 'tarde', 'faltas', 'sinTurno', 'minutosTarde'];
+var CAMPOS_RESUMEN_ = ['diasConTurno', 'temprano', 'aHorario', 'tarde', 'faltas', 'sinTurno', 'minutosTarde', 'justificadas'];
 
 /** Suma al resumen los meses ya cerrados (hoja Historico) cuyo AAAA-MM empiece con prefijo. */
 function sumarHistorico_(res, prefijo) {
@@ -414,7 +432,7 @@ function accionPanel_(req) {
                           periodo === 'dia' ? fecha : prefijo + (periodo === 'mes' ? '-31' : '-12-31'));
   if (periodo !== 'dia') sumarHistorico_(res, prefijo);
   var empleados = listaResumen_(res);
-  var tot = { temprano: 0, aHorario: 0, tarde: 0, faltas: 0, sinTurno: 0, diasConTurno: 0 };
+  var tot = { temprano: 0, aHorario: 0, tarde: 0, faltas: 0, sinTurno: 0, diasConTurno: 0, justificadas: 0 };
   empleados.forEach(function (e) { Object.keys(tot).forEach(function (c) { tot[c] += e[c]; }); });
   var pendientes = leer_('Dispositivos').filter(function (d) { return d.estado === 'pendiente'; }).length;
   var activos = leer_('Empleados').filter(function (e) { return e.activo !== 'No'; }).length;
@@ -450,6 +468,8 @@ function accionCerrarMes_(req) {
     var archivo = SpreadsheetApp.create('Asistencia ' + prop_('ESTACION') + ' ' + prefijo);
     copiarA_(archivo, 'Registros', regs);
     copiarA_(archivo, 'Cronograma', asig);
+    copiarA_(archivo, 'Justificaciones', leer_('Justificaciones').filter(function (j) { return j.fecha.slice(0, 7) === prefijo; }));
+    copiarA_(archivo, 'Cambios', leer_('Cambios').filter(function (c) { return c.fecha.slice(0, 7) === prefijo; }));
     var sobrante = archivo.getSheetByName('Hoja 1') || archivo.getSheetByName('Sheet1');
     if (sobrante && archivo.getSheets().length > 1) archivo.deleteSheet(sobrante);
     var carpetaId = prop_('ARCHIVO_FOLDER_ID');
@@ -466,6 +486,8 @@ function accionCerrarMes_(req) {
 
     borrarDonde_('Registros', function (r) { return r.fecha.slice(0, 7) === prefijo; });
     borrarDonde_('Cronograma', function (a) { return a.fecha.slice(0, 7) === prefijo; });
+    borrarDonde_('Justificaciones', function (j) { return j.fecha.slice(0, 7) === prefijo; });
+    borrarDonde_('Cambios', function (c) { return c.fecha.slice(0, 7) === prefijo; });
     return { ok: true, url: archivo.getUrl(), registros: regs.length, asignaciones: asig.length };
   });
 }

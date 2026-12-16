@@ -115,7 +115,29 @@
   .suave { color: var(--gris); font-size: 14px; }
   .vacio { color: var(--gris); text-align: center; padding: 28px 0; }
   .login { max-width: 420px; margin: 12vh auto; }
+  .Justificada { background: #E0F2FE; color: #075985; }
   dialog { border: 0; border-radius: 12px; padding: 16px; max-width: 92vw; }
+  dialog.form { padding: 22px; width: 460px; }
+  dialog.form > div { display: flex; flex-direction: column; gap: 14px; }
+  dialog::backdrop { background: rgba(23,33,43,.45); }
+  .opc { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opc button { border: 1px solid #CFC9BD; background: var(--sup); border-radius: 999px; padding: 6px 14px; min-height: 36px; cursor: pointer; font-weight: 500; }
+  .opc button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--tinta); cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--tinta); }
+  .antes-despues { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+  .caja { border: 1px solid var(--linea); border-radius: 10px; padding: 12px; background: #FBFAF7; min-width: 0; }
+  .caja b { display: block; font-size: 20px; font-weight: 600; } .caja small { color: var(--gris); }
+  .fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .foto { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; background: var(--sup); display: flex; flex-direction: column; }
+  .foto img, .foto .sinfoto { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; background: #E9E5DD; cursor: zoom-in; }
+  .foto .sinfoto { display: grid; place-items: center; color: var(--gris); font-size: 13px; cursor: default; }
+  .foto .pie { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .foto .pie .chip { align-self: flex-start; }
+  .foto.marcada { outline: 3px solid var(--tarde); outline-offset: -1px; }
+  .mail { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+  .mail .cab { background: #FBFAF7; padding: 12px 16px; border-bottom: 1px solid var(--linea); font-size: 14px; color: var(--gris); display: flex; flex-direction: column; gap: 3px; }
+  .mail .cuerpo { padding: 16px; font-size: 15px; line-height: 1.5; }
   dialog img { max-width: min(420px, 85vw); max-height: 70vh; border-radius: 8px; display: block; }
   .link { background: none; border: 0; color: #1D4ED8; text-decoration: underline; cursor: pointer; padding: 0; min-height: 32px; font-weight: 500; }
   .tip { position: fixed; pointer-events: none; background: var(--lado); color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 6px; z-index: 10; white-space: nowrap; }
@@ -123,7 +145,7 @@
   @media (max-width: 1050px) { .g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: 1fr; } }
   @media (max-width: 760px) {
     .app, .app.mini { grid-template-columns: 60px 1fr; }
-    .app .item span, .app .marca div, .app .grupo, #btnMenu { display: none; }
+    .app .item span, .app .marca div, .app .grupo { display: none; }
     .app .item { justify-content: center; padding: 0; }
     .app .item .badge { position: absolute; top: 3px; right: 4px; padding: 0 5px; font-size: 10px; margin: 0; }
     main { padding: 16px; } .top { padding: 14px 16px; } .top h1 { font-size: 21px; }
@@ -154,13 +176,14 @@
   <symbol id="i-cierre" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10.5h14V9M10 13h4"/></symbol>
   <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 20h1M20 14v1"/></symbol>
   <symbol id="i-salir" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-foto" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5h4"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
 </svg>
 
 <div id="vApp" class="app oculto">
 <aside>
   <div class="marca"><span class="logo">QR</span><div><b>Asistencia</b><small id="estacion">Estación</small></div></div>
-  <button id="btnMenu" class="item" type="button" title="Achicar o agrandar el menú"><svg><use href="#i-menu"/></svg><span>Achicar menú</span></button>
   <nav aria-label="Secciones">
     <button class="item" type="button" data-sec="sPanel" title="Panel general" aria-current="page"><svg><use href="#i-panel"/></svg><span>Panel general</span></button>
     <button class="item" type="button" data-sec="sHoy" title="Llegadas del día"><svg><use href="#i-dia"/></svg><span>Llegadas del día</span></button>
@@ -169,7 +192,9 @@
     <button class="item" type="button" data-sec="sCrono" title="Cronograma"><svg><use href="#i-crono"/></svg><span>Cronograma</span></button>
     <button class="item" type="button" data-sec="sCel" title="Celulares"><svg><use href="#i-cel"/></svg><span>Celulares</span><em class="badge" id="badgePend"></em></button>
     <button class="item" type="button" data-sec="sEmp" title="Empleados"><svg><use href="#i-emp"/></svg><span>Empleados</span></button>
+    <button class="item" type="button" data-sec="sFotos" title="Selfies"><svg><use href="#i-foto"/></svg><span>Selfies</span></button>
     <button class="item" type="button" data-sec="sManual" title="Carga manual"><svg><use href="#i-manual"/></svg><span>Carga manual</span></button>
+    <button class="item" type="button" data-sec="sAvisos" title="Avisos por mail"><svg><use href="#i-aviso"/></svg><span>Avisos</span></button>
     <button class="item" type="button" data-sec="sCierre" title="Cerrar mes"><svg><use href="#i-cierre"/></svg><span>Cerrar mes</span></button>
   </nav>
   <div class="sep"></div>
@@ -237,7 +262,7 @@
         </div>
       </div>
       <div class="grid g5" id="kpisDia"></div>
-      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n">Min</th><th>Selfie</th></tr></thead><tbody id="tDia"></tbody></table></div>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n">Min</th><th>Selfie</th><th></th></tr></thead><tbody id="tDia"></tbody></table></div>
     </div>
   </section>
 
@@ -248,8 +273,8 @@
         <h2>Resumen del mes por empleado</h2>
         <div class="fila"><input id="mesResumen" class="c" type="month" aria-label="Mes"><button id="btnMes" class="btn sec" type="button">Ver</button><button id="btnCsv" class="btn sec" type="button">Descargar CSV</button></div>
       </div>
-      <div class="tabla"><table><thead><tr><th>Empleado</th><th class="n">Días con turno</th><th class="n">Temprano</th><th class="n">A horario</th><th class="n">Tarde</th><th class="n">Faltas</th><th class="n">Demora prom. (min)</th><th class="n">Sin turno</th></tr></thead><tbody id="tMes"></tbody></table></div>
-      <p class="suave" style="margin: 0">Faltas: días con turno ya pasados sin fichaje. Demora promedio: solo de los días que llegó tarde.</p>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th class="n">Días con turno</th><th class="n">Temprano</th><th class="n">A horario</th><th class="n">Tarde</th><th class="n">Faltas</th><th class="n">Justificadas</th><th class="n">Demora prom. (min)</th><th class="n">Sin turno</th></tr></thead><tbody id="tMes"></tbody></table></div>
+      <p class="suave" style="margin: 0">Faltas: días con turno ya pasados sin fichaje ni justificación. Las justificadas se cuentan aparte. Demora promedio: solo de los días que llegó tarde.</p>
     </div>
   </section>
 
@@ -268,6 +293,37 @@
         <button id="btnForzar" class="btn sec oculto" type="button">Cargar igual, sin las celdas con error</button>
       </div>
     </div>
+    <div class="grid g2">
+      <div class="tarjeta">
+        <h2>Cambiar el turno de un día</h2>
+        <p class="sub">Para corregir un día sin volver a subir el Excel. Si esa persona ya fichó, se recalcula si llegó a horario.</p>
+        <div class="fila" style="align-items: flex-end">
+          <label class="l">Fecha<input id="crFecha" class="c" type="date"></label>
+          <label class="l" style="flex: 1; min-width: 200px">Empleado<select id="crEmp" class="c"></select></label>
+        </div>
+        <div class="opc" role="group" aria-label="Tipo de cambio">
+          <button type="button" data-modo="cambiar" aria-pressed="true">Cambiar su turno</button>
+          <button type="button" data-modo="intercambiar" aria-pressed="false">Intercambiar con un compañero</button>
+          <button type="button" data-modo="franco" aria-pressed="false">Darle franco</button>
+        </div>
+        <label class="l" id="crValorL">Turno nuevo (como en el Excel)<input id="crValor" class="c" list="codigosTurno" placeholder="Ej.: 2TM, TT15, 4INT 10-18, F" autocomplete="off"></label>
+        <label class="l oculto" id="crConL">Intercambiar con<select id="crCon" class="c"></select></label>
+        <div id="crPrevia" style="display: flex; flex-direction: column; gap: 10px"></div>
+        <label class="l">Motivo<input id="crMotivo" class="c" placeholder="Ej.: cambio pedido por los dos, autorizó el encargado"></label>
+        <div id="msgCr" class="msg oculto"></div>
+        <div class="fila" style="justify-content: flex-end"><button id="btnCambio" class="btn" type="button">Guardar cambio</button></div>
+      </div>
+      <div class="tarjeta">
+        <h2 id="tituloCambios">Cambios del mes</h2>
+        <p class="sub">Quedan registrados aparte del Excel. Ojo: si volvés a subir el Excel de este mes, los cambios hechos acá se pisan.</p>
+        <div class="tabla"><table><thead><tr><th>Día</th><th>Empleado</th><th>Antes</th><th>Ahora</th><th>Motivo</th></tr></thead><tbody id="tCambios"></tbody></table></div>
+      </div>
+    </div>
+    <datalist id="codigosTurno">
+      <option value="1TM"><option value="2TM"><option value="3TM"><option value="4INT"><option value="5TT"><option value="6TT"><option value="7TT">
+      <option value="TM5"><option value="TM6"><option value="INT"><option value="TT14"><option value="TT15"><option value="TT16"><option value="TN">
+      <option value="F"><option value="V"><option value="L"><option value="OE"><option value="CAP">
+    </datalist>
   </section>
 
   <!-- Celulares -->
@@ -301,6 +357,18 @@
     </div>
   </section>
 
+  <!-- Selfies -->
+  <section id="sFotos" class="oculto">
+    <div class="tarjeta">
+      <div class="fila entre">
+        <h2 id="tituloFotos">Selfies del día</h2>
+        <div class="fila"><input id="fotosFecha" class="c" type="date" aria-label="Fecha"><button id="btnFotos" class="btn sec" type="button">Actualizar</button></div>
+      </div>
+      <p class="sub">Todas las fotos del día juntas, para ver de un vistazo si alguien fichó por otro. Tocá una foto para agrandarla. Las que marques quedan anotadas en la planilla (columna "revision").</p>
+      <div class="fotos" id="gridFotos"></div>
+    </div>
+  </section>
+
   <!-- Manual -->
   <section id="sManual" class="oculto">
     <div class="tarjeta">
@@ -314,6 +382,29 @@
         <button id="btnManual" class="btn" type="button">Guardar</button>
       </div>
       <div id="msgManual" class="msg oculto"></div>
+    </div>
+  </section>
+
+  <!-- Avisos -->
+  <section id="sAvisos" class="oculto">
+    <div class="grid g2">
+      <div class="tarjeta">
+        <h2>Aviso de ausencias por mail</h2>
+        <p class="sub">Si alguien no fichó pasado el tiempo que elijas después de su hora de entrada, le llega un mail al encargado. El sistema revisa cada 10 minutos.</p>
+        <label class="check"><input id="avActivos" type="checkbox"> Avisos activados</label>
+        <label class="l">Mandar el aviso a (separá con comas)<input id="avEmails" class="c" type="text" placeholder="encargado@ejemplo.com, gerencia@ejemplo.com" autocomplete="off"></label>
+        <label class="l">Avisar cuando alguien lleva sin fichar<select id="avMinutos" class="c"><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option></select></label>
+        <label class="check"><input id="avResumen" type="checkbox"> Mandar también un resumen del día a las 23:30</label>
+        <p class="suave" style="margin: 0" id="avCuota">Gratis: sale del Gmail de la cuenta dueña del sistema (hasta 100 mails por día).</p>
+        <div id="msgAv" class="msg oculto"></div>
+        <div class="fila" style="justify-content: flex-end"><button id="btnAvPrueba" class="btn sec" type="button">Mandar un mail de prueba</button><button id="btnAvGuardar" class="btn" type="button">Guardar</button></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Así llega el mail</h2>
+        <div class="mail"><div class="cab"><b style="color: var(--tinta)">Falta fichar: Empleado de ejemplo (2TM 06:00)</b><span id="avDe">De: Asistencia QR · 06:15</span></div>
+        <div class="cuerpo">Son las <span id="avHora">06:15</span> y todavía no ficharon:<ul style="margin: 8px 0"><li><b>Empleado de ejemplo</b>: 2TM · Turno, entrada 06:00</li></ul><span class="suave">Si avisaron que no vienen, justificá la falta desde el portal.</span></div></div>
+        <p class="suave" style="margin: 0">Avisa una sola vez por persona y por día, y deja de avisar 2 horas después de la entrada. Las faltas justificadas no avisan.</p>
+      </div>
     </div>
   </section>
 
@@ -331,6 +422,15 @@
 </div>
 <div id="tip" class="tip oculto"></div>
 
+<dialog id="dlgJust" class="form"><div>
+  <h2 style="margin: 0" id="jTitulo">Justificar la falta</h2>
+  <span class="suave" id="jSub"></span>
+  <div class="l">Motivo<div class="opc" id="jMotivos" role="group" aria-label="Motivo"></div></div>
+  <label class="l">Detalle (opcional)<input id="jDetalle" class="c" maxlength="200" placeholder="Ej.: avisó por WhatsApp a las 5:40"></label>
+  <label class="check"><input id="jCert" type="checkbox"> Presentó certificado</label>
+  <div id="msgJ" class="msg oculto"></div>
+  <div class="fila" style="justify-content: flex-end"><button class="btn sec" type="button" onclick="this.closest('dialog').close()">Cancelar</button><button id="btnJust" class="btn" type="button">Guardar justificación</button></div>
+</div></dialog>
 <dialog id="dlgFoto"><img id="imgFoto" alt="Selfie del fichaje"><div class="fila" style="justify-content: flex-end; margin-top: 12px"><button class="btn sec" type="button" onclick="this.closest('dialog').close()">Cerrar</button></div></dialog>
 
 <script src="config.js"></script>
@@ -365,6 +465,8 @@
     $('fechaDia').value = A.hoyISO();
     $('mesResumen').value = mesActual();
     $('manFecha').value = A.hoyISO();
+    $('crFecha').value = A.hoyISO();
+    $('fotosFecha').value = A.hoyISO();
     var d = new Date(); d.setDate(0);
     $('mesCierre').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
     // Una sola consulta al abrir: panel, celulares y empleados juntos
@@ -388,7 +490,7 @@
   $('btnSalir').addEventListener('click', salir);
 
   // ---------- Navegación y menú lateral
-  var TITULOS = { sPanel: 'Panel general', sHoy: 'Llegadas del día', sMes: 'Resumen del mes', sCrono: 'Cronograma', sCel: 'Celulares', sEmp: 'Empleados', sManual: 'Carga manual', sCierre: 'Cerrar mes' };
+  var TITULOS = { sPanel: 'Panel general', sHoy: 'Llegadas del día', sMes: 'Resumen del mes', sCrono: 'Cronograma', sCel: 'Celulares', sEmp: 'Empleados', sFotos: 'Selfies', sManual: 'Carga manual', sAvisos: 'Avisos por mail', sCierre: 'Cerrar mes' };
   var inicial = false;
   function irA(sec, foco) {
     document.querySelectorAll('nav [data-sec]').forEach(function (x) { if (x.dataset.sec === sec) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
@@ -401,13 +503,13 @@
     if (sec === 'sMes') cargarMes();
     if (sec === 'sCel') { cargarPendientes(); cargarHabilitados(); }
     if (sec === 'sEmp') cargarEmpleados();
+    if (sec === 'sCrono') { cargarCambios(); previaCambio(); }
+    if (sec === 'sFotos') cargarFotos();
+    if (sec === 'sAvisos') cargarAvisos();
     if (foco) setTimeout(function () { $(foco).focus(); }, 50);
   }
   document.querySelectorAll('nav [data-sec]').forEach(function (b) { b.addEventListener('click', function () { irA(b.dataset.sec); }); });
   document.querySelectorAll('[data-ir]').forEach(function (b) { b.addEventListener('click', function () { irA(b.dataset.ir, b.dataset.foco); }); });
-  function menuMini(v) { $('vApp').classList.toggle('mini', v); $('btnMenu').querySelector('span').textContent = v ? 'Agrandar menú' : 'Achicar menú'; }
-  menuMini(A.leer('menuMini') === '1');
-  $('btnMenu').addEventListener('click', function () { var v = !$('vApp').classList.contains('mini'); A.guardar('menuMini', v ? '1' : '0'); menuMini(v); });
 
   // ---------- Panel general
   var ESTADOS = [
@@ -453,7 +555,8 @@
   function dibujarKpis(r) {
     var t = r.totales, total = t.temprano + t.aHorario + t.tarde + t.faltas;
     $('kpisPanel').innerHTML = ESTADOS.map(function (e) {
-      return '<div class="kpi" style="--c:' + e.c + '"><span class="nom">' + e.nom + '</span><span class="num">' + t[e.k] + '</span><span class="pct">' + pct(t[e.k], total) + ' de las entradas</span></div>';
+      var extra = e.k === 'faltas' && t.justificadas ? ' · ' + t.justificadas + (t.justificadas === 1 ? ' justificada aparte' : ' justificadas aparte') : '';
+      return '<div class="kpi" style="--c:' + e.c + '"><span class="nom">' + e.nom + '</span><span class="num">' + t[e.k] + '</span><span class="pct">' + pct(t[e.k], total) + ' de las entradas' + extra + '</span></div>';
     }).join('');
   }
 
@@ -510,23 +613,37 @@
   function cargarDia() {
     var f = $('fechaDia').value || A.hoyISO();
     $('tituloDia').textContent = 'Llegadas del ' + A.fechaLarga(f);
-    $('tDia').innerHTML = '<tr><td colspan="7" class="suave">Cargando…</td></tr>';
+    $('tDia').innerHTML = '<tr><td colspan="8" class="suave">Cargando…</td></tr>';
     admin('dia', { fecha: f }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
-      var c = { 'Temprano': 0, 'A horario': 0, 'Tarde': 0, 'No vino': 0, 'Sin fichar': 0, 'Pendiente': 0 };
+      diaFilas = r.filas; diaFecha = f;
+      var c = { 'Temprano': 0, 'A horario': 0, 'Tarde': 0, 'No vino': 0, 'Sin fichar': 0, 'Pendiente': 0, 'Justificada': 0 };
       r.filas.forEach(function (x) { if (x.estado in c) c[x.estado]++; });
       var faltan = c['No vino'] + c['Sin fichar'];
-      $('kpisDia').innerHTML = [['Temprano', c['Temprano'], 'var(--temprano)'], ['A horario', c['A horario'], 'var(--horario)'], ['Tarde', c['Tarde'], 'var(--tarde)'], ['Falta fichar', faltan, 'var(--rojo)'], ['Todavía no entran', c['Pendiente'], 'var(--falta)']]
-        .map(function (k) { return '<div class="kpi" style="--c:' + k[2] + '"><span class="nom">' + k[0] + '</span><span class="num">' + k[1] + '</span></div>'; }).join('');
-      $('tDia').innerHTML = r.filas.length ? r.filas.map(function (x) {
+      $('kpisDia').innerHTML = [['Temprano', c['Temprano'], 'var(--temprano)'], ['A horario', c['A horario'], 'var(--horario)'], ['Tarde', c['Tarde'], 'var(--tarde)'], ['Falta fichar', faltan, 'var(--rojo)', c['Justificada'] ? '+ ' + c['Justificada'] + ' justificada' + (c['Justificada'] > 1 ? 's' : '') : ''], ['Todavía no entran', c['Pendiente'], 'var(--falta)']]
+        .map(function (k) { return '<div class="kpi" style="--c:' + k[2] + '"><span class="nom">' + k[0] + '</span><span class="num">' + k[1] + '</span>' + (k[3] ? '<span class="pct">' + k[3] + '</span>' : '') + '</div>'; }).join('');
+      $('tDia').innerHTML = r.filas.length ? r.filas.map(function (x, i) {
+        var acc = '';
+        if (x.estado === 'No vino' || x.estado === 'Sin fichar') acc = '<button class="btn sec" style="min-height: 34px" data-just="' + i + '" type="button">Justificar</button>';
+        else if (x.justificacion) acc = '<span class="suave">' + esc(x.justificacion.motivo) + (x.justificacion.certificado === 'Sí' ? ' · certificado' : '') + (x.justificacion.detalle ? ' · ' + esc(x.justificacion.detalle) : '') + '</span> <button class="link" data-quitar="' + i + '" type="button">Quitar</button>';
+        else if (x.revision) acc = '<span class="chip Tarde" title="' + esc(x.revision) + '">Selfie a revisar</span>';
         var dif = x.diferenciaMin === '' ? '' : (x.diferenciaMin > 0 ? '+' : '') + x.diferenciaMin;
-        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td>' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td>' + (x.selfieId ? '<button class="link" data-foto="' + esc(x.selfieId) + '" type="button">Ver</button>' : '') + '</td></tr>';
-      }).join('') : '<tr><td colspan="7" class="suave">No hay turnos cargados para ese día. ¿Subiste el cronograma del mes?</td></tr>';
+        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td>' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td>' + (x.selfieId ? '<button class="link" data-foto="' + esc(x.selfieId) + '" type="button">Ver</button>' : '') + '</td><td>' + acc + '</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="suave">No hay turnos cargados para ese día. ¿Subiste el cronograma del mes?</td></tr>';
     }).catch(fallo);
   }
   $('btnDia').addEventListener('click', cargarDia);
   $('fechaDia').addEventListener('change', cargarDia);
   $('tDia').addEventListener('click', function (e) {
+    var ij = e.target.getAttribute && e.target.getAttribute('data-just');
+    if (ij !== null && ij !== undefined) { abrirJustificar(diaFilas[+ij]); return; }
+    var iq = e.target.getAttribute && e.target.getAttribute('data-quitar');
+    if (iq !== null && iq !== undefined) {
+      var fq = diaFilas[+iq];
+      if (!confirm('¿Quitar la justificación de ' + fq.nombre + '? Vuelve a contar como falta.')) return;
+      admin('quitarJustificacion', { codigo: fq.codigo, fecha: diaFecha }).then(function (x) { if (!x.ok) throw new Error(x.error); cargarDia(); }).catch(fallo);
+      return;
+    }
     var id = e.target.getAttribute && e.target.getAttribute('data-foto');
     if (!id) return;
     e.target.textContent = 'Cargando…';
@@ -541,18 +658,18 @@
   var ultimoMes = [];
   function cargarMes() {
     var p = ($('mesResumen').value || mesActual()).split('-');
-    $('tMes').innerHTML = '<tr><td colspan="8" class="suave">Cargando…</td></tr>';
+    $('tMes').innerHTML = '<tr><td colspan="9" class="suave">Cargando…</td></tr>';
     admin('resumenMes', { mes: +p[1], anio: +p[0] }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
       ultimoMes = r.empleados;
       $('tMes').innerHTML = r.empleados.length ? r.empleados.map(function (x) {
-        return '<tr><td><b>' + esc(x.nombre) + '</b></td><td class="n">' + x.diasConTurno + '</td><td class="n">' + x.temprano + '</td><td class="n">' + x.aHorario + '</td><td class="n" style="' + (x.tarde ? 'color:#9A3412;font-weight:700' : '') + '">' + x.tarde + '</td><td class="n" style="' + (x.faltas ? 'font-weight:700' : '') + '">' + x.faltas + '</td><td class="n">' + x.promedioTardeMin + '</td><td class="n">' + x.sinTurno + '</td></tr>';
-      }).join('') : '<tr><td colspan="8" class="suave">Sin datos para ese mes.</td></tr>';
+        return '<tr><td><b>' + esc(x.nombre) + '</b></td><td class="n">' + x.diasConTurno + '</td><td class="n">' + x.temprano + '</td><td class="n">' + x.aHorario + '</td><td class="n" style="' + (x.tarde ? 'color:#9A3412;font-weight:700' : '') + '">' + x.tarde + '</td><td class="n" style="' + (x.faltas ? 'font-weight:700' : '') + '">' + x.faltas + '</td><td class="n">' + (x.justificadas || 0) + '</td><td class="n">' + x.promedioTardeMin + '</td><td class="n">' + x.sinTurno + '</td></tr>';
+      }).join('') : '<tr><td colspan="9" class="suave">Sin datos para ese mes.</td></tr>';
     }).catch(fallo);
   }
   $('btnMes').addEventListener('click', cargarMes);
   $('btnCsv').addEventListener('click', function () {
-    var filas = [['Empleado', 'Código', 'Días con turno', 'Temprano', 'A horario', 'Tarde', 'Faltas', 'Demora promedio', 'Sin turno']].concat(ultimoMes.map(function (x) { return [x.nombre, x.codigo, x.diasConTurno, x.temprano, x.aHorario, x.tarde, x.faltas, x.promedioTardeMin, x.sinTurno]; }));
+    var filas = [['Empleado', 'Código', 'Días con turno', 'Temprano', 'A horario', 'Tarde', 'Faltas', 'Justificadas', 'Demora promedio', 'Sin turno']].concat(ultimoMes.map(function (x) { return [x.nombre, x.codigo, x.diasConTurno, x.temprano, x.aHorario, x.tarde, x.faltas, x.justificadas || 0, x.promedioTardeMin, x.sinTurno]; }));
     var csv = '﻿' + filas.map(function (f) { return f.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -654,7 +771,8 @@
           (e.tienePin ? '<button class="link" data-pin="' + esc(e.codigo) + '" type="button">Reiniciar PIN</button>' : '') +
           '<button class="link" data-activo="' + esc(e.codigo) + '" type="button">' + (e.activo === 'No' ? 'Reactivar' : 'Dar de baja') + '</button></div></td></tr>';
       }).join('');
-      $('manEmp').innerHTML = empleados.filter(function (e) { return e.activo !== 'No'; }).map(function (e) { return '<option value="' + esc(e.codigo) + '">' + esc(e.nombre) + ' (' + esc(e.codigo) + ')</option>'; }).join('');
+      var opciones = empleados.filter(function (e) { return e.activo !== 'No'; }).map(function (e) { return '<option value="' + esc(e.codigo) + '">' + esc(e.nombre) + ' (' + esc(e.codigo) + ')</option>'; }).join('');
+      ['manEmp', 'crEmp', 'crCon'].forEach(function (id) { var v = $(id).value; $(id).innerHTML = opciones; if (v) $(id).value = v; });
   }
   $('btnAlta').addEventListener('click', function () {
     var c = $('empCodigo').value.trim(), n = $('empNombre').value.trim();
@@ -678,6 +796,167 @@
       msg('msgEmp', 'ok', emp.nombre + ': ' + (pin ? 'PIN reiniciado' : (datos.activo === 'No' ? 'dado de baja' : 'reactivado')) + (r.celularesDadosDeBaja ? ' y celular desvinculado.' : '.'));
       cargarEmpleados();
     }).catch(fallo);
+  });
+
+
+  // ---------- Justificar faltas
+  var diaFilas = [], diaFecha = '', justFila = null, motivo = '';
+  var MOTIVOS = ['Enfermedad', 'Permiso', 'Trámite', 'Problema de transporte', 'Otro'];
+  $('jMotivos').innerHTML = MOTIVOS.map(function (m) { return '<button type="button" data-motivo="' + esc(m) + '" aria-pressed="false">' + esc(m) + '</button>'; }).join('');
+  $('jMotivos').addEventListener('click', function (e) {
+    var m = e.target.getAttribute('data-motivo'); if (!m) return;
+    motivo = m;
+    $('jMotivos').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === e.target)); });
+  });
+  function abrirJustificar(x) {
+    justFila = x; motivo = '';
+    $('jTitulo').textContent = 'Justificar la falta de ' + x.nombre;
+    $('jSub').textContent = A.fechaLarga(diaFecha) + ' · ' + x.turno + (x.entrada ? ' ' + x.entrada : '');
+    $('jDetalle').value = ''; $('jCert').checked = false; msg('msgJ', 'error', '');
+    $('jMotivos').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    $('dlgJust').showModal();
+  }
+  $('btnJust').addEventListener('click', function () {
+    if (!motivo) { msg('msgJ', 'error', 'Elegí un motivo.'); return; }
+    var b = this; b.disabled = true;
+    admin('justificar', { codigo: justFila.codigo, fecha: diaFecha, motivo: motivo, detalle: $('jDetalle').value.trim(), certificado: $('jCert').checked }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { msg('msgJ', 'error', r.error); return; }
+      $('dlgJust').close(); cargarDia();
+    }).catch(function (e) { b.disabled = false; msg('msgJ', 'error', e.message); });
+  });
+
+  // ---------- Cambiar el turno de un día
+  var modoCambio = 'cambiar', previaN = 0;
+  document.querySelectorAll('[data-modo]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      modoCambio = b.dataset.modo;
+      document.querySelectorAll('[data-modo]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $('crValorL').classList.toggle('oculto', modoCambio !== 'cambiar');
+      $('crConL').classList.toggle('oculto', modoCambio !== 'intercambiar');
+      previaCambio();
+    });
+  });
+  ['crFecha', 'crEmp', 'crCon'].forEach(function (id) { $(id).addEventListener('change', previaCambio); });
+  $('crValor').addEventListener('input', function () { clearTimeout(previaCambio.t); previaCambio.t = setTimeout(previaCambio, 250); });
+  function nombreDe(codigo) { var e = empleados.filter(function (x) { return x.codigo === codigo; })[0]; return e ? e.nombre : codigo; }
+  function textoTurno(t) { return t ? t.valor + (t.ficha && t.entrada ? ' · ' + t.entrada : '') : 'Sin turno'; }
+  function caja(nombre, antes, ahora) {
+    return '<div class="antes-despues"><div class="caja"><small>' + esc(nombre) + ' pasa de</small><b>' + esc(antes) + '</b></div><span style="font-size: 22px" aria-hidden="true">→</span><div class="caja"><small>a</small><b>' + esc(ahora) + '</b></div></div>';
+  }
+  function previaCambio() {
+    var f = $('crFecha').value, c = $('crEmp').value, n = ++previaN;
+    if (!f || !c) { $('crPrevia').innerHTML = ''; return; }
+    var pedidos = [admin('turnoDe', { codigo: c, fecha: f })];
+    if (modoCambio === 'intercambiar' && $('crCon').value) pedidos.push(admin('turnoDe', { codigo: $('crCon').value, fecha: f }));
+    Promise.all(pedidos).then(function (rs) {
+      if (n !== previaN) return;
+      var t1 = rs[0].turno, html;
+      if (modoCambio === 'intercambiar') {
+        var t2 = rs[1] ? rs[1].turno : null, c2 = $('crCon').value;
+        html = c2 === c ? '<div class="msg info">Elegí otro compañero.</div>' : caja(nombreDe(c), textoTurno(t1), t2 ? t2.valor : 'F') + caja(nombreDe(c2), textoTurno(t2), t1 ? t1.valor : 'F');
+      } else {
+        var nuevo = modoCambio === 'franco' ? 'F' : ($('crValor').value.trim().toUpperCase() || '…');
+        html = caja(nombreDe(c), textoTurno(t1), nuevo);
+      }
+      $('crPrevia').innerHTML = html;
+    }).catch(fallo);
+  }
+  $('btnCambio').addEventListener('click', function () {
+    var datos = { fecha: $('crFecha').value, codigo: $('crEmp').value, motivo: $('crMotivo').value.trim() };
+    if (!datos.fecha || !datos.codigo) { msg('msgCr', 'error', 'Elegí fecha y empleado.'); return; }
+    if (modoCambio === 'intercambiar') datos.con = $('crCon').value;
+    else if (modoCambio === 'franco') datos.valor = 'F';
+    else { datos.valor = $('crValor').value.trim(); if (!datos.valor) { msg('msgCr', 'error', 'Escribí el turno nuevo.'); return; } }
+    var b = this; b.disabled = true;
+    admin('cambiarTurno', datos).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { msg('msgCr', 'error', r.error); return; }
+      msg('msgCr', 'ok', 'Guardado: ' + r.cambios.map(function (x) { return x.nombre + ' ' + x.antes + ' → ' + x.ahora; }).join(' · ') + '.');
+      $('crValor').value = ''; $('crMotivo').value = '';
+      previaCambio(); cargarCambios();
+    }).catch(function (e) { b.disabled = false; msg('msgCr', 'error', e.message); });
+  });
+  function cargarCambios() {
+    var f = $('crFecha').value || A.hoyISO();
+    $('tituloCambios').textContent = 'Cambios de ' + MESES[+f.slice(5, 7) - 1];
+    admin('cambios', { mes: +f.slice(5, 7), anio: +f.slice(0, 4) }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      $('tCambios').innerHTML = r.cambios.length ? r.cambios.map(function (x) {
+        return '<tr><td>' + esc(x.fecha.slice(8, 10) + '/' + x.fecha.slice(5, 7)) + '</td><td><b>' + esc(x.nombre) + '</b></td><td>' + esc(x.antes) + '</td><td><b>' + esc(x.ahora) + '</b></td><td class="suave">' + esc(x.motivo) + '</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="suave">Todavía no hubo cambios este mes.</td></tr>';
+    }).catch(fallo);
+  }
+  $('crFecha').addEventListener('change', cargarCambios);
+
+  // ---------- Selfies del día
+  var fotos = [];
+  function cargarFotos() {
+    var f = $('fotosFecha').value || A.hoyISO();
+    $('tituloFotos').textContent = 'Selfies del ' + A.fechaLarga(f);
+    $('gridFotos').innerHTML = '<p class="suave">Cargando fotos…</p>';
+    admin('selfiesDia', { fecha: f }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      fotos = r.fotos;
+      $('gridFotos').innerHTML = fotos.length ? fotos.map(function (x, i) {
+        return '<div class="foto' + (x.revision ? ' marcada' : '') + '">' + (x.foto ? '<img src="' + x.foto + '" alt="Selfie de ' + esc(x.nombre) + '" data-ver="' + i + '">' : '<div class="sinfoto">Foto no disponible</div>') +
+          '<div class="pie"><b>' + esc(x.nombre) + '</b><span class="suave">' + esc(x.hora) + ' · ' + esc(x.turno || '') + '</span>' + chip(x.estado) +
+          '<button class="link" style="align-self: flex-start" data-marcar="' + i + '" type="button">' + (x.revision ? 'Quitar marca' : 'Marcar para revisar') + '</button></div></div>';
+      }).join('') : '<p class="suave">No hay selfies ese día.</p>';
+    }).catch(fallo);
+  }
+  $('btnFotos').addEventListener('click', cargarFotos);
+  $('fotosFecha').addEventListener('change', cargarFotos);
+  $('gridFotos').addEventListener('click', function (e) {
+    var v = e.target.getAttribute('data-ver');
+    if (v !== null) { $('imgFoto').src = fotos[+v].foto; $('dlgFoto').showModal(); return; }
+    var m = e.target.getAttribute('data-marcar');
+    if (m === null) return;
+    var x = fotos[+m], marcar = !x.revision;
+    e.target.disabled = true;
+    admin('marcarRevision', { id: x.id, marcar: marcar }).then(function (r) {
+      e.target.disabled = false;
+      if (!r.ok) throw new Error(r.error);
+      x.revision = marcar ? 'Revisar' : '';
+      e.target.closest('.foto').classList.toggle('marcada', marcar);
+      e.target.textContent = marcar ? 'Quitar marca' : 'Marcar para revisar';
+    }).catch(function (err) { e.target.disabled = false; fallo(err); });
+  });
+
+  // ---------- Avisos por mail
+  function pintarAvisos(r) {
+    $('avActivos').checked = !!r.activos; $('avEmails').value = r.emails || '';
+    $('avMinutos').value = String(r.minutos || 15); $('avResumen').checked = !!r.resumen;
+    $('avCuota').textContent = 'Gratis: sale del Gmail de la cuenta dueña del sistema (hasta 100 mails por día)' + (r.cuotaRestante !== null && r.cuotaRestante !== undefined ? '. Hoy quedan ' + r.cuotaRestante + '.' : '.');
+    previaMail();
+  }
+  function previaMail() {
+    var m = +$('avMinutos').value || 15, min = 6 * 60 + m;
+    $('avHora').textContent = String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+    $('avDe').textContent = 'Para: ' + ($('avEmails').value.trim() || '(sin mails)') + ' · ' + $('avHora').textContent;
+  }
+  $('avMinutos').addEventListener('change', previaMail);
+  $('avEmails').addEventListener('input', previaMail);
+  function cargarAvisos() {
+    msg('msgAv', 'ok', '');
+    admin('avisos').then(function (r) { if (!r.ok) throw new Error(r.error); pintarAvisos(r); }).catch(fallo);
+  }
+  $('btnAvGuardar').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    admin('avisos', { guardar: true, activos: $('avActivos').checked, emails: $('avEmails').value, minutos: +$('avMinutos').value, resumen: $('avResumen').checked }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { msg('msgAv', 'error', r.error); return; }
+      pintarAvisos(r);
+      msg('msgAv', 'ok', r.activos ? 'Guardado. Los avisos están activos.' : 'Guardado. Los avisos están apagados.');
+    }).catch(function (e) { b.disabled = false; msg('msgAv', 'error', e.message); });
+  });
+  $('btnAvPrueba').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    admin('avisoPrueba').then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { msg('msgAv', 'error', r.error); return; }
+      msg('msgAv', 'ok', 'Mail de prueba enviado a ' + r.enviadoA.join(', ') + '. Revisá también la carpeta de spam.');
+    }).catch(function (e) { b.disabled = false; msg('msgAv', 'error', e.message); });
   });
 
   // ---------- Carga manual
