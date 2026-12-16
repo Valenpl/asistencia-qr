@@ -21,7 +21,11 @@ var CACHE_SEG = 600;
 
 function claveCache_(nombre) { return 'hoja:' + nombre; }
 
+// Lecturas ya hechas en esta misma consulta (se vacía al empezar cada doPost y al escribir).
+var LEIDAS_ = {};
+
 function olvidarCache_(nombre) {
+  delete LEIDAS_[nombre];
   if (HOJAS_EN_CACHE[nombre]) CacheService.getScriptCache().remove(claveCache_(nombre));
 }
 
@@ -54,6 +58,11 @@ function hoja_(nombre) {
 
 /** Devuelve las filas como objetos. Agrega _fila (número de fila en la hoja). */
 function leer_(nombre) {
+  if (!LEIDAS_[nombre]) LEIDAS_[nombre] = leerConCache_(nombre);
+  return LEIDAS_[nombre];
+}
+
+function leerConCache_(nombre) {
   if (HOJAS_EN_CACHE[nombre]) {
     var cache = CacheService.getScriptCache();
     var guardado = cache.get(claveCache_(nombre));

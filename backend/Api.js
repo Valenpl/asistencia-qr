@@ -32,6 +32,7 @@ function doGet() {
 }
 
 function doPost(e) {
+  LEIDAS_ = {};
   try {
     var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var accion = req.accion;
