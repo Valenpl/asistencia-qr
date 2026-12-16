@@ -7,16 +7,16 @@
 <title>Portal del encargado · Asistencia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --tinta: #1C2530; --gris: #5B6573; --linea: #E5E1D8; --fondo: #F4F2EE; --sup: #FFFFFF;
     --lado: #17212B; --lado-txt: #C9D1DA; --acento: #F2A900;
     --temprano: #2563EB; --horario: #16A34A; --tarde: #EA580C; --falta: #64748B; --rojo: #B42318;
-    --titulos: "Barlow Semi Condensed", "Barlow", "Segoe UI", sans-serif;
+    --titulos: "IBM Plex Sans", "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: "Barlow", "Segoe UI", system-ui, sans-serif; font-size: 15px; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; font-size: 15px; }
   button, input, select { font: inherit; color: inherit; }
   .oculto { display: none !important; }
   h1, h2, h3 { font-family: var(--titulos); letter-spacing: .01em; }
@@ -74,7 +74,7 @@
   .kpi { background: var(--sup); border: 1px solid var(--linea); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; position: relative; overflow: hidden; }
   .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
   .kpi .nom { font-size: 14px; color: var(--gris); font-weight: 600; display: flex; align-items: center; gap: 6px; }
-  .kpi .num { font: 700 36px/1.1 var(--titulos); }
+  .kpi .num { font: 600 34px/1.15 var(--titulos); font-variant-numeric: tabular-nums; }
   .kpi .pct { font-size: 13px; color: var(--gris); }
 
   .dona { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
@@ -455,7 +455,7 @@
     var svg = '<svg viewBox="0 0 200 200" role="img" aria-label="Distribución de llegadas: ' + ESTADOS.map(function (e) { return e.nom + ' ' + t[e.k]; }).join(', ') + '">' +
       '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="#ECE8E0" stroke-width="28"></circle>' + segs +
       '<text x="100" y="98" text-anchor="middle" style="font: 700 34px var(--titulos); fill: var(--tinta)">' + aTiempo + '</text>' +
-      '<text x="100" y="120" text-anchor="middle" style="font: 500 13px Barlow, sans-serif; fill: var(--gris)">' + (total ? 'llegó a tiempo' : 'sin datos') + '</text></svg>';
+      '<text x="100" y="120" text-anchor="middle" style="font: 500 13px IBM Plex Sans, sans-serif; fill: var(--gris)">' + (total ? 'llegó a tiempo' : 'sin datos') + '</text></svg>';
     var ley = '<ul class="leyenda">' + ESTADOS.map(function (e) {
       return '<li style="--c:' + e.c + '"><i></i><span>' + e.nom + '</span><b>' + t[e.k] + '</b><span class="p">' + pct(t[e.k], total) + '</span></li>';
     }).join('') + '</ul>';
