@@ -18,7 +18,7 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 - **QR:** cambia cada 30 segundos (HMAC con un secreto del servidor). Se acepta el vigente y los dos anteriores, así que un QR escaneado sirve entre 60 y 90 segundos. Si el empleado escaneó antes de que le aprobaran el celular, la web descarta ese QR y le pide escanear de nuevo.
 - **Celular vinculado:** el empleado entra con su código de facturación y un PIN de 4 números. El celular queda pendiente hasta que el encargado lo aprueba. Se guarda solo el hash del token y del PIN.
 - **Estado de llegada:** 10 minutos antes o más es *Temprano*, hasta 5 minutos tarde es *A horario* y más de 5 es *Tarde*. Solo se registra la entrada, una por día.
-- **Cierre de mes:** copia registros y cronograma a un archivo aparte en Drive y limpia la planilla.
+- **Cierre de mes:** copia registros y cronograma a un archivo aparte en Drive y limpia la planilla. Antes guarda los totales por empleado en la hoja `Historico`, así el panel del año sigue mostrando los meses cerrados.
 
 ## Estructura
 
@@ -30,7 +30,7 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 | `backend/Setup.js` | `setup()`: crea hojas, carpetas y claves. |
 | `backend/EmpleadosIniciales.example.js` | Modelo de la lista de empleados (la real no se sube). |
 | `docs/index.html` | Web del empleado: vincular el celular, selfie automática con cuenta regresiva, resultado y tarea del día. |
-| `docs/admin.html` | Portal del encargado: llegadas del día con selfies, resumen del mes (CSV), subir cronograma, aprobar celulares, empleados, carga manual y cierre de mes. |
+| `docs/admin.html` | Portal del encargado: panel general (día, mes o año, torta y ranking por empleado), llegadas del día con selfies, resumen del mes (CSV), subir cronograma, aprobar celulares, empleados, carga manual y cierre de mes. |
 | `docs/plantilla/Plantilla_Cronograma.xlsx` | Plantilla vacía del cronograma (sin datos reales). |
 | `docs/pantalla.html` | Pantalla de la estación: QR que cambia cada 30 s, reloj y pasos. |
 | `docs/config.js` | URL de la web app. **Lo único que hay que editar.** |
@@ -78,6 +78,7 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | `altaEmpleado` | Encargado | `adminKey`, `codigo`, `nombre`, `activo?`, `reiniciarPin?` | alta o actualización |
 | `importarCronograma` | Encargado | `adminKey`, `datos: { mes, anio, filas: [{ codigo, nombre, dias[31] }] }`, `forzar?` | errores o cantidad importada |
 | `dia` | Encargado | `adminKey`, `fecha?` (AAAA-MM-DD) | quién tenía que venir, a qué hora llegó, quién falta |
+| `panel` | Encargado | `adminKey`, `periodo` (`dia`, `mes` o `anio`), `fecha` | totales, detalle por empleado, celulares pendientes |
 | `resumenMes` | Encargado | `adminKey`, `mes`, `anio` | por empleado: temprano, a horario, tarde, faltas, demora promedio |
 | `cargaManual` | Encargado | `adminKey`, `codigo`, `fecha`, `hora`, `nota` | registro marcado como manual |
 | `selfie` | Encargado | `adminKey`, `id` (selfieId de un registro) | `dataUrl` (la foto) |

@@ -10,7 +10,9 @@ var HOJAS = {
   Cronograma: ['fecha', 'codigoEmpleado', 'nombre', 'valor', 'turno', 'entrada', 'salida', 'tarea', 'ficha', 'importado'],
   Dispositivos: ['id', 'tokenHash', 'codigoEmpleado', 'nombre', 'descripcion', 'estado', 'creado', 'aprobado'],
   Registros: ['id', 'fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'turno', 'entradaEsperada', 'diferenciaMin', 'estado', 'tarea', 'selfieId', 'dispositivoId', 'origen', 'nota'],
-  Importaciones: ['fechaHora', 'mes', 'anio', 'empleados', 'asignaciones', 'errores']
+  Importaciones: ['fechaHora', 'mes', 'anio', 'empleados', 'asignaciones', 'errores'],
+  // Totales por empleado de cada mes cerrado: el panel anual sigue andando después de limpiar la planilla.
+  Historico: ['mes', 'codigo', 'nombre', 'diasConTurno', 'temprano', 'aHorario', 'tarde', 'faltas', 'sinTurno', 'minutosTarde']
 };
 
 function libro_() {
@@ -19,7 +21,14 @@ function libro_() {
 }
 
 function hoja_(nombre) {
-  var h = libro_().getSheetByName(nombre);
+  var libro = libro_();
+  var h = libro.getSheetByName(nombre);
+  if (!h && HOJAS[nombre]) {
+    // Hojas agregadas en versiones nuevas: se crean solas, sin volver a correr setup().
+    h = libro.insertSheet(nombre);
+    h.getRange(1, 1, 1, HOJAS[nombre].length).setValues([HOJAS[nombre]]).setFontWeight('bold');
+    h.setFrozenRows(1);
+  }
   if (!h) throw new Error('Falta la hoja "' + nombre + '". Corré setup().');
   return h;
 }

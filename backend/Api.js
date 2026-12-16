@@ -15,6 +15,7 @@ var ACCIONES_ADMIN = {
   pendientes: accionPendientes_,
   aprobar: accionAprobar_,
   rechazar: accionRechazar_,
+  panel: accionPanel_,
   empleados: accionEmpleados_,
   altaEmpleado: accionAltaEmpleado_,
   importarCronograma: accionImportarCronograma_,
@@ -300,14 +301,17 @@ function minutosDesde_(desde, hasta) {
   return (parseInt(q[0], 10) * 60 + parseInt(q[1], 10)) - (parseInt(p[0], 10) * 60 + parseInt(p[1], 10));
 }
 
-/** Resumen por empleado del mes: días con turno, temprano, a horario, tarde, faltas y demora promedio. */
-function accionResumenMes_(req) {
+/**
+ * Totales por empleado entre dos fechas (AAAA-MM-DD, inclusive), con lo que hay en la planilla.
+ * Faltas: días con turno ya pasados sin fichaje.
+ */
+function resumenRango_(desde, hasta) {
   var t = ahora_();
-  var prefijo = fechaISO(parseInt(req.anio, 10), parseInt(req.mes, 10), 1).slice(0, 7);
-  var regs = leer_('Registros').filter(function (r) { return r.fecha.slice(0, 7) === prefijo; });
-  var asig = leer_('Cronograma').filter(function (a) { return a.fecha.slice(0, 7) === prefijo && a.ficha === 'true'; });
+  var dentro = function (f) { return f >= desde && f <= hasta; };
+  var regs = leer_('Registros').filter(function (r) { return dentro(r.fecha); });
+  var asig = leer_('Cronograma').filter(function (a) { return dentro(a.fecha) && a.ficha === 'true'; });
   var res = {};
-  function de(c, n) { var k = c.toUpperCase(); if (!res[k]) res[k] = { codigo: c, nombre: n, diasConTurno: 0, temprano: 0, aHorario: 0, tarde: 0, faltas: 0, sinTurno: 0, minutosTarde: 0 }; return res[k]; }
+  function de(c, n) { var k = c.toUpperCase(); if (!res[k]) res[k] = nuevoResumen_(c, n); return res[k]; }
   var fichado = {};
   regs.forEach(function (r) {
     var x = de(r.codigoEmpleado, r.nombre);
@@ -322,13 +326,63 @@ function accionResumenMes_(req) {
     if (a.fecha <= t.fecha) x.diasConTurno++;
     if (a.fecha < t.fecha && !fichado[a.codigoEmpleado.toUpperCase() + '|' + a.fecha]) x.faltas++;
   });
-  var lista = Object.keys(res).map(function (k) {
+  return res;
+}
+
+function nuevoResumen_(codigo, nombre) {
+  return { codigo: codigo, nombre: nombre, diasConTurno: 0, temprano: 0, aHorario: 0, tarde: 0, faltas: 0, sinTurno: 0, minutosTarde: 0 };
+}
+
+var CAMPOS_RESUMEN_ = ['diasConTurno', 'temprano', 'aHorario', 'tarde', 'faltas', 'sinTurno', 'minutosTarde'];
+
+/** Suma al resumen los meses ya cerrados (hoja Historico) cuyo AAAA-MM empiece con prefijo. */
+function sumarHistorico_(res, prefijo) {
+  leer_('Historico').filter(function (h) { return h.mes.indexOf(prefijo) === 0; }).forEach(function (h) {
+    var k = h.codigo.toUpperCase();
+    if (!res[k]) res[k] = nuevoResumen_(h.codigo, h.nombre);
+    CAMPOS_RESUMEN_.forEach(function (c) { res[k][c] += parseInt(h[c], 10) || 0; });
+  });
+}
+
+function listaResumen_(res) {
+  var nombres = {};
+  leer_('Empleados').forEach(function (e) { nombres[e.codigo.toUpperCase()] = e.nombre; });
+  return Object.keys(res).map(function (k) {
     var x = res[k];
+    if (nombres[k]) x.nombre = nombres[k];
     x.promedioTardeMin = x.tarde ? Math.round(x.minutosTarde / x.tarde) : 0;
     delete x.minutosTarde;
     return x;
   }).sort(function (a, b) { return a.nombre < b.nombre ? -1 : 1; });
-  return { ok: true, mes: req.mes, anio: req.anio, empleados: lista };
+}
+
+/** Resumen por empleado del mes: días con turno, temprano, a horario, tarde, faltas y demora promedio. */
+function accionResumenMes_(req) {
+  var prefijo = fechaISO(parseInt(req.anio, 10), parseInt(req.mes, 10), 1).slice(0, 7);
+  var res = resumenRango_(prefijo + '-01', prefijo + '-31');
+  sumarHistorico_(res, prefijo);
+  return { ok: true, mes: req.mes, anio: req.anio, empleados: listaResumen_(res) };
+}
+
+/**
+ * Panel general: totales y detalle por empleado de un día, un mes o un año.
+ * req.periodo: 'dia' | 'mes' | 'anio'; req.fecha: AAAA-MM-DD dentro del período.
+ */
+function accionPanel_(req) {
+  var t = ahora_();
+  var fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(req.fecha || '')) ? req.fecha : t.fecha;
+  var periodo = req.periodo === 'mes' || req.periodo === 'anio' ? req.periodo : 'dia';
+  var prefijo = periodo === 'dia' ? fecha : (periodo === 'mes' ? fecha.slice(0, 7) : fecha.slice(0, 4));
+  var res = resumenRango_(periodo === 'dia' ? fecha : prefijo + (periodo === 'mes' ? '-01' : '-01-01'),
+                          periodo === 'dia' ? fecha : prefijo + (periodo === 'mes' ? '-31' : '-12-31'));
+  if (periodo !== 'dia') sumarHistorico_(res, prefijo);
+  var empleados = listaResumen_(res);
+  var tot = { temprano: 0, aHorario: 0, tarde: 0, faltas: 0, sinTurno: 0, diasConTurno: 0 };
+  empleados.forEach(function (e) { Object.keys(tot).forEach(function (c) { tot[c] += e[c]; }); });
+  var pendientes = leer_('Dispositivos').filter(function (d) { return d.estado === 'pendiente'; }).length;
+  var activos = leer_('Empleados').filter(function (e) { return e.activo !== 'No'; }).length;
+  return { ok: true, periodo: periodo, fecha: fecha, desde: prefijo, totales: tot, empleados: empleados,
+    celularesPendientes: pendientes, empleadosActivos: activos };
 }
 
 /** Para quien no pudo fichar (sin celular, sin batería): queda marcado como manual. */
@@ -363,6 +417,15 @@ function accionCerrarMes_(req) {
     if (sobrante && archivo.getSheets().length > 1) archivo.deleteSheet(sobrante);
     var carpetaId = prop_('ARCHIVO_FOLDER_ID');
     if (carpetaId) DriveApp.getFileById(archivo.getId()).moveTo(DriveApp.getFolderById(carpetaId));
+
+    // Los totales del mes quedan en Historico para el panel anual.
+    var crudo = resumenRango_(prefijo + '-01', prefijo + '-31');
+    borrarDonde_('Historico', function (h) { return h.mes === prefijo; });
+    agregarVarios_('Historico', Object.keys(crudo).map(function (k) {
+      var fila = { mes: prefijo, codigo: crudo[k].codigo, nombre: crudo[k].nombre };
+      CAMPOS_RESUMEN_.forEach(function (c) { fila[c] = crudo[k][c]; });
+      return fila;
+    }));
 
     borrarDonde_('Registros', function (r) { return r.fecha.slice(0, 7) === prefijo; });
     borrarDonde_('Cronograma', function (a) { return a.fecha.slice(0, 7) === prefijo; });

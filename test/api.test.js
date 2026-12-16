@@ -81,14 +81,29 @@ test('circuito completo: importar, vincular, aprobar, fichar, ver el día, cerra
   const c2 = res.empleados.find((e) => e.codigo === '2');
   assert.deepStrictEqual([c2.tarde, c2.promedioTardeMin], [1, 20]);
 
+  // Panel: día, mes y año dan los mismos totales mientras haya un solo mes
+  const pDia = g.llamar({ accion: 'panel', adminKey: admin, periodo: 'dia', fecha: '2026-12-01' });
+  assert.ok(pDia.ok);
+  assert.deepStrictEqual([pDia.totales.aHorario, pDia.totales.tarde], [1, 1]);
+  const pMes = g.llamar({ accion: 'panel', adminKey: admin, periodo: 'mes', fecha: '2026-12-15' });
+  assert.deepStrictEqual([pMes.totales.tarde, pMes.totales.faltas], [1, pMes.empleados.reduce((s, e) => s + e.faltas, 0)]);
+  assert.ok(pMes.totales.faltas >= 1);
+
   // No se puede cerrar el mes en curso; en enero sí
   assert.strictEqual(g.llamar({ accion: 'cerrarMes', adminKey: admin, mes: 12, anio: 2026 }).ok, false);
   g.fijarHora(art('2027-01-02', '09:00'));
+  const pMesFinal = g.llamar({ accion: 'panel', adminKey: admin, periodo: 'mes', fecha: '2026-12-01' });
   r = g.llamar({ accion: 'cerrarMes', adminKey: admin, mes: 12, anio: 2026 });
   assert.ok(r.ok);
   assert.strictEqual(r.registros, 2);
   assert.strictEqual(g.libro.getSheetByName('Registros').getLastRow(), 1, 'Registros queda solo con encabezado');
   assert.strictEqual(g.creados[0].getSheetByName('Registros').getLastRow(), 3, 'archivo del mes con 2 registros');
+
+  // Después del cierre el panel del año (y el resumen del mes) salen del histórico
+  const pAnio = g.llamar({ accion: 'panel', adminKey: admin, periodo: 'anio', fecha: '2026-06-01' });
+  assert.deepStrictEqual([pAnio.totales.aHorario, pAnio.totales.tarde, pAnio.totales.faltas], [pMesFinal.totales.aHorario, 1, pMesFinal.totales.faltas]);
+  const c2h = g.llamar({ accion: 'resumenMes', adminKey: admin, mes: 12, anio: 2026 }).empleados.find((e) => e.codigo === '2');
+  assert.deepStrictEqual([c2h.tarde, c2h.promedioTardeMin], [1, 20]);
 });
 
 test('alta de empleado nuevo y reinicio de PIN', () => {

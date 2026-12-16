@@ -5,50 +5,131 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Portal del encargado · Asistencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --tinta: #0F172A; --gris: #475569; --linea: #E2E8F0; --fondo: #F1F5F9; --azul: #1D4ED8; --verde: #15803D; --naranja: #C2410C; --rojo: #B91C1C; }
+  :root {
+    --tinta: #1C2530; --gris: #5B6573; --linea: #E5E1D8; --fondo: #F4F2EE; --sup: #FFFFFF;
+    --lado: #17212B; --lado-txt: #C9D1DA; --acento: #F2A900;
+    --temprano: #2563EB; --horario: #16A34A; --tarde: #EA580C; --falta: #64748B; --rojo: #B42318;
+    --titulos: "Barlow Semi Condensed", "Barlow", "Segoe UI", sans-serif;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  button, input, select { font: inherit; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: "Barlow", "Segoe UI", system-ui, sans-serif; font-size: 15px; }
+  button, input, select { font: inherit; color: inherit; }
   .oculto { display: none !important; }
-  header { background: var(--tinta); color: #F8FAFC; }
-  .ancho { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
-  .barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 0; }
-  .barra h1 { margin: 0; font-size: 22px; font-weight: 800; }
-  .barra small { color: #94A3B8; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
-  nav { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 12px; }
-  nav button { min-height: 40px; border-radius: 10px; border: 1px solid #334155; background: transparent; color: #E2E8F0; padding: 0 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
-  nav button[aria-current="page"] { background: #F8FAFC; color: var(--tinta); border-color: #F8FAFC; }
-  main { padding: 24px 0 48px; }
-  .tarjeta { background: #fff; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
-  .tarjeta h2 { margin: 0; font-size: 18px; font-weight: 800; }
+  h1, h2, h3 { font-family: var(--titulos); letter-spacing: .01em; }
+
+  /* ---------- Estructura: menú lateral fijo + contenido */
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; transition: grid-template-columns .18s ease; }
+  .app.mini { grid-template-columns: 68px 1fr; }
+  aside { position: sticky; top: 0; height: 100vh; background: var(--lado); color: var(--lado-txt); display: flex; flex-direction: column; padding: 14px 10px; gap: 6px; overflow: hidden; }
+  .marca { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; border-bottom: 1px solid #2A3643; margin-bottom: 8px; min-height: 58px; }
+  .marca .logo { flex: 0 0 36px; height: 36px; border-radius: 8px; background: var(--acento); color: var(--lado); display: grid; place-items: center; font: 700 15px var(--titulos); }
+  .marca b { display: block; color: #fff; font: 700 17px var(--titulos); white-space: nowrap; }
+  .marca small { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+  .item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--lado-txt); cursor: pointer; text-align: left; text-decoration: none; font-weight: 500; white-space: nowrap; position: relative; }
+  .item:hover { background: #222E3B; color: #fff; }
+  .item[aria-current="page"] { background: #263442; color: #fff; }
+  .item[aria-current="page"]::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--acento); }
+  .item svg { flex: 0 0 20px; width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .item .badge { margin-left: auto; background: var(--acento); color: var(--lado); font-weight: 700; font-size: 12px; border-radius: 999px; padding: 1px 8px; }
+  .item .badge:empty { display: none; }
+  .sep { flex: 1; }
+  .grupo { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #7D8996; padding: 12px 12px 4px; white-space: nowrap; }
+  .app.mini .item span, .app.mini .marca div, .app.mini .grupo { display: none; }
+  .app.mini .item { justify-content: center; padding: 0; }
+  .app.mini .item .badge { display: block; position: absolute; top: 4px; right: 6px; padding: 0 5px; font-size: 10px; }
+  .app.mini .item .badge:empty { display: none; }
+
+  .contenido { min-width: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 32px; border-bottom: 1px solid var(--linea); background: var(--fondo); position: sticky; top: 0; z-index: 2; }
+  .top h1 { margin: 0; font-size: 26px; font-weight: 700; }
+  .top .hoy { color: var(--gris); font-size: 14px; }
+  main { padding: 24px 32px 56px; max-width: 1280px; }
+
+  /* ---------- Piezas */
+  .tarjeta { background: var(--sup); border: 1px solid var(--linea); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+  .tarjeta h2 { margin: 0; font-size: 19px; font-weight: 700; }
+  .tarjeta .sub { margin: -8px 0 0; color: var(--gris); font-size: 14px; }
   .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 20px; }
-  .kpi { background: #fff; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
-  .kpi b { font-size: 28px; font-weight: 800; }
-  .kpi span { font-size: 13px; color: var(--gris); font-weight: 600; }
-  .btn { min-height: 44px; border-radius: 10px; border: 0; background: var(--tinta); color: #F8FAFC; padding: 0 16px; font-weight: 700; cursor: pointer; }
-  .btn.sec { background: #fff; color: var(--tinta); border: 1px solid #CBD5E1; }
-  .btn.peligro { background: var(--rojo); }
+  .entre { justify-content: space-between; }
+  .grid { display: grid; gap: 18px; }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .g2 { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .btn { min-height: 42px; border-radius: 8px; border: 1px solid var(--tinta); background: var(--tinta); color: #fff; padding: 0 16px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+  .btn.sec { background: var(--sup); color: var(--tinta); border-color: #CFC9BD; }
+  .btn.sec:hover { border-color: var(--tinta); }
+  .btn.peligro { background: var(--rojo); border-color: var(--rojo); }
   .btn:disabled { opacity: .5; cursor: default; }
-  input.c, select.c { min-height: 44px; border-radius: 10px; border: 1px solid #CBD5E1; padding: 0 12px; background: #fff; }
+  input.c, select.c { min-height: 42px; border-radius: 8px; border: 1px solid #CFC9BD; padding: 0 12px; background: var(--sup); }
+  input.c:focus, select.c:focus, .btn:focus-visible, .item:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
   label.l { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--gris); }
+  .segm { display: inline-flex; background: #E9E5DD; border-radius: 9px; padding: 3px; }
+  .segm button { border: 0; background: transparent; min-height: 36px; padding: 0 16px; border-radius: 7px; cursor: pointer; font-weight: 600; color: var(--gris); }
+  .segm button[aria-pressed="true"] { background: var(--sup); color: var(--tinta); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  .kpi { background: var(--sup); border: 1px solid var(--linea); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; position: relative; overflow: hidden; }
+  .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+  .kpi .nom { font-size: 14px; color: var(--gris); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .kpi .num { font: 700 36px/1.1 var(--titulos); }
+  .kpi .pct { font-size: 13px; color: var(--gris); }
+
+  .dona { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .dona svg { width: 200px; height: 200px; flex: 0 0 200px; }
+  .dona text { pointer-events: none; }
+  .dona circle.seg { transition: stroke-width .12s; cursor: default; }
+  .dona circle.seg:hover { stroke-width: 34; }
+  .leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 180px; }
+  .leyenda li { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 10px; align-items: center; font-size: 15px; }
+  .leyenda i { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+  .leyenda b { font-variant-numeric: tabular-nums; }
+  .leyenda span.p { color: var(--gris); font-size: 13px; min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .accesos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .acceso { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--linea); border-radius: 10px; background: #FBFAF7; cursor: pointer; text-align: left; text-decoration: none; color: var(--tinta); }
+  .acceso:hover { border-color: var(--tinta); background: var(--sup); }
+  .acceso svg { flex: 0 0 34px; width: 34px; height: 34px; padding: 7px; border-radius: 8px; background: var(--lado); stroke: var(--acento); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .acceso b { display: block; font-weight: 600; }
+  .acceso small { color: var(--gris); font-size: 13px; }
+
   .tabla { overflow-x: auto; }
-  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
-  th { text-align: left; padding: 10px 12px; border-bottom: 1px solid #CBD5E1; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); background: #F8FAFC; white-space: nowrap; }
-  td { padding: 10px 12px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
-  td.n, th.n { text-align: right; }
-  .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th { text-align: left; padding: 10px 12px; border-bottom: 1px solid #D6D0C4; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--gris); font-weight: 600; white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+  tbody tr:hover td { background: #FBFAF7; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .barra { display: flex; gap: 2px; height: 12px; min-width: 160px; }
+  .barra span { display: block; height: 100%; background: var(--c); }
+  .barra span:first-child { border-radius: 4px 0 0 4px; } .barra span:last-child { border-radius: 0 4px 4px 0; } .barra span:only-child { border-radius: 4px; }
+  .mas { align-self: flex-start; }
+
+  .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
   .Temprano { background: #DBEAFE; color: #1E40AF; } .A-horario { background: #DCFCE7; color: #166534; } .Tarde { background: #FFEDD5; color: #9A3412; }
-  .No-vino { background: #FEE2E2; color: #991B1B; } .Sin-fichar { background: #FEF3C7; color: #92400E; } .Pendiente { background: #E2E8F0; color: #334155; }
+  .No-vino { background: #FEE2E2; color: #991B1B; } .Sin-fichar { background: #FEF3C7; color: #92400E; } .Pendiente { background: #ECEAE4; color: #3F4752; }
   .Sin-turno-asignado, .Fichó-en-día-libre { background: #EDE9FE; color: #5B21B6; }
-  .msg { border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
-  .msg.error { background: #FEE2E2; color: #991B1B; } .msg.ok { background: #DCFCE7; color: #166534; } .msg.info { background: #F1F5F9; color: var(--gris); }
+  .msg { border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+  .msg.error { background: #FEE4E2; color: #912018; } .msg.ok { background: #DCFAE6; color: #085D3A; } .msg.info { background: #F0EDE6; color: var(--gris); }
   .suave { color: var(--gris); font-size: 14px; }
-  .login { max-width: 420px; margin: 80px auto; }
-  dialog { border: 0; border-radius: 16px; padding: 16px; max-width: 92vw; }
-  dialog img { max-width: min(420px, 85vw); max-height: 70vh; border-radius: 12px; display: block; }
-  .link { background: none; border: 0; color: var(--azul); text-decoration: underline; cursor: pointer; padding: 0; min-height: 32px; }
+  .vacio { color: var(--gris); text-align: center; padding: 28px 0; }
+  .login { max-width: 420px; margin: 12vh auto; }
+  dialog { border: 0; border-radius: 12px; padding: 16px; max-width: 92vw; }
+  dialog img { max-width: min(420px, 85vw); max-height: 70vh; border-radius: 8px; display: block; }
+  .link { background: none; border: 0; color: #1D4ED8; text-decoration: underline; cursor: pointer; padding: 0; min-height: 32px; font-weight: 500; }
+  .tip { position: fixed; pointer-events: none; background: var(--lado); color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 6px; z-index: 10; white-space: nowrap; }
+
+  @media (max-width: 1050px) { .g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .app, .app.mini { grid-template-columns: 60px 1fr; }
+    .app .item span, .app .marca div, .app .grupo, #btnMenu { display: none; }
+    .app .item { justify-content: center; padding: 0; }
+    .app .item .badge { position: absolute; top: 3px; right: 4px; padding: 0 5px; font-size: 10px; margin: 0; }
+    main { padding: 16px; } .top { padding: 14px 16px; } .top h1 { font-size: 21px; }
+    .accesos { grid-template-columns: 1fr; }
+    .dona svg { margin: 0 auto; }
+  }
 </style>
 </head>
 <body>
@@ -61,27 +142,89 @@
   <button id="btnEntrar" class="btn" type="button">Entrar</button>
 </div>
 
-<div id="vApp" class="oculto">
-<header>
-  <div class="ancho">
-    <div class="barra">
-      <div><small id="estacion">Asistencia</small><h1>Portal del encargado</h1></div>
-      <button id="btnSalir" class="btn sec" type="button">Salir</button>
-    </div>
-    <nav aria-label="Secciones">
-      <button type="button" data-sec="sHoy" aria-current="page">Día</button>
-      <button type="button" data-sec="sMes">Resumen del mes</button>
-      <button type="button" data-sec="sCrono">Cronograma</button>
-      <button type="button" data-sec="sCel">Celulares <span id="badgePend"></span></button>
-      <button type="button" data-sec="sEmp">Empleados</button>
-      <button type="button" data-sec="sManual">Carga manual</button>
-      <button type="button" data-sec="sCierre">Cerrar mes</button>
-    </nav>
-  </div>
-</header>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="i-panel" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></symbol>
+  <symbol id="i-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-mes" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></symbol>
+  <symbol id="i-crono" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2"/></symbol>
+  <symbol id="i-cel" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-emp" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15.5 4.6a3.5 3.5 0 010 6.8M17.5 14.3c2 .7 3.5 2.8 3.5 5.7"/></symbol>
+  <symbol id="i-alta" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/></symbol>
+  <symbol id="i-manual" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-cierre" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10.5h14V9M10 13h4"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 20h1M20 14v1"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
 
-<main class="ancho">
+<div id="vApp" class="app oculto">
+<aside>
+  <div class="marca"><span class="logo">QR</span><div><b>Asistencia</b><small id="estacion">Estación</small></div></div>
+  <button id="btnMenu" class="item" type="button" title="Achicar o agrandar el menú"><svg><use href="#i-menu"/></svg><span>Achicar menú</span></button>
+  <nav aria-label="Secciones">
+    <button class="item" type="button" data-sec="sPanel" title="Panel general" aria-current="page"><svg><use href="#i-panel"/></svg><span>Panel general</span></button>
+    <button class="item" type="button" data-sec="sHoy" title="Llegadas del día"><svg><use href="#i-dia"/></svg><span>Llegadas del día</span></button>
+    <button class="item" type="button" data-sec="sMes" title="Resumen del mes"><svg><use href="#i-mes"/></svg><span>Resumen del mes</span></button>
+    <div class="grupo">Administrar</div>
+    <button class="item" type="button" data-sec="sCrono" title="Cronograma"><svg><use href="#i-crono"/></svg><span>Cronograma</span></button>
+    <button class="item" type="button" data-sec="sCel" title="Celulares"><svg><use href="#i-cel"/></svg><span>Celulares</span><em class="badge" id="badgePend"></em></button>
+    <button class="item" type="button" data-sec="sEmp" title="Empleados"><svg><use href="#i-emp"/></svg><span>Empleados</span></button>
+    <button class="item" type="button" data-sec="sManual" title="Carga manual"><svg><use href="#i-manual"/></svg><span>Carga manual</span></button>
+    <button class="item" type="button" data-sec="sCierre" title="Cerrar mes"><svg><use href="#i-cierre"/></svg><span>Cerrar mes</span></button>
+  </nav>
+  <div class="sep"></div>
+  <a class="item" href="pantalla.html" target="_blank" rel="noopener" title="Abrir la pantalla del QR"><svg><use href="#i-qr"/></svg><span>Pantalla del QR</span></a>
+  <button id="btnSalir" class="item" type="button" title="Salir"><svg><use href="#i-salir"/></svg><span>Salir</span></button>
+</aside>
+
+<div class="contenido">
+<header class="top"><h1 id="tituloSec">Panel general</h1><span class="hoy" id="hoyTxt"></span></header>
+<main>
   <div id="msgGlobal" class="msg error oculto" role="alert" style="margin-bottom: 16px"></div>
+
+  <!-- Panel general -->
+  <section id="sPanel">
+    <div class="fila entre" style="margin-bottom: 18px">
+      <div class="segm" role="group" aria-label="Período">
+        <button type="button" data-periodo="dia" aria-pressed="false">Día</button>
+        <button type="button" data-periodo="mes" aria-pressed="true">Mes</button>
+        <button type="button" data-periodo="anio" aria-pressed="false">Año</button>
+      </div>
+      <div class="fila"><span id="panelTitulo" style="font: 600 18px var(--titulos)"></span><input id="panelFecha" class="c" type="date" aria-label="Fecha del período"></div>
+    </div>
+    <div class="grid g4" style="margin-bottom: 18px" id="kpisPanel"></div>
+    <div class="grid g2">
+      <div class="tarjeta">
+        <h2>Cómo llegaron</h2>
+        <p class="sub" id="donaSub">Entradas del período según el cronograma</p>
+        <div class="dona" id="dona"></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Accesos rápidos</h2>
+        <div class="accesos">
+          <button class="acceso" type="button" data-ir="sEmp" data-foco="empCodigo"><svg><use href="#i-alta"/></svg><span><b>Dar de alta un empleado</b><small>Apellido y código de facturación</small></span></button>
+          <a class="acceso" href="pantalla.html" target="_blank" rel="noopener"><svg><use href="#i-qr"/></svg><span><b>Abrir la pantalla del QR</b><small>Para la tablet o PC de la estación</small></span></a>
+          <button class="acceso" type="button" data-ir="sCrono"><svg><use href="#i-crono"/></svg><span><b>Subir el cronograma</b><small>El Excel del mes</small></span></button>
+          <button class="acceso" type="button" data-ir="sCel"><svg><use href="#i-cel"/></svg><span><b>Aprobar celulares</b><small id="accPend">Ninguno esperando</small></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <div class="fila entre">
+        <div><h2>Por empleado</h2><p class="suave" style="margin: 4px 0 0" id="rankSub"></p></div>
+        <label class="l" style="flex-direction: row; align-items: center">Ordenar por
+          <select id="rankOrden" class="c">
+            <option value="tarde">Más llegadas tarde</option>
+            <option value="faltas">Más faltas</option>
+            <option value="puntual">Más puntuales</option>
+            <option value="nombre">Nombre</option>
+          </select>
+        </label>
+      </div>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Distribución</th><th class="n">Temprano</th><th class="n">A horario</th><th class="n">Tarde</th><th class="n">Faltas</th><th class="n">Puntualidad</th></tr></thead><tbody id="tRank"></tbody></table></div>
+      <button id="btnTodos" class="btn sec mas oculto" type="button"></button>
+    </div>
+  </section>
 
   <!-- Día -->
   <section id="sHoy">
@@ -93,7 +236,7 @@
           <button id="btnDia" class="btn sec" type="button">Actualizar</button>
         </div>
       </div>
-      <div class="kpis" id="kpisDia"></div>
+      <div class="grid g5" id="kpisDia"></div>
       <div class="tabla"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n">Min</th><th>Selfie</th></tr></thead><tbody id="tDia"></tbody></table></div>
     </div>
   </section>
@@ -180,6 +323,8 @@
   </section>
 </main>
 </div>
+</div>
+<div id="tip" class="tip oculto"></div>
 
 <dialog id="dlgFoto"><img id="imgFoto" alt="Selfie del fichaje"><div class="fila" style="justify-content: flex-end; margin-top: 12px"><button class="btn sec" type="button" onclick="this.closest('dialog').close()">Cerrar</button></div></dialog>
 
@@ -209,13 +354,15 @@
   // ---------- Login
   function entrar() {
     $('vLogin').classList.add('oculto'); $('vApp').classList.remove('oculto');
-    $('estacion').textContent = (A.cfg.ESTACION_NOMBRE || 'Asistencia');
+    $('estacion').textContent = (A.cfg.ESTACION_NOMBRE || 'Estación');
+    $('hoyTxt').textContent = 'Hoy es ' + A.fechaLarga(A.hoyISO());
+    $('panelFecha').value = A.hoyISO();
     $('fechaDia').value = A.hoyISO();
     $('mesResumen').value = mesActual();
     $('manFecha').value = A.hoyISO();
     var d = new Date(); d.setDate(0);
     $('mesCierre').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-    cargarDia(); cargarPendientes(); cargarEmpleados();
+    irA('sPanel'); cargarPendientes(); cargarEmpleados();
   }
   function salir() { A.borrar('adminKey'); clave = null; $('vApp').classList.add('oculto'); $('vLogin').classList.remove('oculto'); }
   $('btnEntrar').addEventListener('click', function () {
@@ -228,18 +375,122 @@
   });
   $('btnSalir').addEventListener('click', salir);
 
-  // ---------- Navegación
-  document.querySelectorAll('nav button').forEach(function (b) {
+  // ---------- Navegación y menú lateral
+  var TITULOS = { sPanel: 'Panel general', sHoy: 'Llegadas del día', sMes: 'Resumen del mes', sCrono: 'Cronograma', sCel: 'Celulares', sEmp: 'Empleados', sManual: 'Carga manual', sCierre: 'Cerrar mes' };
+  function irA(sec, foco) {
+    document.querySelectorAll('nav [data-sec]').forEach(function (x) { if (x.dataset.sec === sec) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    document.querySelectorAll('main section').forEach(function (s) { s.classList.toggle('oculto', s.id !== sec); });
+    $('tituloSec').textContent = TITULOS[sec] || '';
+    msg('msgGlobal', 'error', '');
+    window.scrollTo(0, 0);
+    if (sec === 'sPanel') cargarPanel();
+    if (sec === 'sHoy') cargarDia();
+    if (sec === 'sMes') cargarMes();
+    if (sec === 'sCel') cargarPendientes();
+    if (sec === 'sEmp') cargarEmpleados();
+    if (foco) setTimeout(function () { $(foco).focus(); }, 50);
+  }
+  document.querySelectorAll('nav [data-sec]').forEach(function (b) { b.addEventListener('click', function () { irA(b.dataset.sec); }); });
+  document.querySelectorAll('[data-ir]').forEach(function (b) { b.addEventListener('click', function () { irA(b.dataset.ir, b.dataset.foco); }); });
+  function menuMini(v) { $('vApp').classList.toggle('mini', v); $('btnMenu').querySelector('span').textContent = v ? 'Agrandar menú' : 'Achicar menú'; }
+  menuMini(A.leer('menuMini') === '1');
+  $('btnMenu').addEventListener('click', function () { var v = !$('vApp').classList.contains('mini'); A.guardar('menuMini', v ? '1' : '0'); menuMini(v); });
+
+  // ---------- Panel general
+  var ESTADOS = [
+    { k: 'temprano', nom: 'Temprano', c: 'var(--temprano)' },
+    { k: 'aHorario', nom: 'A horario', c: 'var(--horario)' },
+    { k: 'tarde', nom: 'Tarde', c: 'var(--tarde)' },
+    { k: 'faltas', nom: 'Faltas', c: 'var(--falta)' }
+  ];
+  var periodo = 'mes', panelDatos = null, verTodos = false;
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function tituloPeriodo(f) {
+    if (periodo === 'dia') return A.fechaLarga(f);
+    if (periodo === 'mes') return MESES[+f.slice(5, 7) - 1] + ' ' + f.slice(0, 4);
+    return 'Año ' + f.slice(0, 4);
+  }
+  function pct(n, total) { return total ? Math.round(n * 100 / total) + '%' : '—'; }
+  function tip(e, texto) { var t = $('tip'); if (!texto) { t.classList.add('oculto'); return; } t.textContent = texto; t.classList.remove('oculto'); t.style.left = (e.clientX + 14) + 'px'; t.style.top = (e.clientY + 14) + 'px'; }
+
+  document.querySelectorAll('[data-periodo]').forEach(function (b) {
     b.addEventListener('click', function () {
-      document.querySelectorAll('nav button').forEach(function (x) { x.removeAttribute('aria-current'); });
-      b.setAttribute('aria-current', 'page');
-      document.querySelectorAll('main section').forEach(function (s) { s.classList.toggle('oculto', s.id !== b.dataset.sec); });
-      msg('msgGlobal', 'error', '');
-      if (b.dataset.sec === 'sMes') cargarMes();
-      if (b.dataset.sec === 'sCel') cargarPendientes();
-      if (b.dataset.sec === 'sEmp') cargarEmpleados();
+      periodo = b.dataset.periodo;
+      document.querySelectorAll('[data-periodo]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      cargarPanel();
     });
   });
+  $('panelFecha').addEventListener('change', cargarPanel);
+  $('rankOrden').addEventListener('change', function () { if (panelDatos) dibujarRanking(panelDatos); });
+  $('btnTodos').addEventListener('click', function () { verTodos = !verTodos; dibujarRanking(panelDatos); });
+
+  function cargarPanel() {
+    var f = $('panelFecha').value || A.hoyISO();
+    $('panelTitulo').textContent = tituloPeriodo(f);
+    $('tRank').innerHTML = '<tr><td colspan="7" class="vacio">Cargando…</td></tr>';
+    admin('panel', { periodo: periodo, fecha: f }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      panelDatos = r;
+      dibujarKpis(r); dibujarDona(r); dibujarRanking(r);
+      $('accPend').textContent = r.celularesPendientes ? r.celularesPendientes + ' esperando aprobación' : 'Ninguno esperando';
+    }).catch(fallo);
+  }
+
+  function dibujarKpis(r) {
+    var t = r.totales, total = t.temprano + t.aHorario + t.tarde + t.faltas;
+    $('kpisPanel').innerHTML = ESTADOS.map(function (e) {
+      return '<div class="kpi" style="--c:' + e.c + '"><span class="nom">' + e.nom + '</span><span class="num">' + t[e.k] + '</span><span class="pct">' + pct(t[e.k], total) + ' de las entradas</span></div>';
+    }).join('');
+  }
+
+  function dibujarDona(r) {
+    var t = r.totales, total = t.temprano + t.aHorario + t.tarde + t.faltas;
+    var R = 78, C = 2 * Math.PI * R, gap = total > 1 ? 2 : 0, ini = 0;
+    var segs = ESTADOS.filter(function (e) { return t[e.k] > 0; }).map(function (e) {
+      var largo = C * t[e.k] / total, d = Math.max(largo - gap, 0.5);
+      var out = '<circle class="seg" data-tip="' + esc(e.nom + ': ' + t[e.k] + ' (' + pct(t[e.k], total) + ')') + '" cx="100" cy="100" r="' + R + '" fill="none" stroke="' + e.c + '" stroke-width="28" stroke-dasharray="' + d + ' ' + (C - d) + '" stroke-dashoffset="' + (-ini) + '" transform="rotate(-90 100 100)"></circle>';
+      ini += largo; return out;
+    }).join('');
+    var aTiempo = pct(t.temprano + t.aHorario, total);
+    var svg = '<svg viewBox="0 0 200 200" role="img" aria-label="Distribución de llegadas: ' + ESTADOS.map(function (e) { return e.nom + ' ' + t[e.k]; }).join(', ') + '">' +
+      '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="#ECE8E0" stroke-width="28"></circle>' + segs +
+      '<text x="100" y="98" text-anchor="middle" style="font: 700 34px var(--titulos); fill: var(--tinta)">' + aTiempo + '</text>' +
+      '<text x="100" y="120" text-anchor="middle" style="font: 500 13px Barlow, sans-serif; fill: var(--gris)">' + (total ? 'llegó a tiempo' : 'sin datos') + '</text></svg>';
+    var ley = '<ul class="leyenda">' + ESTADOS.map(function (e) {
+      return '<li style="--c:' + e.c + '"><i></i><span>' + e.nom + '</span><b>' + t[e.k] + '</b><span class="p">' + pct(t[e.k], total) + '</span></li>';
+    }).join('') + '</ul>';
+    $('dona').innerHTML = svg + ley;
+    $('donaSub').textContent = total ? total + ' entradas con turno en el período. "A tiempo" suma Temprano y A horario.' : 'Todavía no hay entradas en este período.';
+  }
+  $('dona').addEventListener('mousemove', function (e) { var d = e.target.getAttribute && e.target.getAttribute('data-tip'); tip(e, d); });
+  $('dona').addEventListener('mouseleave', function (e) { tip(e, ''); });
+
+  function dibujarRanking(r) {
+    var lista = r.empleados.map(function (x) {
+      var tot = x.temprano + x.aHorario + x.tarde + x.faltas;
+      return Object.assign({ tot: tot, punt: tot ? (x.temprano + x.aHorario) / tot : -1 }, x);
+    }).filter(function (x) { return x.tot > 0; });
+    var orden = $('rankOrden').value;
+    lista.sort(function (a, b) {
+      if (orden === 'tarde') return b.tarde - a.tarde || b.faltas - a.faltas || (a.nombre < b.nombre ? -1 : 1);
+      if (orden === 'faltas') return b.faltas - a.faltas || b.tarde - a.tarde || (a.nombre < b.nombre ? -1 : 1);
+      if (orden === 'puntual') return b.punt - a.punt || b.tot - a.tot || (a.nombre < b.nombre ? -1 : 1);
+      return a.nombre < b.nombre ? -1 : 1;
+    });
+    var max = lista.reduce(function (m, x) { return Math.max(m, x.tot); }, 0);
+    var vis = verTodos ? lista : lista.slice(0, 5);
+    $('tRank').innerHTML = vis.length ? vis.map(function (x) {
+      var barra = '<div class="barra" style="width:' + Math.max(12, Math.round(100 * x.tot / max)) + '%">' + ESTADOS.filter(function (e) { return x[e.k]; }).map(function (e) {
+        return '<span style="--c:' + e.c + ';flex:' + x[e.k] + '" data-tip="' + esc(e.nom + ': ' + x[e.k]) + '"></span>';
+      }).join('') + '</div>';
+      return '<tr><td><b>' + esc(x.nombre) + '</b></td><td style="min-width: 180px">' + barra + '</td><td class="n">' + x.temprano + '</td><td class="n">' + x.aHorario + '</td><td class="n"' + (x.tarde ? ' style="color:#9A3412;font-weight:700"' : '') + '>' + x.tarde + '</td><td class="n"' + (x.faltas ? ' style="font-weight:700"' : '') + '>' + x.faltas + '</td><td class="n">' + pct(x.temprano + x.aHorario, x.tot) + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="vacio">Sin entradas en este período.</td></tr>';
+    $('btnTodos').classList.toggle('oculto', lista.length <= 5);
+    $('btnTodos').textContent = verTodos ? 'Mostrar solo los primeros 5' : 'Ver los ' + lista.length + ' empleados';
+    $('rankSub').textContent = lista.length ? (verTodos ? 'Todos' : 'Los primeros 5') + ' según el orden elegido. Puntualidad = Temprano + A horario sobre el total.' : '';
+  }
+  $('tRank').addEventListener('mousemove', function (e) { tip(e, e.target.getAttribute && e.target.getAttribute('data-tip')); });
+  $('tRank').addEventListener('mouseleave', function (e) { tip(e, ''); });
 
   // ---------- Día
   function cargarDia() {
@@ -251,8 +502,8 @@
       var c = { 'Temprano': 0, 'A horario': 0, 'Tarde': 0, 'No vino': 0, 'Sin fichar': 0, 'Pendiente': 0 };
       r.filas.forEach(function (x) { if (x.estado in c) c[x.estado]++; });
       var faltan = c['No vino'] + c['Sin fichar'];
-      $('kpisDia').innerHTML = [['Temprano', c['Temprano'], '#1D4ED8'], ['A horario', c['A horario'], '#15803D'], ['Tarde', c['Tarde'], '#C2410C'], ['Falta fichar', faltan, '#0F172A'], ['Todavía no entran', c['Pendiente'], '#475569']]
-        .map(function (k) { return '<div class="kpi"><b style="color:' + k[2] + '">' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join('');
+      $('kpisDia').innerHTML = [['Temprano', c['Temprano'], 'var(--temprano)'], ['A horario', c['A horario'], 'var(--horario)'], ['Tarde', c['Tarde'], 'var(--tarde)'], ['Falta fichar', faltan, 'var(--rojo)'], ['Todavía no entran', c['Pendiente'], 'var(--falta)']]
+        .map(function (k) { return '<div class="kpi" style="--c:' + k[2] + '"><span class="nom">' + k[0] + '</span><span class="num">' + k[1] + '</span></div>'; }).join('');
       $('tDia').innerHTML = r.filas.length ? r.filas.map(function (x) {
         var dif = x.diferenciaMin === '' ? '' : (x.diferenciaMin > 0 ? '+' : '') + x.diferenciaMin;
         return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td>' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td>' + (x.selfieId ? '<button class="link" data-foto="' + esc(x.selfieId) + '" type="button">Ver</button>' : '') + '</td></tr>';
@@ -352,7 +603,8 @@
   function cargarPendientes() {
     admin('pendientes').then(function (r) {
       if (!r.ok) throw new Error(r.error);
-      $('badgePend').textContent = r.dispositivos.length ? '(' + r.dispositivos.length + ')' : '';
+      $('badgePend').textContent = r.dispositivos.length ? r.dispositivos.length : '';
+      $('accPend').textContent = r.dispositivos.length ? r.dispositivos.length + ' esperando aprobación' : 'Ninguno esperando';
       $('tCel').innerHTML = r.dispositivos.length ? r.dispositivos.map(function (d) {
         return '<tr><td><b>' + esc(d.nombre) + '</b></td><td>' + esc(d.codigoEmpleado) + '</td><td>' + esc(d.creado) + '</td><td class="suave" style="max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(d.descripcion) + '</td><td><div class="fila"><button class="btn" data-aprobar="' + esc(d.id) + '" type="button">Aprobar</button><button class="btn sec" data-rechazar="' + esc(d.id) + '" type="button">Rechazar</button></div></td></tr>';
       }).join('') : '<tr><td colspan="5" class="suave">No hay celulares esperando.</td></tr>';
