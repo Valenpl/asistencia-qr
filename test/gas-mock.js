@@ -99,7 +99,7 @@ function crearEntorno(ahoraInicial) {
     Session: { getScriptTimeZone: () => 'America/Argentina/Buenos_Aires' }
   };
   vm.createContext(ctx);
-  for (const f of ['Core.js', 'Datos.js', 'Api.js', 'Mejoras.js', 'Ubicacion.js', 'Setup.js', '../test/fixtures/empleados.js']) {
+  for (const f of ['Core.js', 'Datos.js', 'Api.js', 'Mejoras.js', 'Ubicacion.js', 'Fase3.js', 'Setup.js', '../test/fixtures/empleados.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'backend', f), 'utf8'), ctx, { filename: f });
   }
   return {

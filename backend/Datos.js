@@ -16,6 +16,8 @@ var HOJAS = {
   // Intentos de fichar rechazados por estar lejos de la estación (solo la distancia, nunca coordenadas).
   Intentos: ['fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'distanciaM', 'precisionM'],
   Cambios: ['fechaHora', 'fecha', 'codigoEmpleado', 'nombre', 'antes', 'ahora', 'motivo'],
+  // Lo que se borra a mano desde el portal queda anotado acá.
+  Auditoria: ['fechaHora', 'accion', 'detalle'],
   Historico: ['mes', 'codigo', 'nombre', 'diasConTurno', 'temprano', 'aHorario', 'tarde', 'faltas', 'sinTurno', 'minutosTarde', 'justificadas']
 };
 

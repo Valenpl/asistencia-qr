@@ -110,6 +110,27 @@
   .tabla td:last-child > .acciones { justify-content: flex-end; }
   .segm.ancho { display: flex; } .segm.ancho button { flex: 1; padding: 0 8px; white-space: nowrap; }
   @media (max-width: 760px) { .segm.ancho button { font-size: var(--t2); padding: 0 4px; } }
+  .nombre-btn { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--tinta); cursor: pointer; text-align: left; }
+  .nombre-btn::after { content: " ›"; color: var(--acento); }
+  .nombre-btn:hover { text-decoration: underline; text-decoration-color: var(--acento); text-underline-offset: 3px; }
+  dialog.cajon { margin: 0 0 0 auto; height: 100vh; max-height: 100vh; width: min(480px, 100vw); max-width: 100vw; border-radius: 0; padding: 20px 22px; }
+  dialog.cajon[open] { display: flex; flex-direction: column; gap: 14px; animation: entrarDer .2s ease-out; }
+  @keyframes entrarDer { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #dlgEmp .fila > .btn { flex: 0 0 auto; }
+  .ce-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ce-kpis .kpi { padding: 10px 12px; } .ce-kpis .kpi .num { font-size: var(--t5); }
+  .ce-dia { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+  .ce-dia .d b { display: block; font-size: var(--t3); } .ce-dia .d span, .ce-dia .t small { font-size: var(--t1); color: var(--gris); }
+  .ce-dia .t { display: flex; flex-direction: column; gap: 2px; font-size: var(--t2); }
+  .ce-dia.libre .t { color: var(--gris); }
+  .previa { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .previa > div { background: var(--n50); border: 1px solid var(--linea); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+  .previa b { font: 700 var(--t5) var(--titulos); } .previa span { font-size: var(--t2); color: var(--gris); font-weight: 600; }
+  .chequeos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .chequeos li { display: flex; gap: 10px; align-items: flex-start; } .chequeos i { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: var(--t1); }
+  .chequeos .ok i { background: var(--horario-s); color: var(--horario-t); } .chequeos .ojo i { background: var(--acento-s); color: var(--acento-t); }
+  .linkbtn { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--tinta); text-decoration: underline; text-decoration-color: var(--acento); text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; }
+  @media (max-width: 760px) { .previa { grid-template-columns: repeat(2, minmax(0, 1fr)); } dialog.cajon { padding: 16px; } }
   .foto { position: relative; } .foto.marcada::after { content: "A revisar"; position: absolute; top: 8px; left: 8px; background: var(--acento); color: var(--lado); font-weight: 700; font-size: var(--t1); padding: 2px 10px; border-radius: 999px; }
   input.c:focus, select.c:focus, .btn:focus-visible, .item:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
   label.l { display: flex; flex-direction: column; gap: 6px; font-size: var(--t2); font-weight: 600; color: var(--gris); }
@@ -547,6 +568,11 @@
       </div>
       <div id="msgManual" class="msg oculto"></div>
     </div>
+    <div class="tarjeta">
+      <h2>Últimas cargas a mano</h2>
+      <p class="sub">Si cargaste algo mal, borralo acá y volvé a cargarlo. Solo se pueden borrar cargas manuales, nunca un fichaje con QR. Cada borrado queda anotado en la hoja Auditoria.</p>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Día</th><th>Hora</th><th>Estado</th><th>Motivo</th><th></th></tr></thead><tbody id="tManuales"></tbody></table></div>
+    </div>
   </section>
 
   <!-- Avisos -->
@@ -604,8 +630,11 @@
   <section id="sCierre" class="oculto">
     <div class="tarjeta">
       <h2>Archivar y empezar de cero</h2>
-      <p class="sub">Copia los fichajes y el cronograma del mes a un archivo aparte en Drive ("Asistencia QR - Meses cerrados") y los saca del sistema para arrancar de cero. Las selfies quedan en su carpeta del mes. Solo se puede cerrar un mes que ya terminó.</p>
-      <div class="fila"><div class="mesnav" data-mes="mesCierre"><button type="button" data-paso="-1" aria-label="Mes anterior">‹</button><span></span><button type="button" data-paso="1" aria-label="Mes siguiente">›</button></div><input id="mesCierre" type="hidden"><button id="btnCierre" class="btn peligro" type="button">Cerrar este mes</button></div>
+      <p class="sub">Copia los fichajes y el cronograma del mes a un archivo aparte en Drive y los saca del sistema para arrancar de cero. Elegí el mes: antes de confirmar ves exactamente qué se va a mover.</p>
+      <div class="fila"><div class="mesnav" data-mes="mesCierre"><button type="button" data-paso="-1" aria-label="Mes anterior">‹</button><span></span><button type="button" data-paso="1" aria-label="Mes siguiente">›</button></div><input id="mesCierre" type="hidden"></div>
+      <div id="cierrePrevia" style="display: flex; flex-direction: column; gap: 14px"></div>
+      <label class="check oculto" id="cierreOkL"><input id="cierreOk" type="checkbox"> Entiendo que estos datos salen del sistema y quedan solo en el archivo de Drive.</label>
+      <div class="fila oculto" id="cierreAcc" style="justify-content: flex-end"><button id="btnCierre" class="btn peligro" type="button" disabled>Cerrar este mes</button></div>
       <div id="msgCierre" class="msg oculto"></div>
     </div>
   </section>
@@ -629,6 +658,14 @@
   <div class="fila" style="justify-content: flex-end"><button class="btn sec" type="button" id="cfNo">Cancelar</button><button class="btn peligro" type="button" id="cfSi"></button></div>
 </div></dialog>
 <div id="avisoFlot" class="aviso-flot oculto" role="status"></div>
+<dialog id="dlgEmp" class="cajon" aria-labelledby="ceNombre">
+  <div class="fila entre"><span class="suave" id="ceSub"></span><button class="btn sec chico" type="button" onclick="this.closest('dialog').close()">Cerrar ✕</button></div>
+  <h2 id="ceNombre" style="margin: 0"></h2>
+  <div class="ce-kpis" id="ceKpis"></div>
+  <div id="ceDias"></div>
+  <p class="suave" style="margin: 0">Los días con cambio de turno o carga manual lo dicen debajo del turno.</p>
+  <div><button class="btn sec" type="button" id="btnCeCsv">Descargar su mes (CSV)</button></div>
+</dialog>
 <dialog id="dlgFoto"><img id="imgFoto" alt="Selfie del fichaje"><div class="fila" style="justify-content: flex-end; margin-top: 12px"><button class="btn sec" type="button" onclick="this.closest('dialog').close()">Cerrar</button></div></dialog>
 
 <script src="config.js"></script>
@@ -826,6 +863,8 @@
     if (sec === 'sFotos') cargarFotos();
     if (sec === 'sAvisos') cargarAvisos();
     if (sec === 'sUbi') cargarUbicacion();
+    if (sec === 'sManual') cargarManuales();
+    if (sec === 'sCierre') cargarPrevia();
     if (foco) setTimeout(function () { $(foco).focus(); }, 50);
   }
   document.querySelectorAll('nav [data-sec]').forEach(function (b) { b.addEventListener('click', function () { irA(b.dataset.sec); }); });
@@ -1074,7 +1113,7 @@
     });
     document.querySelectorAll('#sMes th[data-orden]').forEach(function (th) { if (th.dataset.orden === k) th.setAttribute('aria-sort', ordenMes.asc ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
     var fila = function (x, total) {
-      return '<tr><td>' + (total ? 'Total' : '<b>' + esc(x.nombre) + '</b>') + '</td><td class="n">' + x.diasConTurno + '</td><td class="n">' + x.temprano + '</td><td class="n">' + x.aHorario + '</td><td class="n" style="' + (x.tarde ? 'color:var(--tarde-t);font-weight:700' : '') + '">' + x.tarde + '</td><td class="n" style="' + (x.faltas ? 'font-weight:700' : '') + '">' + x.faltas + '</td><td class="n">' + (x.justificadas || 0) + '</td><td class="n">' + x.promedioTardeMin + '</td><td class="n">' + x.sinTurno + '</td></tr>';
+      return '<tr><td>' + (total ? 'Total' : '<button class="nombre-btn" type="button" data-emp="' + esc(x.codigo) + '">' + esc(x.nombre) + '</button>') + '</td><td class="n">' + x.diasConTurno + '</td><td class="n">' + x.temprano + '</td><td class="n">' + x.aHorario + '</td><td class="n" style="' + (x.tarde ? 'color:var(--tarde-t);font-weight:700' : '') + '">' + x.tarde + '</td><td class="n" style="' + (x.faltas ? 'font-weight:700' : '') + '">' + x.faltas + '</td><td class="n">' + (x.justificadas || 0) + '</td><td class="n">' + x.promedioTardeMin + '</td><td class="n">' + x.sinTurno + '</td></tr>';
     };
     $('tMes').innerHTML = lista.length ? lista.map(function (x) { return fila(x); }).join('') : filaVacia(9, vacio('cal', 'Sin datos para este mes', 'No hay turnos ni fichajes. Si es un mes nuevo, subí su cronograma.', 'Ir al cronograma', 'sCrono'));
     if (!lista.length) { $('fMes').innerHTML = ''; return; }
@@ -1475,24 +1514,146 @@
     admin('cargaManual', { codigo: $('manEmp').value, fecha: $('manFecha').value, hora: $('manHora').value, nota: $('manNota').value.trim() || 'Carga manual' }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
       msg('msgManual', 'ok', 'Guardado: ' + r.registro.nombre + ' a las ' + r.registro.hora + ' (' + r.registro.estado + ').');
-      $('manNota').value = '';
+      $('manNota').value = ''; cargarManuales();
     }).catch(function (e) { msg('msgManual', 'error', e.message); });
   });
 
-  // ---------- Cierre de mes
-  $('btnCierre').addEventListener('click', function () {
+  // ---------- Cierre de mes (con vista previa)
+  var previaPedido = 0, previaDatos = null;
+  function nombreMesDe(v) { var p = v.split('-'); return MESES[+p[1] - 1] + ' ' + p[0]; }
+  function cargarPrevia() {
     var v = $('mesCierre').value; if (!v) return;
-    var p = v.split('-'), b = this, nombreMes = MESES[+p[1] - 1] + ' ' + p[0];
-    confirmar('¿Cerrar ' + nombreMes + '?', 'Se copian los fichajes y el cronograma a un archivo aparte en Drive y se borran del sistema. No se puede deshacer desde el portal.', 'Cerrar ' + nombreMes).then(function (si) {
-    if (!si) return;
-    b.disabled = true;
-    admin('cerrarMes', { mes: +p[1], anio: +p[0] }).then(function (r) {
-      b.disabled = false;
+    var p = v.split('-'), yo = ++previaPedido;
+    previaDatos = null; actualizarCierre();
+    $('cierrePrevia').innerHTML = '<div class="previa">' + [0, 1, 2, 3].map(function () { return '<div><span class="esq g" style="width: 40%; height: 26px"></span><span class="esq" style="width: 70%"></span></div>'; }).join('') + '</div>';
+    admin('previaCierre', { mes: +p[1], anio: +p[0] }).then(function (r) {
+      if (yo !== previaPedido) return;
       if (!r.ok) throw new Error(r.error);
+      previaDatos = r; pintarPrevia(r);
+    }).catch(fallo);
+  }
+  function pintarPrevia(r) {
+    var nombre = nombreMesDe($('mesCierre').value);
+    if (!r.registros && !r.asignaciones) {
+      $('cierrePrevia').innerHTML = vacio('ok', 'No hay nada para cerrar en ' + nombre, 'Ese mes no tiene fichajes ni cronograma en el sistema. Si ya lo cerraste, está en el archivo de Drive.');
+      actualizarCierre(); return;
+    }
+    var n = function (x, uno, varios) { return x + ' ' + (x === 1 ? uno : varios); };
+    var item = function (ok, html) { return '<li class="' + (ok ? 'ok' : 'ojo') + '"><i>' + (ok ? '✓' : '!') + '</i><span>' + html + '</span></li>'; };
+    var lis = [];
+    lis.push(r.terminado ? item(true, 'El mes ya terminó.') : item(false, '<b>' + esc(nombre.charAt(0).toUpperCase() + nombre.slice(1)) + ' todavía no terminó.</b> Solo se puede cerrar un mes que ya pasó.'));
+    lis.push(item(true, r.selfies ? (r.selfies === 1 ? 'La selfie del mes queda' : 'Las ' + r.selfies + ' selfies quedan') + ' en su carpeta de Drive ("' + esc(r.mes) + '"); no se borran.' : 'No hay selfies en este mes.'));
+    lis.push(r.faltasSinJustificar ? item(false, 'Hay <b>' + n(r.faltasSinJustificar, 'falta sin justificar', 'faltas sin justificar') + '</b>. Después de cerrar ya no se pueden justificar desde el portal. <button class="linkbtn" type="button" id="btnVerFaltas">Revisarlas</button>') : item(true, 'No quedan faltas sin justificar.'));
+    if (r.aRevisar) lis.push(item(false, 'Hay <b>' + n(r.aRevisar, 'selfie marcada', 'selfies marcadas') + ' para revisar</b>. Revisalas antes: después ya no aparecen en el portal.'));
+    $('cierrePrevia').innerHTML = '<div class="previa"><div><b>' + r.registros + '</b><span>Fichajes</span></div><div><b>' + r.asignaciones + '</b><span>Turnos del cronograma</span></div><div><b>' + r.cambiosYJustificaciones + '</b><span>Cambios y justificaciones</span></div><div><b>' + r.intentos + '</b><span>Intentos fuera de la estación</span></div></div><ul class="chequeos">' + lis.join('') + '</ul>';
+    var bf = $('btnVerFaltas');
+    if (bf) bf.addEventListener('click', function () { $('mesResumen').value = $('mesCierre').value; pintarMesNavs(); irA('sMes'); });
+    actualizarCierre();
+  }
+  function actualizarCierre() {
+    var r = previaDatos, hay = !!(r && r.terminado && (r.registros || r.asignaciones));
+    $('cierreOkL').classList.toggle('oculto', !hay); $('cierreAcc').classList.toggle('oculto', !hay);
+    if (!hay) $('cierreOk').checked = false;
+    $('btnCierre').disabled = !(hay && $('cierreOk').checked);
+    $('btnCierre').textContent = 'Cerrar ' + nombreMesDe($('mesCierre').value || mesActual());
+  }
+  $('cierreOk').addEventListener('change', actualizarCierre);
+  $('mesCierre').addEventListener('change', function () { msg('msgCierre', 'ok', ''); cargarPrevia(); });
+  $('btnCierre').addEventListener('click', function () {
+    var v = $('mesCierre').value; if (!v || !$('cierreOk').checked) return;
+    var p = v.split('-'), b = this;
+    b.disabled = true; b.textContent = 'Cerrando…';
+    admin('cerrarMes', { mes: +p[1], anio: +p[0] }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      $('cierreOk').checked = false; cargarPrevia();
       $('msgCierre').className = 'msg ok';
       $('msgCierre').innerHTML = 'Mes cerrado: ' + r.registros + ' fichajes archivados. <a href="' + esc(r.url) + '" target="_blank" rel="noopener">Abrir el archivo</a>';
-    }).catch(function (e) { b.disabled = false; msg('msgCierre', /No hay datos/.test(e.message) ? 'info' : 'error', e.message); });
+    }).catch(function (e) { actualizarCierre(); msg('msgCierre', /No hay datos/.test(e.message) ? 'info' : 'error', e.message); });
+  });
+
+  // ---------- Últimas cargas manuales
+  var DIAS_C = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], manuales = [];
+  function fCorta(f) { var p = f.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]); return DIAS_C[d.getDay()] + ' ' + String(p[2]).padStart(2, '0') + '/' + String(p[1]).padStart(2, '0'); }
+  function cargarManuales() {
+    $('tManuales').innerHTML = filasEsq(6, 3);
+    admin('manuales').then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      manuales = r.manuales;
+      $('tManuales').innerHTML = manuales.length ? manuales.map(function (x, i) {
+        return '<tr><td><b>' + esc(x.nombre) + '</b></td><td class="nw">' + esc(fCorta(x.fecha)) + '</td><td><b>' + esc(x.hora) + '</b></td><td>' + chip(x.estado) + '</td><td class="suave">' + esc(x.nota || '') + '</td><td><div class="acciones"><button class="btn peligro-sec chico" type="button" data-borrar="' + i + '">Borrar</button></div></td></tr>';
+      }).join('') : filaVacia(6, vacio('ok', 'No hay cargas a mano', 'Las entradas que cargues arriba aparecen acá por si tenés que corregir alguna.'));
+    }).catch(fallo);
+  }
+  $('tManuales').addEventListener('click', function (e) {
+    var i = e.target.getAttribute && e.target.getAttribute('data-borrar'); if (i === null || i === undefined) return;
+    var x = manuales[+i];
+    confirmar('¿Borrar esta carga?', x.nombre + ', ' + A.fechaLarga(x.fecha) + ' a las ' + x.hora + '. Ese día vuelve a figurar como sin fichar hasta que cargues la entrada correcta.', 'Borrar carga', true).then(function (si) {
+      if (!si) return;
+      admin('borrarManual', { id: x.id }).then(function (r) {
+        if (!r.ok) throw new Error(r.error);
+        avisar('Carga borrada: ' + r.nombre + ', ' + fCorta(r.fecha) + ' ' + r.hora + '.');
+        cargarManuales();
+      }).catch(fallo);
     });
+  });
+
+  // ---------- El mes de un empleado (panel al tocar su nombre en Resumen del mes)
+  var ceDatos = null;
+  $('tMes').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-emp]'); if (!b) return;
+    abrirMesEmpleado(b.dataset.emp, b.textContent);
+  });
+  function abrirMesEmpleado(codigo, nombre) {
+    var v = $('mesResumen').value || mesActual(), p = v.split('-');
+    $('ceSub').textContent = nombreMesDe(v) + ' · código ' + codigo;
+    $('ceNombre').textContent = nombre;
+    $('ceKpis').innerHTML = [0, 1, 2, 3, 4, 5].map(function () { return '<div class="kpi" style="--c: var(--linea)"><span class="esq g"></span><span class="esq" style="width: 60%"></span></div>'; }).join('');
+    $('ceDias').innerHTML = [0, 1, 2, 3, 4].map(function () { return '<div class="ce-dia"><span class="esq" style="height: 28px"></span><span class="esq"></span><span></span><span></span></div>'; }).join('');
+    ceDatos = null;
+    if (!$('dlgEmp').open) $('dlgEmp').showModal();
+    admin('mesEmpleado', { codigo: codigo, mes: +p[1], anio: +p[0] }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      ceDatos = r; pintarMesEmpleado(r);
+    }).catch(function (err) { $('dlgEmp').close(); fallo(err); });
+  }
+  function pintarMesEmpleado(r) {
+    var t = r.totales, tot = t.temprano + t.aHorario + t.tarde + t.faltas;
+    var k = [[t.temprano, 'Temprano', 'var(--temprano)'], [t.aHorario, 'A horario', 'var(--horario)'], [t.tarde, 'Tarde' + (t.tarde ? ' · prom. ' + t.promedioTardeMin + ' min' : ''), 'var(--tarde)'],
+      [t.faltas, 'Faltas', 'var(--falta)'], [t.justificadas, 'Justificadas', 'var(--acento)'], [pct(t.temprano + t.aHorario, tot), 'Puntualidad', 'var(--n300)']];
+    $('ceKpis').innerHTML = k.map(function (x) { return '<div class="kpi" style="--c:' + x[2] + '"><span class="num">' + x[0] + '</span><span class="pct">' + x[1] + '</span></div>'; }).join('');
+    if (!r.dias.length) { $('ceDias').innerHTML = vacio('cal', 'Sin días para mostrar', 'No tiene turnos ni fichajes en este mes. Si el mes ya se cerró, el detalle está en el archivo de Drive.'); return; }
+    var DL = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    $('ceDias').innerHTML = r.dias.map(function (d) {
+      var p = d.fecha.split('-').map(Number), dia = new Date(p[0], p[1] - 1, p[2]);
+      var libre = d.estado === 'Franco';
+      var linea1 = libre ? 'Franco' : esc(d.turno) + (d.entrada ? ' · entrada ' + esc(d.entrada) : '') + (d.cambio ? ' <small>(cambio de turno)</small>' : '');
+      var linea2 = d.hora ? 'llegó ' + esc(d.hora) + (d.origen === 'manual' ? ' · carga manual' : '') : (d.justificacion ? esc(d.justificacion.motivo) + (d.justificacion.certificado === 'Sí' ? ' · presentó certificado' : '') + (d.justificacion.detalle ? ' · ' + esc(d.justificacion.detalle) : '') : '');
+      var dif = parseInt(d.diferenciaMin, 10);
+      var et = d.estado === 'Tarde' && dif > 0 ? 'Tarde +' + dif : d.estado;
+      return '<div class="ce-dia' + (libre ? ' libre' : '') + '"><div class="d"><b>' + p[2] + '</b><span>' + DL[dia.getDay()] + '</span></div><div class="t"><span>' + linea1 + '</span>' + (linea2 ? '<small>' + linea2 + '</small>' : '') + '</div>' +
+        (libre ? '<span></span>' : '<span class="chip ' + esc(d.estado.replace(/ /g, '-')) + '">' + esc(et) + '</span>') +
+        (d.selfieId ? '<button class="btn sec chico" type="button" data-foto="' + esc(d.selfieId) + '">Foto</button>' : '<span></span>') + '</div>';
+    }).join('');
+  }
+  $('ceDias').addEventListener('click', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-foto'); if (!id) return;
+    e.target.textContent = '…';
+    admin('selfie', { id: id }).then(function (r) {
+      e.target.textContent = 'Foto';
+      if (!r.ok) throw new Error(r.error);
+      $('imgFoto').src = r.dataUrl; $('dlgFoto').showModal();
+    }).catch(function (err) { e.target.textContent = 'Foto'; fallo(err); });
+  });
+  $('btnCeCsv').addEventListener('click', function () {
+    if (!ceDatos) return;
+    var filas = [['Fecha', 'Turno', 'Entrada', 'Llegó', 'Estado', 'Diferencia (min)', 'Origen', 'Justificación']].concat(ceDatos.dias.map(function (d) {
+      return [d.fecha, d.turno, d.entrada, d.hora, d.estado, d.diferenciaMin, d.origen, d.justificacion ? d.justificacion.motivo : ''];
+    }));
+    var csv = '\ufeff' + filas.map(function (f) { return f.map(function (c) { c = String(c === undefined || c === null ? '' : c); return /[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'asistencia-' + ceDatos.mes + '-' + ceDatos.nombre.replace(/[^\wÁÉÍÓÚáéíóúÑñ]+/g, '-') + '.csv';
+    a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
 
   if (clave) entrar();
