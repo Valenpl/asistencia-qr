@@ -101,7 +101,16 @@
   tfoot td { font-weight: 700; border-top: 1px solid var(--n300); border-bottom: 0; background: var(--n50); }
   .sin-dist .c-dist { display: none; }
   td.nw, td:first-child { white-space: nowrap; }
-  input.c, select.c { min-height: 42px; border-radius: var(--r); border: 1px solid var(--n300); padding: 0 12px; background: var(--sup); }
+  input.c, select.c { min-height: 42px; border-radius: var(--r); border: 1px solid var(--n300); padding: 0 12px; background: var(--sup); font-weight: 400; color: var(--tinta); }
+  input.c::placeholder { color: var(--n400); opacity: 1; }
+  input[type=file].c { padding: 5px 12px 5px 5px; display: inline-flex; align-items: center; }
+  input[type=file].c::file-selector-button { font: inherit; font-weight: 600; color: var(--tinta); background: var(--n50); border: 1px solid var(--n300); border-radius: var(--r-s); padding: 6px 12px; margin-right: 12px; cursor: pointer; }
+  input[type=file].c::file-selector-button:hover { background: var(--fondo); }
+  .mesnav input.c { border: 0; min-height: 34px; padding: 0 6px; background: transparent; }
+  .tabla td:last-child > .acciones { justify-content: flex-end; }
+  .segm.ancho { display: flex; } .segm.ancho button { flex: 1; padding: 0 8px; white-space: nowrap; }
+  @media (max-width: 760px) { .segm.ancho button { font-size: var(--t2); padding: 0 4px; } }
+  .foto { position: relative; } .foto.marcada::after { content: "A revisar"; position: absolute; top: 8px; left: 8px; background: var(--acento); color: var(--lado); font-weight: 700; font-size: var(--t1); padding: 2px 10px; border-radius: 999px; }
   input.c:focus, select.c:focus, .btn:focus-visible, .item:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
   label.l { display: flex; flex-direction: column; gap: 6px; font-size: var(--t2); font-weight: 600; color: var(--gris); }
   .segm { display: inline-flex; background: var(--linea); border-radius: var(--r); padding: 3px; }
@@ -396,10 +405,10 @@
     <div class="tarjeta">
       <div class="fila entre">
         <h2 id="tituloDia">Llegadas del día</h2>
-        <input id="fechaDia" class="c" type="date" aria-label="Fecha">
+        <div class="mesnav" data-fecha="fechaDia"><button type="button" data-paso="-1" aria-label="Día anterior">‹</button><input id="fechaDia" class="c" type="date" aria-label="Fecha"><button type="button" data-paso="1" aria-label="Día siguiente">›</button></div>
       </div>
       <div class="grid g5" id="kpisDia"></div>
-      <div class="tabla" id="tablaDia"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n">Min</th><th class="n c-dist">Distancia</th><th>Selfie</th><th></th></tr></thead><tbody id="tDia"></tbody></table></div>
+      <div class="tabla" id="tablaDia"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n" title="Minutos de diferencia con la hora de entrada (+ tarde, − temprano)">Dif.</th><th class="n c-dist">Distancia</th><th>Selfie</th><th></th></tr></thead><tbody id="tDia"></tbody></table></div>
     </div>
     <div class="tarjeta oculto" id="cardIntentos">
       <h2>Intentos fuera de la estación</h2>
@@ -415,7 +424,7 @@
         <h2>Por empleado</h2>
         <div class="fila"><div class="mesnav" data-mes="mesResumen"><button type="button" data-paso="-1" aria-label="Mes anterior">‹</button><span></span><button type="button" data-paso="1" aria-label="Mes siguiente">›</button></div><input id="mesResumen" type="hidden"><button id="btnCsv" class="btn sec" type="button">Descargar CSV</button></div>
       </div>
-      <div class="tabla"><table><thead><tr><th data-orden="nombre">Empleado</th><th class="n" data-orden="diasConTurno">Días con turno</th><th class="n" data-orden="temprano">Temprano</th><th class="n" data-orden="aHorario">A horario</th><th class="n" data-orden="tarde">Tarde</th><th class="n" data-orden="faltas">Faltas</th><th class="n" data-orden="justificadas">Justificadas</th><th class="n" data-orden="promedioTardeMin">Demora prom. (min)</th><th class="n" data-orden="sinTurno">Sin turno</th></tr></thead><tbody id="tMes"></tbody><tfoot id="fMes"></tfoot></table></div>
+      <div class="tabla"><table><thead><tr><th data-orden="nombre">Empleado</th><th class="n" data-orden="diasConTurno" title="Días con turno">Turnos</th><th class="n" data-orden="temprano">Temprano</th><th class="n" data-orden="aHorario">A horario</th><th class="n" data-orden="tarde">Tarde</th><th class="n" data-orden="faltas">Faltas</th><th class="n" data-orden="justificadas" title="Faltas justificadas">Justif.</th><th class="n" data-orden="promedioTardeMin" title="Minutos de demora promedio, solo los días que llegó tarde">Demora (min)</th><th class="n" data-orden="sinTurno">Sin turno</th></tr></thead><tbody id="tMes"></tbody><tfoot id="fMes"></tfoot></table></div>
       <p class="suave" style="margin: 0">Faltas: días con turno ya pasados sin fichaje ni justificación. Las justificadas se cuentan aparte. Demora promedio: solo de los días que llegó tarde. Tocá un encabezado para ordenar.</p>
     </div>
   </section>
@@ -453,10 +462,10 @@
           <label class="l">Fecha<input id="crFecha" class="c" type="date"></label>
           <label class="l" style="flex: 1; min-width: 200px">Empleado<select id="crEmp" class="c"></select></label>
         </div>
-        <div class="opc" role="group" aria-label="Tipo de cambio">
-          <button type="button" data-modo="cambiar" aria-pressed="true">Cambiar su turno</button>
-          <button type="button" data-modo="intercambiar" aria-pressed="false">Intercambiar con un compañero</button>
-          <button type="button" data-modo="franco" aria-pressed="false">Darle franco</button>
+        <div class="segm ancho" role="group" aria-label="Tipo de cambio">
+          <button type="button" data-modo="cambiar" aria-pressed="true">Cambiar turno</button>
+          <button type="button" data-modo="intercambiar" aria-pressed="false">Intercambiar</button>
+          <button type="button" data-modo="franco" aria-pressed="false">Dar franco</button>
         </div>
         <label class="l" id="crValorL">Turno nuevo (como en el Excel)<input id="crValor" class="c" list="codigosTurno" placeholder="Ej.: 2TM, TT15, 4INT 10-18, F" autocomplete="off"></label>
         <label class="l oculto" id="crConL">Intercambiar con<select id="crCon" class="c"></select></label>
@@ -517,9 +526,9 @@
     <div class="tarjeta">
       <div class="fila entre">
         <h2 id="tituloFotos">Selfies del día</h2>
-        <input id="fotosFecha" class="c" type="date" aria-label="Fecha">
+        <div class="mesnav" data-fecha="fotosFecha"><button type="button" data-paso="-1" aria-label="Día anterior">‹</button><input id="fotosFecha" class="c" type="date" aria-label="Fecha"><button type="button" data-paso="1" aria-label="Día siguiente">›</button></div>
       </div>
-      <p class="sub">Todas las fotos del día juntas, para ver de un vistazo si alguien fichó por otro. Tocá una foto para agrandarla. Las que marques quedan anotadas en la planilla (columna "revision").</p>
+      <p class="sub">Todas las fotos del día juntas, para ver de un vistazo si alguien fichó por otro. Tocá una foto para agrandarla. Las que marques para revisar quedan anotadas y aparecen en Llegadas del día.</p>
       <div class="fotos" id="gridFotos"></div>
     </div>
   </section>
@@ -581,7 +590,7 @@
         <h2>Cómo decide</h2>
         <p class="sub">El GPS da un punto y un margen de error. Se mira el peor y el mejor caso.</p>
         <div class="dato"><span>Distancia + margen ≤ radio</span><b>Ficha</b></div>
-        <div class="dato"><span>Distancia − margen &gt; radio (aun en el mejor caso, afuera)</span><b>Rechaza, quema el ticket y lo anota</b></div>
+        <div class="dato"><span>Distancia − margen &gt; radio (aun en el mejor caso, afuera)</span><b>No ficha y queda anotado el intento</b></div>
         <div class="dato"><span>Entre medio (GPS impreciso)</span><b>Pide reintentar</b></div>
         <div class="dato"><span>Sin permiso de ubicación</span><b>No ficha hasta darlo</b></div>
         <div class="dato"><span>QR de la pantalla</span><b>Cambia cada 15 s, sirve 15 a 30 s</b></div>
@@ -745,6 +754,14 @@
       var inp = $(nav.dataset.mes), p = inp.value.split('-'), d = new Date(+p[0], +p[1] - 1 + (+paso), 1);
       inp.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
       pintarMesNav(nav); inp.dispatchEvent(new Event('change'));
+    });
+  });
+  document.querySelectorAll('.mesnav[data-fecha]').forEach(function (nav) {
+    nav.addEventListener('click', function (e) {
+      var paso = e.target.getAttribute('data-paso'); if (!paso) return;
+      var inp = $(nav.dataset.fecha), p = (inp.value || A.hoyISO()).split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2] + (+paso));
+      inp.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      inp.dispatchEvent(new Event('change'));
     });
   });
   function pintarMesNavs() { document.querySelectorAll('.mesnav[data-mes]').forEach(pintarMesNav); }
@@ -995,7 +1012,7 @@
       if (!r.ok) throw new Error(r.error);
       diaFilas = r.filas; diaFecha = f;
       pintarIntentos(r.intentos || []);
-      $('tablaDia').classList.toggle('sin-dist', !r.ubicacionActiva && !r.filas.some(function (x) { return x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null; }));
+      $('tablaDia').classList.toggle('sin-dist', !r.filas.some(function (x) { return x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null; }));
       var c = { 'Temprano': 0, 'A horario': 0, 'Tarde': 0, 'No vino': 0, 'Sin fichar': 0, 'Pendiente': 0, 'Justificada': 0 };
       r.filas.forEach(function (x) { if (x.estado in c) c[x.estado]++; });
       var pasado = f < A.hoyISO(), just = c['Justificada'] ? '+' + c['Justificada'] + ' justificada' + (c['Justificada'] > 1 ? 's' : '') : '';
@@ -1160,7 +1177,7 @@
       $('badgePend').textContent = $('badgePend2').textContent = r.dispositivos.length ? r.dispositivos.length : '';
       $('accPend').textContent = r.dispositivos.length ? r.dispositivos.length + ' esperando aprobación' : 'Ninguno esperando';
       $('tCel').innerHTML = r.dispositivos.length ? r.dispositivos.map(function (d) {
-        return '<tr><td><b>' + esc(d.nombre) + '</b></td><td><b>' + esc(d.codigoEmpleado) + '</b></td><td>' + esc(fFecha(d.creado)) + '</td><td class="suave" title="' + esc(d.descripcion) + '">' + esc(equipo(d.descripcion)) + '</td><td><div class="acciones"><button class="btn" data-aprobar="' + esc(d.id) + '" type="button">Aprobar</button><button class="btn peligro-sec" data-rechazar="' + esc(d.id) + '" type="button">Rechazar</button></div></td></tr>';
+        return '<tr><td><b>' + esc(d.nombre) + '</b></td><td>' + esc(d.codigoEmpleado) + '</td><td>' + esc(fFecha(d.creado)) + '</td><td class="suave" title="' + esc(d.descripcion) + '">' + esc(equipo(d.descripcion)) + '</td><td><div class="acciones"><button class="btn" data-aprobar="' + esc(d.id) + '" type="button">Aprobar</button><button class="btn peligro-sec" data-rechazar="' + esc(d.id) + '" type="button">Rechazar</button></div></td></tr>';
       }).join('') : filaVacia(5, vacio('ok', 'Nadie esperando aprobación', 'Cuando alguien vincule su celular, aparece acá y te avisa el número en el menú.'));
   }
   $('tCel').addEventListener('click', function (e) {
@@ -1474,7 +1491,7 @@
       if (!r.ok) throw new Error(r.error);
       $('msgCierre').className = 'msg ok';
       $('msgCierre').innerHTML = 'Mes cerrado: ' + r.registros + ' fichajes archivados. <a href="' + esc(r.url) + '" target="_blank" rel="noopener">Abrir el archivo</a>';
-    }).catch(function (e) { b.disabled = false; msg('msgCierre', 'error', e.message); });
+    }).catch(function (e) { b.disabled = false; msg('msgCierre', /No hay datos/.test(e.message) ? 'info' : 'error', e.message); });
     });
   });
 
