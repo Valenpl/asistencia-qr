@@ -16,15 +16,20 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 
 - **Cronograma:** el encargado completa el Excel (una fila por empleado, un código por día: `3TM`, `4INT 10-18`, `F`…). El portal lo lee y lo manda al backend, que lo pasa a una fila por empleado y día.
 - **QR:** cambia cada 15 segundos (HMAC con un secreto del servidor). Se acepta el vigente y el anterior, así que un QR sirve entre 15 y 30 segundos. Se valida **apenas se escanea** (`reclamarQr`) y el celular recibe un ticket de un solo uso, atado a ese celular, que dura 2 minutos.
-- **Fichaje en 3 pasos:** QR → ubicación → selfie. La ubicación se compara con la de la estación (sección Ubicación del portal): si distancia + margen del GPS ≤ radio, sigue; si distancia − margen > radio, rechaza, quema el ticket y anota el intento en la hoja `Intentos`; en el medio pide reintentar. La hora que queda es la del último paso. Solo se guarda la distancia en metros, nunca las coordenadas del empleado. Con el control apagado se ficha sin ubicación.
+- **Fichaje en 4 pasos:** QR → entrada o salida (se sugiere la que corresponde) → ubicación → selfie. La ubicación se compara con la de la estación (sección Ubicación del portal): si distancia + margen del GPS ≤ radio, sigue; si distancia − margen > radio, rechaza, quema el ticket y anota el intento en la hoja `Intentos` **con lat/lon y la dirección aproximada** (solo de los rechazados); en el medio pide reintentar. De los fichajes válidos solo se guarda la distancia. La hora que queda es la del último paso. Con el control apagado se ficha sin ubicación.
 - **Celular vinculado:** el empleado entra con su código de facturación y un PIN de 4 números. El celular queda pendiente hasta que el encargado lo aprueba. Se guarda solo el hash del token y del PIN.
-- **Estado de llegada:** 10 minutos antes o más es *Temprano*, hasta 5 minutos tarde es *A horario* y más de 5 es *Tarde*. Solo se registra la entrada, una por día.
+- **Entrada:** se presentan 30 minutos antes de la hora del turno. Turno 06:00: hasta 05:29 *Temprano*, 05:30 a 05:34 *A horario*, desde 05:35 *Tarde*. Una entrada por día.
+- **Salida (hoja `Salidas`):** sin tarde ni temprano. Fichar a la hora de salida o después es *Fuera de ciclo* (el relevo no llegó 30 min antes); antes, *Salida OK*. Si entró y pasó 1 h de la salida sin fichar: *Sin salida*. La salida del turno noche (06:00) cierra el turno del día anterior.
+- **Presentismo:** 3 llegadas tarde en el mes calendario lo pierden; cada falta sin justificar es un apercibimiento. El empleado ve un cartel verde (0 tardes), ámbar (1-2) o rojo (3 o más).
+- **Francos a devolver (hoja `Francos`):** se anotan al cambiar un F por un turno de trabajo desde el portal, con `*` en el Excel (`2TM*`) o a mano.
+- **Anuncios (hoja `Anuncios`):** con fecha desde/hasta; el empleado los ve al fichar la entrada. Al subir un cronograma se crea uno automático por 7 días y se manda mail a los encargados.
+- **Cronograma de quincena:** la plantilla tiene "Desde el día" y "Hasta el día"; se reemplazan solo esos días.
 - **Seguridad:** 5 PIN incorrectos bloquean ese código 15 minutos. Reiniciar el PIN o dar de baja a un empleado desvincula sus celulares, y un empleado dado de baja no puede fichar.
 - **Caché:** las hojas Empleados y Turnos se guardan 10 minutos en la caché de Apps Script. Se borra sola cuando el sistema las cambia o cuando alguien edita esas hojas a mano.
 - **Fecha de arranque:** propiedad `FECHA_ARRANQUE` (se carga en el portal, sección Cronograma). Los turnos anteriores se ignoran en todo el sistema (día, panel, resumen, avisos, Mis llegadas).
 - **Faltas justificadas:** se guardan en la hoja `Justificaciones` y no cuentan como falta en el panel ni en el resumen (se muestran aparte).
 - **Cambios de un día:** se aplican sobre el cronograma y quedan anotados en la hoja `Cambios`. Si se vuelve a subir el Excel de ese mes, los cambios se pisan.
-- **Avisos por mail:** un activador cada 10 minutos avisa al encargado quién no fichó pasado el tiempo elegido (una vez por persona y día, hasta 2 horas después de la entrada). Otro manda un resumen a las 23:30. Usa MailApp (unos 100 mails por día gratis).
+- **Avisos por mail:** un activador cada 5 minutos avisa al encargado quién no fichó cuando faltan 29 min para su entrada (una vez por persona y día, hasta 2 horas después de la entrada). Otro manda un resumen a las 23:30 y otro, los lunes a las 8, el resumen semanal (propiedades `SEMANAL_ACTIVO` y `SEMANAL_EMAILS`, se cargan desde el portal). Usa MailApp (unos 100 mails por día gratis por cuenta).
 - **Cierre de mes:** copia registros y cronograma a un archivo aparte en Drive y limpia la planilla. Antes guarda los totales por empleado en la hoja `Historico`, así el panel del año sigue mostrando los meses cerrados.
 
 ## Estructura
@@ -36,6 +41,8 @@ Portal del encargado ──subir cronograma, ver día──▶ ┘
 | `backend/Api.js` | Web app: `doPost` con todas las acciones. |
 | `backend/Mejoras.js` | Justificar faltas, cambiar el turno de un día, selfies del día, "Mis llegadas" y avisos por mail. |
 | `backend/Ubicacion.js` | Ticket después de escanear, control de ubicación de la estación e intentos fuera de la estación. |
+| `backend/Fase3.js` | Borrar cargas manuales, mes de un empleado y vista previa del cierre. |
+| `backend/V2.js` | Salida, presentismo, francos a devolver, anuncios, mail semanal y aviso de cronograma nuevo. |
 | `backend/Setup.js` | `setup()`: crea hojas, carpetas y claves. |
 | `backend/EmpleadosIniciales.example.js` | Modelo de la lista de empleados (la real no se sube). |
 | `docs/index.html` | Web del empleado: vincular el celular, selfie automática con cuenta regresiva, resultado y tarea del día, y pestaña "Mis llegadas" con su puntualidad del mes. |
@@ -82,19 +89,23 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | `estadoDispositivo` | Empleado | `token` | `estado`, `nombre`, `proximoTurno` |
 | `reclamarQr` | Empleado | `token`, `w`, `t` (del QR) | `ticket` (2 min, un solo uso), `pideUbicacion` |
 | `verificarUbicacion` | Empleado | `token`, `ticket`, `lat`, `lon`, `precision` | `ok`, o `motivo`: `lejos` (quema el ticket y anota el intento), `impreciso`, `ticket` |
-| `fichar` | Empleado | `token`, `ticket`, `selfie` (data URL jpeg). Con el control de ubicación apagado también acepta `w`, `t` | `registro` con estado, diferencia, tarea y distancia |
+| `fichar` | Empleado | `token`, `ticket`, `selfie` (data URL jpeg), `tipo` (`entrada` o `salida`). Con el control de ubicación apagado también acepta `w`, `t` | `tipo`, `registro`; en la entrada también `anuncios` y `presentismo` |
+| `presentismo` | Encargado | `adminKey`, `mes`, `anio` | por empleado: tardes (con fechas), faltas, apercibimientos, salidas fuera de ciclo y sin salida |
+| `francos` | Encargado | `adminKey`, `agregar?: { codigo, fecha, nota }`, `devolver?` (id), `borrar?` (id) | pendientes y devueltos |
+| `anuncios` | Encargado | `adminKey`, `guardar?: { texto, tipo, desde, hasta }`, `borrar?` (id) | lista con estado |
+| `semanal` / `semanalPrueba` | Encargado | `adminKey`, `guardar?`, `activo`, `emails` | configuración del mail semanal / lo manda ahora |
 | `ubicacion` | Encargado | `adminKey`, `guardar?`, `lat`, `lon`, `radio`, `activa` | ubicación de la estación y radio |
 | `pendientes` | Encargado | `adminKey` | celulares a aprobar |
 | `aprobar` / `rechazar` | Encargado | `adminKey`, `id` | `rechazar` también da de baja un celular ya aprobado |
 | `celulares` | Encargado | `adminKey` | celulares aprobados |
 | `empleados` | Encargado | `adminKey` | lista |
 | `altaEmpleado` | Encargado | `adminKey`, `codigo`, `nombre`, `activo?`, `reiniciarPin?` | alta o actualización |
-| `importarCronograma` | Encargado | `adminKey`, `datos: { mes, anio, filas: [{ codigo, nombre, dias[31] }] }`, `forzar?` | errores o cantidad importada |
+| `importarCronograma` | Encargado | `adminKey`, `datos: { mes, anio, desde?, hasta?, filas: [{ codigo, nombre, dias[31] }] }`, `forzar?` | errores o cantidad importada (reemplaza solo los días desde..hasta) |
 | `dia` | Encargado | `adminKey`, `fecha?` (AAAA-MM-DD) | quién tenía que venir, a qué hora llegó, quién falta, distancia e intentos fuera de la estación |
 | `inicio` | Encargado | lo mismo que `panel` | `panel`, `pendientes` y `empleados` en una sola respuesta (lo usa el portal al abrir) |
 | `panel` | Encargado | `adminKey`, `periodo` (`dia`, `mes` o `anio`), `fecha` | totales, detalle por empleado, celulares pendientes |
 | `resumenMes` | Encargado | `adminKey`, `mes`, `anio` | por empleado: temprano, a horario, tarde, faltas, demora promedio |
-| `cargaManual` | Encargado | `adminKey`, `codigo`, `fecha`, `hora`, `nota` | registro marcado como manual |
+| `cargaManual` | Encargado | `adminKey`, `tipo?` (`salida`), `codigo`, `fecha` (en la salida, el día del turno), `hora`, `nota` | registro marcado como manual |
 | `selfie` | Encargado | `adminKey`, `id` (selfieId de un registro) | `dataUrl` (la foto) |
 | `justificar` | Encargado | `adminKey`, `codigo`, `fecha`, `motivo` (Enfermedad, Permiso, Trámite, Problema de transporte, Otro), `detalle?`, `certificado?` | la falta deja de contar como falta |
 | `quitarJustificacion` | Encargado | `adminKey`, `codigo`, `fecha` | |
@@ -103,7 +114,7 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | `turnoDe` | Encargado | `adminKey`, `codigo`, `fecha` | turno de ese día |
 | `selfiesDia` | Encargado | `adminKey`, `fecha?` | fotos del día (hasta 60) |
 | `marcarRevision` | Encargado | `adminKey`, `id`, `marcar` | anota "Revisar" en la columna `revision` |
-| `avisos` | Encargado | `adminKey`, `guardar?`, `activos`, `emails`, `minutos`, `resumen` | configuración de avisos por mail |
+| `avisos` | Encargado | `adminKey`, `guardar?`, `activos`, `emails`, `resumen` | configuración de avisos por mail |
 | `avisoPrueba` | Encargado | `adminKey` | manda un mail de prueba |
 | `misLlegadas` | Empleado | `token` | sus días del mes con estado y totales |
 | `arranque` | Encargado | `adminKey`, `guardar?`, `fecha` (vacía = sin límite) | fecha de arranque del sistema |
@@ -124,7 +135,7 @@ Las claves quedan en **Configuración del proyecto → Propiedades de la secuenc
 | TN | 22 a 6 (**a confirmar**) | sereno |
 | F, V, L, OE, CAP | no trabaja | |
 
-Otra hora: código + horario (`4INT 10-18`) u horario solo (`10-18`, `20:30-24`). Los horarios y tareas se cambian en la hoja **Turnos**.
+Otra hora: código + horario (`4INT 10-18`) u horario solo (`10-18`, `20:30-24`). Trabaja en su franco: `*` al final (`2TM*`). Los horarios y tareas se cambian en la hoja **Turnos**.
 
 ## Pruebas
 

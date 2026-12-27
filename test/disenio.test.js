@@ -22,7 +22,7 @@ test('pulso de la pantalla: actividad al escanear y último fichaje sin nombres'
   assert.ok(g.llamar({ accion: 'fichar', token, ticket: r.ticket, selfie: SELFIE }).ok);
   const p2 = g.llamar({ accion: 'pulso', pantallaKey: pk });
   assert.ok(p2.ultimoFichaje > 0);
-  assert.deepStrictEqual(Object.keys(p2).sort(), ['actividad', 'ahoraMs', 'ok', 'ultimoFichaje']);
+  assert.deepStrictEqual(Object.keys(p2).sort(), ['actividad', 'ahoraMs', 'ok', 'ultimoFichaje', 'ultimoTipo']);
 });
 
 test('panel del mes trae la serie por día', () => {
@@ -30,7 +30,7 @@ test('panel del mes trae la serie por día', () => {
   g.ctx.setup();
   const admin = g.props.ADMIN_KEY;
   g.llamar({ accion: 'importarCronograma', adminKey: admin, datos: diciembre, forzar: true });
-  g.llamar({ accion: 'cargaManual', adminKey: admin, codigo: '2', fecha: '2026-12-02', hora: '05:58', nota: 'x' });
+  g.llamar({ accion: 'cargaManual', adminKey: admin, codigo: '2', fecha: '2026-12-02', hora: '05:28', nota: 'x' });
   const p = g.llamar({ accion: 'panel', adminKey: admin, periodo: 'mes', fecha: '2026-12-04' });
   assert.ok(Array.isArray(p.serie));
   const d2 = p.serie.find((x) => x.clave === '2026-12-02');

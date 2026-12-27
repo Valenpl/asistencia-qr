@@ -38,6 +38,11 @@ var ACCIONES_ADMIN = {
   borrarManual: function (r) { return accionBorrarManual_(r); },
   mesEmpleado: function (r) { return accionMesEmpleado_(r); },
   previaCierre: function (r) { return accionPreviaCierre_(r); },
+  presentismo: function (r) { return accionPresentismo_(r); },
+  francos: function (r) { return accionFrancos_(r); },
+  anuncios: function (r) { return accionAnuncios_(r); },
+  semanal: function (r) { return accionSemanal_(r); },
+  semanalPrueba: function (r) { return accionSemanalPrueba_(r); },
   empleados: accionEmpleados_,
   altaEmpleado: accionAltaEmpleado_,
   importarCronograma: accionImportarCronograma_,
@@ -128,7 +133,7 @@ function accionQr_(req) {
   var vence = (v + 1) * VENTANA_QR_SEG * 1000;
   var p = pulsoPantalla_();
   return { ok: true, estacion: estacion, w: v, t: tokenQr(prop_('QR_SECRET'), estacion, v, hmacGas_), venceEnMs: vence - ms, ahoraMs: ms,
-    actividad: p.actividad, ultimoFichaje: p.ultimoFichaje };
+    actividad: p.actividad, ultimoFichaje: p.ultimoFichaje, ultimoTipo: p.ultimoTipo };
 }
 
 /**
@@ -138,13 +143,13 @@ function accionQr_(req) {
  */
 function pulsoPantalla_() {
   var c = CacheService.getScriptCache();
-  return { actividad: !!c.get('pantalla:actividad'), ultimoFichaje: parseInt(c.get('pantalla:ultimo') || '0', 10) };
+  return { actividad: !!c.get('pantalla:actividad'), ultimoFichaje: parseInt(c.get('pantalla:ultimo') || '0', 10), ultimoTipo: c.get('pantalla:tipo') || 'entrada' };
 }
 function marcarActividad_() { CacheService.getScriptCache().put('pantalla:actividad', '1', 180); }
 function accionPulso_(req) {
   if (!req.pantallaKey || req.pantallaKey !== prop_('PANTALLA_KEY')) return { ok: false, error: 'Pantalla no autorizada.' };
   var p = pulsoPantalla_();
-  return { ok: true, actividad: p.actividad, ultimoFichaje: p.ultimoFichaje, ahoraMs: Date.now() };
+  return { ok: true, actividad: p.actividad, ultimoFichaje: p.ultimoFichaje, ultimoTipo: p.ultimoTipo, ahoraMs: Date.now() };
 }
 
 // ---------- Empleado
@@ -183,7 +188,7 @@ function accionEstadoDispositivo_(req) {
   var emp = empleado_(d.codigoEmpleado);
   if (!emp || emp.activo === 'No') return { ok: true, estado: 'baja', nombre: d.nombre, codigo: d.codigoEmpleado };
   var res = { ok: true, estado: d.estado, nombre: d.nombre, codigo: d.codigoEmpleado };
-  if (d.estado === 'aprobado') res.proximoTurno = proximoTurno_(d.codigoEmpleado);
+  if (d.estado === 'aprobado') { res.proximoTurno = proximoTurno_(d.codigoEmpleado); res.presentismo = presentismoDe_(d.codigoEmpleado); }
   return res;
 }
 
@@ -196,7 +201,7 @@ function proximoTurno_(codigo) {
     return a.codigoEmpleado.toUpperCase() === c && a.ficha === 'true' && (a.fecha > t.fecha || (a.fecha === t.fecha && !yaFicho));
   }).sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
   var a = futuras[0];
-  return a ? { fecha: a.fecha, entrada: a.entrada, salida: a.salida, turno: a.turno, valor: a.valor, tarea: a.tarea } : null;
+  return a ? { fecha: a.fecha, entrada: a.entrada, presentarse: horaPresentarse(a.entrada), salida: a.salida, turno: a.turno, valor: a.valor, tarea: a.tarea } : null;
 }
 
 /**
@@ -236,11 +241,24 @@ function accionFicharConTicket_(req) {
     var t = ahora_();   // la hora que vale es la de este momento, no la del escaneo
     var p = puedeFichar_(req.token, t);
     if (p.error) { quemarTicket_(req.ticket); return { ok: false, error: p.error }; }
+    var salida = req.tipo === 'salida', cod = p.d.codigoEmpleado;
+    if (salida) {
+      var ts = turnoParaSalida_(cod, t);
+      if (ts && ts.salida) { quemarTicket_(req.ticket); return { ok: false, error: 'Ya registraste tu salida a las ' + ts.salida.hora + '.', estado: 'yaFicho' }; }
+    } else {
+      var previo = leer_('Registros').filter(function (r) { return r.fecha === t.fecha && mismo_(r.codigoEmpleado, cod); })[0];
+      if (previo) { quemarTicket_(req.ticket); return { ok: false, error: 'Ya registraste tu entrada hoy a las ' + previo.hora + '.', estado: 'yaFicho' }; }
+    }
     if (!req.selfie) return { ok: false, error: 'Falta la selfie.', motivo: 'selfie' };
-    var selfieId = guardarSelfie_(req.selfie, p.d.codigoEmpleado, t);
+    var selfieId = guardarSelfie_(req.selfie, cod, t);
     quemarTicket_(req.ticket);
-    var reg = registrarEntrada_(p.d.codigoEmpleado, p.d.nombre, t.fecha, t.hora, t.fechaHora, 'qr', '', selfieId, p.d.id, x.tk.distanciaM);
-    return { ok: true, registro: reg };
+    if (salida) {
+      var s = registrarSalida_(cod, p.d.nombre, t.fecha, t.hora, t.fechaHora, 'qr', '', selfieId, p.d.id, x.tk.distanciaM);
+      return { ok: true, tipo: 'salida', registro: s };
+    }
+    var reg = registrarEntrada_(cod, p.d.nombre, t.fecha, t.hora, t.fechaHora, 'qr', '', selfieId, p.d.id, x.tk.distanciaM);
+    // Al entrar ve los anuncios vigentes y cómo viene con el presentismo del mes.
+    return { ok: true, tipo: 'entrada', registro: reg, anuncios: anunciosVigentes_(t.fecha), presentismo: presentismoDe_(cod) };
   });
 }
 
@@ -254,11 +272,12 @@ function registrarEntrada_(codigo, nombre, fecha, hora, fechaHora, origen, nota,
   if (a && a.ficha === 'true') {
     var e = estadoLlegada(a.entrada, hora);
     reg.turno = a.valor; reg.entradaEsperada = a.entrada; reg.diferenciaMin = e.diferenciaMin; reg.estado = e.estado; reg.tarea = a.tarea;
+    reg.presentarse = horaPresentarse(a.entrada);
   } else if (a) {
     reg.turno = a.valor; reg.estado = 'Fichó en día libre';
   }
   agregar_('Registros', reg);
-  if (origen === 'qr') CacheService.getScriptCache().put('pantalla:ultimo', String(Date.now()), 600);
+  if (origen === 'qr') { var cache = CacheService.getScriptCache(); cache.put('pantalla:ultimo', String(Date.now()), 600); cache.put('pantalla:tipo', 'entrada', 600); }
   return reg;
 }
 
@@ -350,16 +369,21 @@ function accionImportarCronograma_(req) {
     });
     if (r.errores.length && !req.forzar) return { ok: false, errores: r.errores, asignacionesValidas: r.asignaciones.length };
 
-    var prefijo = fechaISO(parseInt(datos.anio, 10), parseInt(datos.mes, 10), 1).slice(0, 7);
+    // Se reemplazan solo los días que trae el archivo (el mes entero o una quincena).
     var t = ahora_();
     var validas = r.asignaciones.filter(function (a) { return conocidos[a.codigoEmpleado]; });
-    borrarDonde_('Cronograma', function (a) { return a.fecha.slice(0, 7) === prefijo; });
+    borrarDonde_('Cronograma', function (a) { return a.fecha >= r.desde && a.fecha <= r.hasta; });
     agregarVarios_('Cronograma', validas.map(function (a) {
       return { fecha: a.fecha, codigoEmpleado: a.codigoEmpleado, nombre: conocidos[a.codigoEmpleado].nombre, valor: a.valor, turno: a.turno,
         entrada: a.entrada, salida: a.salida, tarea: a.tarea, ficha: a.ficha ? 'true' : 'false', importado: t.fechaHora };
     }));
     agregar_('Importaciones', { fechaHora: t.fechaHora, mes: datos.mes, anio: datos.anio, empleados: (datos.filas || []).length, asignaciones: validas.length, errores: r.errores.length });
-    return { ok: true, asignaciones: validas.length, errores: r.errores };
+    var nombres = {};
+    Object.keys(conocidos).forEach(function (k) { nombres[k] = conocidos[k].nombre; });
+    var francos = francosPorImportacion_(validas, r.desde, r.hasta, nombres);
+    LEIDAS_ = {};
+    avisarCronogramaNuevo_(r.desde, r.hasta, (datos.filas || []).length, validas.length, francos);
+    return { ok: true, asignaciones: validas.length, errores: r.errores, desde: r.desde, hasta: r.hasta, francos: francos };
   });
 }
 
@@ -370,7 +394,7 @@ function accionDia_(req) {
   var registros = leer_('Registros').filter(function (r) { return r.fecha === fecha; });
   var porCodigo = {};
   registros.forEach(function (r) { porCodigo[r.codigoEmpleado.toUpperCase()] = r; });
-  var just = mapaJustificaciones_();
+  var just = mapaJustificaciones_(), salidas = mapaSalidas_();
   var filas = leer_('Cronograma').filter(function (a) { return a.fecha === fecha && a.ficha === 'true'; }).map(function (a) {
     var r = porCodigo[a.codigoEmpleado.toUpperCase()];
     var j = just[a.codigoEmpleado.toUpperCase() + '|' + fecha];
@@ -378,15 +402,19 @@ function accionDia_(req) {
     if (r) { estado = r.estado; delete porCodigo[a.codigoEmpleado.toUpperCase()]; }
     else if (j) estado = 'Justificada';
     else if (fecha < t.fecha) estado = 'No vino';
-    else if (fecha === t.fecha && minutosDesde_(a.entrada, t.hora) > TOLERANCIA_TARDE_MIN) estado = 'Sin fichar';
+    else if (fecha === t.fecha && minutosDesde_(horaPresentarse(a.entrada), t.hora) >= TOLERANCIA_TARDE_MIN) estado = 'Sin fichar';
     else estado = 'Pendiente';
-    return { codigo: a.codigoEmpleado, nombre: a.nombre, turno: a.valor, tarea: a.tarea, entrada: a.entrada,
+    var sal = salidas[a.codigoEmpleado.toUpperCase() + '|' + fecha];
+    return { codigo: a.codigoEmpleado, nombre: a.nombre, turno: a.valor, tarea: a.tarea, entrada: a.entrada, presentarse: horaPresentarse(a.entrada),
+      salida: a.salida, salidaFichada: r || sal ? estadoSalidaDe_(a, sal, t) : null,
       hora: r ? r.hora : '', diferenciaMin: r ? r.diferenciaMin : '', estado: estado, selfieId: r ? r.selfieId : '', origen: r ? r.origen : '',
       justificacion: !r && j ? { motivo: j.motivo, detalle: j.detalle, certificado: j.certificado } : null, revision: r ? r.revision : '', distanciaM: r ? r.distanciaM : '' };
   });
   Object.keys(porCodigo).forEach(function (k) {
     var r = porCodigo[k];
+    var sal = salidas[k + '|' + fecha];
     filas.push({ codigo: r.codigoEmpleado, nombre: r.nombre, turno: r.turno, tarea: r.tarea, entrada: r.entradaEsperada, hora: r.hora,
+      salidaFichada: sal ? { hora: sal.hora, estado: sal.estado, diferenciaMin: sal.diferenciaMin, origen: sal.origen } : null,
       diferenciaMin: r.diferenciaMin, estado: r.estado, selfieId: r.selfieId, origen: r.origen, revision: r.revision, distanciaM: r.distanciaM });
   });
   filas.sort(function (a, b) { return (a.entrada || '99') < (b.entrada || '99') ? -1 : (a.entrada === b.entrada ? (a.nombre < b.nombre ? -1 : 1) : 1); });
@@ -466,7 +494,8 @@ function accionResumenMes_(req) {
 
 /** Todo lo que el portal necesita al abrir, en una sola consulta (Apps Script tarda en "despertar" en cada una). */
 function accionInicio_(req) {
-  return { ok: true, panel: accionPanel_(req), pendientes: accionPendientes_(), empleados: accionEmpleados_() };
+  return { ok: true, panel: accionPanel_(req), pendientes: accionPendientes_(), empleados: accionEmpleados_(),
+    francosPendientes: leer_('Francos').filter(function (f) { return f.estado === 'Pendiente'; }).length };
 }
 
 /**
@@ -517,13 +546,22 @@ function serieRango_(desde, hasta, largo, anioHistorico) {
   return Object.keys(por).sort().map(function (k) { return por[k]; });
 }
 
-/** Para quien no pudo fichar (sin celular, sin batería): queda marcado como manual. */
+/**
+ * Para quien no pudo fichar (sin celular, sin batería): queda marcado como manual.
+ * tipo 'salida': fecha es el día del turno (el TN que sale 06:00 se carga con el día en que entró).
+ */
 function accionCargaManual_(req) {
   return conLock_(function () {
     var emp = empleado_(req.codigo);
     if (!emp) return { ok: false, error: 'Empleado no encontrado.' };
     var hora = normalizarHora(req.hora);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(req.fecha || '')) || !hora) return { ok: false, error: 'Fecha u hora inválida.' };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(req.fecha || '')) || !hora || hora === '24:00') return { ok: false, error: 'Fecha u hora inválida.' };
+    if (req.tipo === 'salida') {
+      var yaS = leer_('Salidas').some(function (s) { return s.fechaTurno === req.fecha && mismo_(s.codigoEmpleado, emp.codigo); });
+      if (yaS) return { ok: false, error: 'Ese empleado ya tiene la salida de ese turno.' };
+      var s = registrarSalida_(emp.codigo, emp.nombre, req.fecha, hora, req.fecha + ' ' + hora + ':00', 'manual', String(req.nota || 'Carga manual'), '', '', undefined, req.fecha);
+      return { ok: true, registro: s, tipo: 'salida' };
+    }
     var ya = leer_('Registros').some(function (r) { return r.fecha === req.fecha && r.codigoEmpleado.toUpperCase() === emp.codigo.toUpperCase(); });
     if (ya) return { ok: false, error: 'Ese empleado ya tiene una entrada ese día.' };
     var reg = registrarEntrada_(emp.codigo, emp.nombre, req.fecha, hora, req.fecha + ' ' + hora + ':00', 'manual', String(req.nota || 'Carga manual'), '', '');
@@ -572,6 +610,7 @@ function accionCerrarMes_(req) {
     copiarA_(archivo, 'Justificaciones', leer_('Justificaciones').filter(function (j) { return j.fecha.slice(0, 7) === prefijo; }));
     copiarA_(archivo, 'Cambios', leer_('Cambios').filter(function (c) { return c.fecha.slice(0, 7) === prefijo; }));
     copiarA_(archivo, 'Intentos', leer_('Intentos').filter(function (i) { return i.fecha.slice(0, 7) === prefijo; }));
+    copiarA_(archivo, 'Salidas', leer_('Salidas').filter(function (s) { return s.fechaTurno.slice(0, 7) === prefijo; }));
     var sobrante = archivo.getSheetByName('Hoja 1') || archivo.getSheetByName('Sheet1');
     if (sobrante && archivo.getSheets().length > 1) archivo.deleteSheet(sobrante);
     var carpetaId = prop_('ARCHIVO_FOLDER_ID');
@@ -591,6 +630,7 @@ function accionCerrarMes_(req) {
     borrarDonde_('Justificaciones', function (j) { return j.fecha.slice(0, 7) === prefijo; });
     borrarDonde_('Cambios', function (c) { return c.fecha.slice(0, 7) === prefijo; });
     borrarDonde_('Intentos', function (i) { return i.fecha.slice(0, 7) === prefijo; });
+    borrarDonde_('Salidas', function (s) { return s.fechaTurno.slice(0, 7) === prefijo; });
     return { ok: true, url: archivo.getUrl(), registros: regs.length, asignaciones: asig.length };
   });
 }
@@ -606,7 +646,7 @@ function copiarA_(libro, nombre, filas) {
 /** Devuelve la selfie como data URL para verla en el portal (las fotos quedan privadas en el Drive de la empresa). */
 function accionSelfie_(req) {
   if (!req.id) return { ok: false, error: 'Falta la foto.' };
-  var esDelSistema = leer_('Registros').some(function (r) { return r.selfieId === req.id; });
+  var esDelSistema = leer_('Registros').some(function (r) { return r.selfieId === req.id; }) || leer_('Salidas').some(function (s) { return s.selfieId === req.id; });
   if (!esDelSistema) return { ok: false, error: 'Foto no encontrada.' };
   var blob = DriveApp.getFileById(req.id).getBlob();
   return { ok: true, dataUrl: 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes()) };

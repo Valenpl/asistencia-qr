@@ -87,8 +87,11 @@ function crearEntorno(ahoraInicial) {
     },
     CacheService: { getScriptCache: () => ({ get: (k) => (k in cache ? cache[k] : null), put: (k, v) => { cache[k] = String(v); }, remove: (k) => { delete cache[k]; } }) },
     MailApp: { sendEmail: (m) => { entorno.mails.push(m); }, getRemainingDailyQuota: () => 100 },
-    ScriptApp: { getProjectTriggers: () => entorno.activadores.map((n) => ({ getHandlerFunction: () => n })),
-      newTrigger: (n) => { const b = { timeBased: () => b, everyMinutes: () => b, atHour: () => b, nearMinute: () => b, everyDays: () => b, create: () => { entorno.activadores.push(n); } }; return b; } },
+    ScriptApp: { WeekDay: { MONDAY: 'MONDAY' },
+      getProjectTriggers: () => entorno.activadores.map((n) => ({ getHandlerFunction: () => n })),
+      deleteTrigger: (tr) => { const i = entorno.activadores.indexOf(tr.getHandlerFunction()); if (i >= 0) entorno.activadores.splice(i, 1); },
+      newTrigger: (n) => { const b = { timeBased: () => b, everyMinutes: () => b, atHour: () => b, nearMinute: () => b, everyDays: () => b, onWeekDay: () => b, create: () => { entorno.activadores.push(n); } }; return b; } },
+    Maps: { newGeocoder: () => { const g = { setLanguage: () => g, reverseGeocode: (lat, lon) => ({ results: [{ formatted_address: 'Calle Falsa 123, a ' + lat.toFixed(3) + ',' + lon.toFixed(3) }] }) }; return g; } },
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     DriveApp: {
       createFolder: (n) => { const c = crearCarpeta(n); entorno.carpetas[c.id] = c; return c; },
@@ -99,7 +102,7 @@ function crearEntorno(ahoraInicial) {
     Session: { getScriptTimeZone: () => 'America/Argentina/Buenos_Aires' }
   };
   vm.createContext(ctx);
-  for (const f of ['Core.js', 'Datos.js', 'Api.js', 'Mejoras.js', 'Ubicacion.js', 'Fase3.js', 'Setup.js', '../test/fixtures/empleados.js']) {
+  for (const f of ['Core.js', 'Datos.js', 'Api.js', 'Mejoras.js', 'Ubicacion.js', 'Fase3.js', 'V2.js', 'Setup.js', '../test/fixtures/empleados.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'backend', f), 'utf8'), ctx, { filename: f });
   }
   return {

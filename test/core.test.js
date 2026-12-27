@@ -36,17 +36,51 @@ test('errores de escritura', () => {
   assert.strictEqual(C.interpretarCelda('25-30', turnos).ok, false);
 });
 
-test('tolerancias: 10 min antes es temprano, hasta 5 tarde es a horario', () => {
-  assert.strictEqual(C.estadoLlegada('06:00', '05:50').estado, 'Temprano');
-  assert.strictEqual(C.estadoLlegada('06:00', '05:51').estado, 'A horario');
-  assert.strictEqual(C.estadoLlegada('06:00', '06:05').estado, 'A horario');
-  assert.strictEqual(C.estadoLlegada('06:00', '06:06').estado, 'Tarde');
-  assert.strictEqual(C.estadoLlegada('06:00', '06:06').diferenciaMin, 6);
+test('entrada: se presentan 30 min antes; 05:35 es tarde para un turno de las 06:00', () => {
+  assert.strictEqual(C.horaPresentarse('06:00'), '05:30');
+  assert.strictEqual(C.horaPresentarse('22:00'), '21:30');
+  assert.strictEqual(C.horaPresentarse('00:15'), '23:45');
+  assert.strictEqual(C.estadoLlegada('06:00', '05:10').estado, 'Temprano');
+  assert.strictEqual(C.estadoLlegada('06:00', '05:29').estado, 'Temprano');
+  assert.strictEqual(C.estadoLlegada('06:00', '05:30').estado, 'A horario');
+  assert.strictEqual(C.estadoLlegada('06:00', '05:34').estado, 'A horario');
+  assert.deepStrictEqual(C.estadoLlegada('06:00', '05:35'), { estado: 'Tarde', diferenciaMin: 5 });
+  assert.deepStrictEqual(C.estadoLlegada('06:00', '06:02'), { estado: 'Tarde', diferenciaMin: 32 });
 });
 
 test('llegada que cruza la medianoche', () => {
-  const r = C.estadoLlegada('00:00', '23:55');
-  assert.deepStrictEqual([r.estado, r.diferenciaMin], ['A horario', -5]);
+  const r = C.estadoLlegada('00:00', '23:25');
+  assert.deepStrictEqual([r.estado, r.diferenciaMin], ['Temprano', -5]);
+  assert.deepStrictEqual(C.estadoLlegada('00:10', '23:41'), { estado: 'A horario', diferenciaMin: 1 });
+});
+
+test('salida: a su hora o después es fuera de ciclo; turnos que cruzan la medianoche', () => {
+  assert.deepStrictEqual(C.estadoSalida('06:00', '14:00', 13 * 60 + 40), { estado: 'Salida OK', diferenciaMin: -20 });
+  assert.deepStrictEqual(C.estadoSalida('06:00', '14:00', 14 * 60), { estado: 'Fuera de ciclo', diferenciaMin: 0 });
+  assert.strictEqual(C.finDeTurnoMin('16:00', '24:00'), 1440);
+  assert.strictEqual(C.finDeTurnoMin('22:00', '06:00'), 1800);
+  assert.strictEqual(C.estadoSalida('22:00', '06:00', 1440 + 5 * 60 + 45).estado, 'Salida OK');
+  assert.deepStrictEqual(C.estadoSalida('22:00', '06:00', 1440 + 6 * 60 + 10), { estado: 'Fuera de ciclo', diferenciaMin: 10 });
+  assert.strictEqual(C.estadoSalida('16:00', '24:00', 1440 + 3).estado, 'Fuera de ciclo');
+});
+
+test('presentismo y utilidades de fecha', () => {
+  assert.deepStrictEqual([0, 1, 2, 3, 5].map(C.estadoPresentismo), ['Bien', 'En riesgo', 'En riesgo', 'Perdido', 'Perdido']);
+  assert.strictEqual(C.sumarDias('2026-12-31', 1), '2027-01-01');
+  assert.strictEqual(C.sumarDias('2027-03-01', -1), '2027-02-28');
+});
+
+test('cronograma de una quincena y franco trabajado con *', () => {
+  const T = C.mapaTurnos();
+  const r = C.interpretarCronograma({ mes: 12, anio: 2026, desde: 16, hasta: 31, filas: [{ codigo: '4', nombre: 'X', dias: Array.from({ length: 31 }, (_, i) => (i === 19 ? '2TM*' : '1TM')) }] }, T);
+  assert.strictEqual(r.errores.length, 0);
+  assert.deepStrictEqual([r.desde, r.hasta, r.asignaciones.length], ['2026-12-16', '2026-12-31', 16]);
+  const f = r.asignaciones.find((a) => a.fecha === '2026-12-20');
+  assert.deepStrictEqual([f.valor, f.turno, f.entrada, f.francoTrabajado], ['2TM*', '2TM', '06:00', true]);
+  assert.strictEqual(C.interpretarCelda('F*', T).ok, false);
+  assert.strictEqual(C.interpretarCelda('*', T).ok, false);
+  assert.strictEqual(C.interpretarCelda('4INT 10-18*', T).turno.entrada, '10:00');
+  assert.strictEqual(C.interpretarCronograma({ mes: 2, anio: 2027, desde: 20, hasta: 10, filas: [] }, T).errores[0].motivo, 'Rango de días inválido');
 });
 
 test('QR: vale la ventana actual y la anterior (15 a 30 s), no más', () => {

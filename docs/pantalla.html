@@ -71,7 +71,7 @@
 
 <div class="listo oculto" id="listo" role="status" aria-live="assertive"><div>
   <div class="circ"><svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-  <b>Entrada registrada</b><span>Ya podés empezar tu turno</span>
+  <b id="listoTit">Entrada registrada</b><span id="listoTxt">Ya podés empezar tu turno</span>
 </div></div>
 
 <div class="mini oculto" id="mini">
@@ -131,15 +131,18 @@
   function revisarPulso(r) {
     if (r.ultimoFichaje === undefined) return; // servidor sin actualizar
     if (visto === null) visto = r.ultimoFichaje;
-    if (r.ultimoFichaje > visto) { visto = r.ultimoFichaje; mostrarListo(); }
+    if (r.ultimoFichaje > visto) { visto = r.ultimoFichaje; mostrarListo(r.ultimoTipo); }
     if (r.actividad && !sondeo) sondeo = setInterval(pulso, 3000);
     if (!r.actividad && sondeo) { clearInterval(sondeo); sondeo = null; }
   }
   function pulso() {
     A.api('pulso', { pantallaKey: A.leer('pantallaKey') }).then(function (r) { if (r.ok) revisarPulso(r); }).catch(function () {});
   }
-  function mostrarListo() {
+  function mostrarListo(tipo) {
     clearTimeout(tListo);
+    var salida = tipo === 'salida';
+    $('listoTit').textContent = salida ? 'Salida registrada' : 'Entrada registrada';
+    $('listoTxt').textContent = salida ? '¡Buen descanso!' : 'Ya podés empezar tu turno';
     $('listo').classList.remove('oculto');
     tListo = setTimeout(function () { $('listo').classList.add('oculto'); }, 3500);
   }

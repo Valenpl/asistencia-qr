@@ -91,9 +91,12 @@ test('control de ubicación: dentro, impreciso, lejos (quema el ticket y lo anot
   assert.strictEqual(dia.filas.find((x) => x.codigo === '2').distanciaM, '40');
   assert.strictEqual(dia.intentos.length, 1);
   assert.deepStrictEqual([dia.intentos[0].distanciaM, dia.intentos[0].despues.hora], ['4200', '06:07']);
-  // Sin coordenadas del empleado en la planilla
+  // Del intento rechazado queda desde dónde fue (lat/lon y dirección); del fichaje válido, solo la distancia
+  assert.ok(dia.intentos[0].lat && dia.intentos[0].lon);
+  assert.match(dia.intentos[0].direccion, /Calle Falsa/);
   const hoja = g.libro.getSheetByName('Intentos').datos;
-  assert.deepStrictEqual(hoja[0], ['fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'distanciaM', 'precisionM']);
+  assert.deepStrictEqual(hoja[0], ['fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'distanciaM', 'precisionM', 'lat', 'lon', 'direccion', 'tipo']);
+  assert.deepStrictEqual(g.libro.getSheetByName('Registros').datos[0].filter((c) => /lat|lon/.test(c)), []);
 });
 
 test('ticket vence a los 2 minutos', () => {

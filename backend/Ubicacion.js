@@ -5,7 +5,8 @@
  *   2. verificarUbicacion: el celular manda su ubicación; el servidor calcula la distancia
  *      a la estación. Si está lejos el ticket se quema y queda anotado en "Intentos".
  *   3. fichar (Api.js) con el ticket + la selfie. La hora que vale es la de este paso.
- * No se guardan coordenadas del empleado: solo la distancia en metros.
+ * De los fichajes válidos solo se guarda la distancia en metros. De los intentos rechazados por estar
+ * lejos se guarda además dónde estaba el celular (lat/lon y dirección aproximada) para que el encargado lo vea.
  */
 
 var TICKET_SEG = 120;
@@ -52,16 +53,13 @@ function guardarTicket_(id, t, segundos) {
 
 function quemarTicket_(id) { CacheService.getScriptCache().remove(claveTicket_(id)); }
 
-/** Celular aprobado + empleado activo + todavía no fichó hoy. Devuelve { d, emp } o { error }. */
+/** Celular aprobado + empleado activo. Devuelve { d, emp } o { error }. Qué fichó ya (entrada/salida) se valida en fichar. */
 function puedeFichar_(token, t) {
   var d = dispositivoPorToken_(token);
   if (!d) return { error: 'Este celular no está vinculado.', estado: 'sinVincular' };
   if (d.estado !== 'aprobado') return { error: d.estado === 'pendiente' ? 'Tu celular todavía no fue aprobado por el encargado.' : 'Este celular fue dado de baja.', estado: d.estado, nombre: d.nombre };
   var emp = empleado_(d.codigoEmpleado);
   if (!emp || emp.activo === 'No') return { error: 'Estás dado de baja en el sistema. Hablá con el encargado.', estado: 'baja' };
-  var c = d.codigoEmpleado.toUpperCase();
-  var previo = leer_('Registros').filter(function (r) { return r.fecha === t.fecha && r.codigoEmpleado.toUpperCase() === c; })[0];
-  if (previo) return { error: 'Ya registraste tu entrada hoy a las ' + previo.hora + '.', estado: 'yaFicho' };
   return { d: d, emp: emp };
 }
 
@@ -76,7 +74,9 @@ function accionReclamarQr_(req) {
   var id = Utilities.getUuid().replace(/-/g, '');
   guardarTicket_(id, { dispositivoId: p.d.id, vence: t.ms + TICKET_SEG * 1000, ubicacionOk: !u.activa, distanciaM: '' }, TICKET_SEG);
   marcarActividad_();
-  return { ok: true, ticket: id, venceEnMs: TICKET_SEG * 1000, pideUbicacion: u.activa, nombre: p.d.nombre };
+  var s = situacionHoy_(p.d.codigoEmpleado, t);
+  return { ok: true, ticket: id, venceEnMs: TICKET_SEG * 1000, pideUbicacion: u.activa, nombre: p.d.nombre,
+    sugerido: s.sugerido, entradaHoy: s.entradaHoy, salidaHecha: s.salidaHecha };
 }
 
 /** Ticket vigente y del mismo celular. Devuelve { tk, d } o { error, motivo }. */
@@ -103,7 +103,8 @@ function accionVerificarUbicacion_(req) {
   if (res === 'lejos') {
     quemarTicket_(req.ticket);
     var t = ahora_();
-    agregar_('Intentos', { fechaHora: t.fechaHora, fecha: t.fecha, hora: t.hora, codigoEmpleado: x.d.codigoEmpleado, nombre: x.d.nombre, distanciaM: distR, precisionM: precR });
+    agregar_('Intentos', { fechaHora: t.fechaHora, fecha: t.fecha, hora: t.hora, codigoEmpleado: x.d.codigoEmpleado, nombre: x.d.nombre, distanciaM: distR, precisionM: precR,
+      lat: lat.toFixed(5), lon: lon.toFixed(5), direccion: direccionDe_(lat, lon), tipo: req.tipo === 'salida' ? 'Salida' : (req.tipo === 'entrada' ? 'Entrada' : '') });
     return { ok: false, motivo: 'lejos', distanciaM: distR, radio: u.radio, error: 'Tenés que estar en la estación.' };
   }
   if (res === 'impreciso') return { ok: false, motivo: 'impreciso', precisionM: precR, distanciaM: distR, radio: u.radio, error: 'No pudimos ubicarte bien.' };
@@ -119,6 +120,7 @@ function intentosDelDia_(fecha) {
   return leer_('Intentos').filter(function (i) { return i.fecha === fecha; }).map(function (i) {
     var r = regs[i.codigoEmpleado.toUpperCase()];
     return { hora: i.hora, codigo: i.codigoEmpleado, nombre: i.nombre, distanciaM: i.distanciaM, precisionM: i.precisionM,
+      lat: i.lat, lon: i.lon, direccion: i.direccion, tipo: i.tipo,
       despues: r && r.hora >= i.hora ? { hora: r.hora, distanciaM: r.distanciaM, origen: r.origen } : null };
   }).sort(function (a, b) { return a.hora < b.hora ? 1 : -1; });
 }

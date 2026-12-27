@@ -61,6 +61,32 @@
   .icono.error { background: var(--error-s); color: var(--error-t); } .icono.aviso { background: var(--acento-s); color: var(--acento-t); } .icono.info { background: var(--ok-s); color: var(--horario-l); }
   .icono svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .enlace { background: none; border: 0; color: var(--suave); text-decoration: underline; cursor: pointer; min-height: 44px; }
+  /* Cartel del presentismo del mes: verde (0 tardes), ámbar (1-2), rojo (3 o más: lo perdió) */
+  .cartel { display: flex; gap: 12px; align-items: flex-start; border-radius: var(--r); padding: 14px 16px; text-align: left; border: 1px solid transparent; }
+  .cartel svg { flex: 0 0 26px; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+  .cartel div { display: flex; flex-direction: column; gap: 2px; }
+  .cartel b { font-size: var(--t3); } .cartel span { font-size: var(--t2); line-height: 1.4; }
+  .cartel.bien { background: var(--ok-s); color: var(--ok-t); border-color: var(--horario); }
+  .cartel.riesgo { background: var(--acento-s); color: var(--acento-t); border-color: var(--acento); }
+  .cartel.perdido { background: var(--tarde-s); color: var(--error-t); border-color: var(--tarde); }
+  .resultado .cartel { width: 100%; max-width: 440px; }
+  /* Entrada / Salida */
+  .tipos { display: flex; flex-direction: column; gap: 12px; }
+  .tipo { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 96px; border-radius: var(--r-l); border: 2px solid var(--borde-c); background: var(--panel); color: var(--texto); padding: 16px 20px; font: inherit; text-align: left; cursor: pointer; }
+  .tipo svg { flex: 0 0 40px; width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tipo div { display: flex; flex-direction: column; gap: 2px; }
+  .tipo b { font-size: var(--t5); line-height: 1.1; } .tipo span { font-size: var(--t2); color: var(--suave); }
+  .tipo.sugerido { background: var(--acento); border-color: var(--acento); color: var(--fondo); }
+  .tipo.sugerido span { color: var(--fondo); opacity: .8; }
+  .tipo:disabled { opacity: .45; cursor: default; }
+  .tipo:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
+  /* Anuncios que ve al fichar la entrada */
+  .anuncios { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .anuncio { background: #fff; color: var(--fondo); border-radius: var(--r); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; border-left: 6px solid var(--suave); }
+  .anuncio small { font-size: var(--t1); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--falta); }
+  .anuncio span { font-size: var(--t3); line-height: 1.35; font-weight: 600; }
+  .anuncio.Importante { border-left-color: var(--tarde); } .anuncio.Importante small { color: var(--tarde); }
+  .anuncio.Promoción { border-left-color: var(--acento); }
 </style>
 </head>
 <body>
@@ -108,7 +134,8 @@
     <span class="turno-hoy" id="proxHora"></span>
     <span id="proxDetalle" class="suave"></span>
   </div>
-  <div class="aviso info">Para fichar, abrí la cámara del celular y escaneá el QR de la pantalla de la estación.</div>
+  <div class="cartel oculto" id="cartelInicio" role="status"></div>
+  <div class="aviso info">Para fichar la entrada o la salida, abrí la cámara del celular y escaneá el QR de la pantalla de la estación.</div>
   <div class="tarjeta instalar oculto" id="instalar">
     <img src="img/icono-192.png" alt="">
     <div class="txt"><b>Tenela a mano como app</b><span id="instalarTxt">Agregala a tu pantalla de inicio para ver tu turno de un toque.</span></div>
@@ -124,17 +151,33 @@
     <span class="etiqueta" id="llMes"></span>
     <h1 id="llNombre"></h1>
   </div>
+  <div class="cartel oculto" id="cartelLlegadas" role="status"></div>
   <div id="llCuerpo" style="display: flex; flex-direction: column; gap: 14px"><div class="girar" aria-hidden="true"></div></div>
   <p class="suave" style="font-size: var(--t1)">Si ves algo mal, hablalo con el encargado.</p>
+</main>
+
+<!-- Entrada o salida -->
+<main id="vTipo" class="app oculto">
+  <div class="pasos" aria-hidden="true"><i class="si"></i><i></i><i></i></div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span class="etiqueta" style="color: var(--horario-l)">QR válido · paso 1 de 3</span>
+    <h1>¿Qué fichás?</h1>
+    <p class="suave" id="tipoInfo" style="margin: 0"></p>
+  </div>
+  <div class="tipos">
+    <button type="button" class="tipo" data-tipo="entrada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><div><b>Entrada</b><span id="tipoEntradaTxt">Llegué a la estación</span></div></button>
+    <button type="button" class="tipo" data-tipo="salida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><div><b>Salida</b><span id="tipoSalidaTxt">Terminé mi turno</span></div></button>
+  </div>
+  <p class="suave" id="tipoResta" style="margin: 0"></p>
 </main>
 
 <!-- Ubicación -->
 <main id="vUbicacion" class="app oculto">
   <div class="pasos" aria-hidden="true"><i class="si"></i><i></i><i></i></div>
   <div style="display: flex; flex-direction: column; gap: 6px">
-    <span class="etiqueta" id="ubiEtiqueta" style="color: var(--horario-l)">QR válido · paso 1 de 3</span>
+    <span class="etiqueta" id="ubiEtiqueta" style="color: var(--horario-l)">Entrada · paso 2 de 3</span>
     <h1 id="ubiTitulo">Ahora tu ubicación</h1>
-    <p class="suave" id="ubiTexto">Necesitamos confirmar que estás en la estación. No guardamos dónde estás, solo a cuántos metros.</p>
+    <p class="suave" id="ubiTexto">Necesitamos confirmar que estás en la estación. Si estás en la estación solo se guarda a cuántos metros; si estás lejos, el intento queda registrado con el lugar desde donde lo hiciste.</p>
   </div>
   <div class="pin-ubi" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--acento)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0118.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
   <div id="ubiBuscando" style="display: flex; flex-direction: column; gap: 10px"><div class="girar" aria-hidden="true"></div><p class="suave" style="text-align: center; margin: 0">Buscando señal de GPS…</p></div>
@@ -147,7 +190,7 @@
 <main id="vSelfie" class="app oculto centro">
   <div class="pasos" id="selfiePasos" aria-hidden="true" style="width: 100%"><i class="si"></i><i class="si"></i><i></i></div>
   <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
-    <span class="etiqueta" style="color: var(--horario-l)" id="selfieEtiqueta">QR válido · paso 2 de 2</span>
+    <span class="etiqueta" style="color: var(--horario-l)" id="selfieEtiqueta">Entrada · paso 3 de 3</span>
     <h1>Mirá a la cámara</h1>
     <p class="suave">La foto se saca sola y queda guardada con tu fichaje.</p>
   </div>
@@ -163,7 +206,7 @@
 <main id="vResultado" class="resultado oculto">
   <div class="check" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
   <div style="display: flex; flex-direction: column; gap: 6px">
-    <span style="font-size: var(--t3)">Entrada registrada</span>
+    <span style="font-size: var(--t3)" id="rTitulo">Entrada registrada</span>
     <span id="rNombre" style="font-size: var(--t5); font-weight: 700; line-height: 1.1"></span>
     <span id="rTurno" style="font-size: var(--t2)"></span>
   </div>
@@ -178,6 +221,8 @@
     <span id="rTareaNombre" style="font-size: var(--t4); font-weight: 700"></span>
     <span id="rTareaDesc" style="font-size: var(--t1); color: var(--borde); line-height: 1.4"></span>
   </div>
+  <div class="anuncios oculto" id="rAnuncios" aria-label="Anuncios"></div>
+  <div class="cartel oculto" id="rCartel" role="status"></div>
   <button id="btnListo" class="boton" type="button" style="margin-top: auto; max-width: 440px; background: #fff">Listo</button>
 </main>
 
@@ -204,7 +249,7 @@
 (function () {
   var A = window.Asistencia;
   var $ = function (id) { return document.getElementById(id); };
-  var VISTAS = ['vCargando', 'vVincular', 'vPendiente', 'vInicio', 'vLlegadas', 'vUbicacion', 'vSelfie', 'vResultado', 'vError'];
+  var VISTAS = ['vCargando', 'vVincular', 'vPendiente', 'vInicio', 'vLlegadas', 'vTipo', 'vUbicacion', 'vSelfie', 'vResultado', 'vError'];
   var TAREAS = {
     'Aplicaciones': 'Descargar apps, chequear las encuestas, entregar folletos.',
     'Turno': 'Llevar el turno, controlar planillas, reposición de stock.',
@@ -221,10 +266,14 @@
   // El QR sirve 15 a 30 s: si pasó más (por ejemplo, esperando la aprobación), ya no sirve.
   function qrVigente() { if (qr && Date.now() - qrLeido > 30000) qr = null; return !!qr; }
   // Ticket que da el servidor al validar el QR: dura 2 minutos, es de un solo uso y es de este celular.
-  var ticket = null, ticketVence = 0, pideUbicacion = false, reloj = null, qrViejo = null;
-  try { var tg = JSON.parse(sessionStorage.getItem('asistencia.ticket') || 'null'); if (tg && tg.vence > Date.now()) { ticket = tg.id; ticketVence = tg.vence; pideUbicacion = tg.ubi; } } catch (e) {}
-  function guardarTicket() { try { if (ticket) sessionStorage.setItem('asistencia.ticket', JSON.stringify({ id: ticket, vence: ticketVence, ubi: pideUbicacion })); else sessionStorage.removeItem('asistencia.ticket'); } catch (e) {} }
-  function soltarTicket() { ticket = null; guardarTicket(); clearInterval(reloj); }
+  // tipo: 'entrada' o 'salida' (lo elige después de escanear); situacion: lo que ya fichó hoy, para sugerir el botón.
+  var ticket = null, ticketVence = 0, pideUbicacion = false, reloj = null, qrViejo = null, tipo = '', situacion = null;
+  try { var tg = JSON.parse(sessionStorage.getItem('asistencia.ticket') || 'null'); if (tg && tg.vence > Date.now()) { ticket = tg.id; ticketVence = tg.vence; pideUbicacion = tg.ubi; tipo = tg.tipo || ''; situacion = tg.sit || null; } } catch (e) {}
+  function guardarTicket() { try { if (ticket) sessionStorage.setItem('asistencia.ticket', JSON.stringify({ id: ticket, vence: ticketVence, ubi: pideUbicacion, tipo: tipo, sit: situacion })); else sessionStorage.removeItem('asistencia.ticket'); } catch (e) {} }
+  function soltarTicket() { ticket = null; tipo = ''; situacion = null; guardarTicket(); clearInterval(reloj); }
+  function nombreTipo() { return tipo === 'salida' ? 'Salida' : 'Entrada'; }
+  // Se presentan 30 min antes de la hora del turno
+  function presentarse(hhmm) { if (!hhmm) return ''; var p = hhmm.split(':'), m = ((+p[0] * 60 + +p[1] - 30) % 1440 + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
   function ticketVigente() { if (ticket && Date.now() > ticketVence) soltarTicket(); return !!ticket; }
 
   var stream = null;
@@ -260,7 +309,7 @@
       if (r.estado === 'pendiente') { $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre); verPendiente(); return; }
       if (r.estado !== 'aprobado') { A.borrar('token'); error('Celular dado de baja', 'Este celular ya no está habilitado. Hablá con el encargado.'); return; }
       if (qrVigente()) { reclamar(); return; }
-      if (ticketVigente()) { if (pideUbicacion) pedirUbicacion(); else iniciarSelfie(); return; }
+      if (ticketVigente()) { if (!tipo) elegirTipo(); else if (pideUbicacion) pedirUbicacion(); else iniciarSelfie(); return; }
       mostrarInicio(r);
     }).catch(function (e) { error('Sin conexión', e.message, 'aviso'); });
   }
@@ -271,14 +320,34 @@
     $('nomInicio').textContent = recienAprobado ? '¡Listo, ' + nombreCorto(r.nombre) + '! Ya te aprobaron' : 'Hola, ' + nombreCorto(r.nombre);
     var p = r.proximoTurno;
     if (p) {
-      $('proxCuando').textContent = p.fecha === A.hoyISO() ? 'Hoy entrás' : 'Tu próximo turno: ' + A.fechaLarga(p.fecha);
-      $('proxHora').textContent = p.entrada;
-      $('proxDetalle').textContent = (p.tarea ? 'Puesto ' + p.tarea.replace('.', ' ·') : 'Refuerzo') + (p.salida ? ' · hasta las ' + p.salida : '');
+      $('proxCuando').textContent = p.fecha === A.hoyISO() ? 'Hoy te presentás a las' : 'Próximo turno: ' + A.fechaLarga(p.fecha);
+      $('proxHora').textContent = p.presentarse || presentarse(p.entrada);
+      $('proxDetalle').textContent = (p.fecha === A.hoyISO() ? '' : 'Presentate a esta hora. ') + 'Entrás ' + p.entrada + (p.salida ? ' y salís ' + p.salida : '') + ' · ' + (p.tarea ? 'Puesto ' + p.tarea.replace('.', ' ·') : 'Refuerzo');
       $('proximo').classList.remove('oculto');
     } else {
       $('proximo').classList.add('oculto');
     }
+    pintarCartel($('cartelInicio'), r.presentismo);
     ver('vInicio'); ofrecerInstalar();
+  }
+
+  // ---------- Cartel del presentismo: así no tienen que revisar sus llegadas
+  var MESES_MIN = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  var ANIMO = ['Ninguna llegada tarde este mes. ¡Seguí así!', 'Venís impecable con los horarios. ¡Gracias por el esfuerzo!', 'Cero llegadas tarde. ¡Así da gusto trabajar!'];
+  var ICONO_CARTEL = {
+    bien: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 16.8 6.1 20l1.3-6.5L2.5 8.9l6.6-.8z"/></svg>',
+    riesgo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5h.01"/></svg>',
+    perdido: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M15 9l-6 6M9 9l6 6"/></svg>'
+  };
+  function pintarCartel(el, p) {
+    if (!p) { el.classList.add('oculto'); return; }
+    var mes = MESES_MIN[+String(p.mes).slice(5, 7) - 1] || 'este mes', proximo = MESES_MIN[(+String(p.mes).slice(5, 7)) % 12];
+    var clase, titulo, texto;
+    if (p.tardes >= 3) { clase = 'perdido'; titulo = 'Perdiste el presentismo de ' + mes; texto = 'Llegaste tarde ' + p.tardes + ' veces este mes. En ' + proximo + ' arrancás de cero.'; }
+    else if (p.tardes >= 1) { clase = 'riesgo'; titulo = 'Ojo con el presentismo'; texto = p.tardes === 1 ? 'Llevás 1 llegada tarde en ' + mes + '. Con 3 se pierde el presentismo.' : 'Llevás 2 llegadas tarde en ' + mes + '. Una más y perdés el presentismo.'; }
+    else { clase = 'bien'; titulo = '¡Vas bárbaro!'; texto = ANIMO[new Date().getDate() % ANIMO.length]; }
+    el.className = 'cartel ' + clase;
+    el.innerHTML = ICONO_CARTEL[clase] + '<div><b>' + titulo + '</b><span>' + texto + '</span></div>';
   }
 
   // ---------- Vincular
@@ -330,22 +399,50 @@
         if (r.estado === 'pendiente') { $('nomPendiente').textContent = 'Listo, ' + nombreCorto(r.nombre); verPendiente(); return; }
         if (r.estado === 'sinVincular') { A.borrar('token'); ver('vVincular'); return; }
         if (r.estado === 'baja') { A.borrar('token'); }
-        if (r.estado === 'yaFicho' || yaFicho(r.error)) { error('Ya fichaste hoy', r.error.replace('Ya registraste tu entrada hoy', 'Tu entrada quedó registrada'), 'info'); return; }
         error(r.motivo === 'qr' ? 'El QR venció' : 'No se pudo fichar', r.error, r.motivo === 'qr' ? 'aviso' : 'error');
         return;
       }
-      ticket = r.ticket; ticketVence = Date.now() + r.venceEnMs; pideUbicacion = !!r.pideUbicacion; guardarTicket();
-      if (pideUbicacion) pedirUbicacion(); else iniciarSelfie();
+      ticket = r.ticket; ticketVence = Date.now() + r.venceEnMs; pideUbicacion = !!r.pideUbicacion; tipo = '';
+      situacion = { sugerido: r.sugerido || 'entrada', entradaHoy: r.entradaHoy || '', salidaHecha: r.salidaHecha || '' };
+      guardarTicket();
+      if (situacion.entradaHoy && situacion.salidaHecha) { soltarTicket(); error('Ya fichaste todo', 'Tu entrada quedó registrada a las ' + r.entradaHoy + ' y tu salida a las ' + r.salidaHecha + '.', 'info'); return; }
+      elegirTipo();
     }).catch(function (e) { error('Sin conexión', e.message + ' Escaneá el QR de nuevo cuando tengas señal.', 'aviso'); });
   }
 
   function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function vencido() { soltarTicket(); error('Se terminó el tiempo', 'Pasaron los 2 minutos. Escaneá el QR de la pantalla de nuevo.', 'aviso'); }
 
+  // ---------- Paso 1: ¿entrada o salida? Se sugiere la que corresponde (si ya entró hoy, la salida).
+  function elegirTipo() {
+    if (!ticketVigente()) { vencido(); return; }
+    var s = situacion || { sugerido: 'entrada' };
+    document.querySelectorAll('.tipo').forEach(function (b) {
+      var t = b.dataset.tipo, hecha = t === 'entrada' ? s.entradaHoy : s.salidaHecha;
+      b.classList.toggle('sugerido', t === s.sugerido && !hecha);
+      b.disabled = !!hecha;
+    });
+    $('tipoEntradaTxt').textContent = s.entradaHoy ? 'Ya la fichaste a las ' + s.entradaHoy : 'Llegué a la estación';
+    $('tipoSalidaTxt').textContent = s.salidaHecha ? 'Ya la fichaste a las ' + s.salidaHecha : 'Terminé mi turno';
+    $('tipoInfo').textContent = s.entradaHoy ? 'Tu entrada de hoy quedó a las ' + s.entradaHoy + '.' : (s.sugerido === 'salida' ? 'Tenés un turno abierto: si terminaste, fichá la salida.' : 'Elegí si estás llegando o te estás yendo.');
+    ver('vTipo');
+    clearInterval(reloj);
+    var tic = function () { if (!ticketVigente()) { if (!$('vTipo').classList.contains('oculto')) vencido(); return; } $('tipoResta').textContent = 'Te quedan ' + mmss(ticketVence - Date.now()) + ' para terminar sin volver a escanear el QR.'; };
+    reloj = setInterval(tic, 1000); tic();
+    var sug = document.querySelector('.tipo.sugerido'); if (sug) sug.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('.tipo').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      tipo = b.dataset.tipo; guardarTicket(); clearInterval(reloj);
+      if (pideUbicacion) pedirUbicacion(); else iniciarSelfie();
+    });
+  });
+
   // ---------- Paso 2: ubicación
   function estadoUbi(titulo, texto, buscando, reintentar, color, etiqueta) {
     $('ubiTitulo').textContent = titulo; $('ubiAviso').innerHTML = texto;
-    $('ubiEtiqueta').textContent = etiqueta || 'QR válido · paso 1 de 3'; $('ubiEtiqueta').style.color = color || 'var(--horario-l)';
+    $('ubiEtiqueta').textContent = etiqueta || nombreTipo() + ' · paso 2 de 3'; $('ubiEtiqueta').style.color = color || 'var(--horario-l)';
     $('ubiBuscando').classList.toggle('oculto', !buscando); $('btnUbiReintentar').classList.toggle('oculto', !reintentar);
   }
   function pedirUbicacion() {
@@ -358,13 +455,13 @@
     if (!navigator.geolocation) { estadoUbi('Tu navegador no da la ubicación', 'Abrí esta página con Chrome o Safari y escaneá el QR de nuevo.', false, false, 'var(--acento-t)', 'Falta un paso'); return; }
     navigator.geolocation.getCurrentPosition(function (pos) {
       var c = pos.coords;
-      A.api('verificarUbicacion', { token: A.leer('token'), ticket: ticket, lat: c.latitude, lon: c.longitude, precision: c.accuracy }).then(function (r) {
+      A.api('verificarUbicacion', { token: A.leer('token'), ticket: ticket, tipo: tipo, lat: c.latitude, lon: c.longitude, precision: c.accuracy }).then(function (r) {
         if (r.ok) { clearInterval(reloj); iniciarSelfie(); return; }
         if (r.motivo === 'ticket') { vencido(); return; }
         if (r.motivo === 'lejos') {
           clearInterval(reloj); soltarTicket();
           var km = r.distanciaM >= 1000 ? (r.distanciaM / 1000).toFixed(1).replace('.', ',') + ' km' : r.distanciaM + ' m';
-          error('Tenés que estar en la estación', 'Tu celular marca que estás a ' + km + '. Para fichar tenés que estar a menos de ' + r.radio + ' m de la playa. El intento queda registrado y lo ve el encargado. Cuando estés en la estación, escaneá el QR de nuevo.', 'aviso');
+          error('Tenés que estar en la estación', 'Tu celular marca que estás a ' + km + '. Para fichar tenés que estar a menos de ' + r.radio + ' m de la playa. El intento queda registrado con el lugar desde donde lo hiciste y lo ve el encargado. Cuando estés en la estación, escaneá el QR de nuevo.', 'aviso');
           return;
         }
         estadoUbi('No pudimos ubicarte bien', 'El GPS marca con un margen de <b>' + r.precisionM + ' m</b>. Salí a la playa, lejos del techo, y tocá <b>Reintentar</b>.', false, true, 'var(--acento-t)', 'Falta un paso');
@@ -380,7 +477,7 @@
   function iniciarSelfie() {
     if (!ticketVigente()) { vencido(); return; }
     ver('vSelfie');
-    $('selfieEtiqueta').textContent = pideUbicacion ? 'Estás en la estación · paso 3 de 3' : 'QR válido · paso 2 de 2';
+    $('selfieEtiqueta').textContent = nombreTipo() + (pideUbicacion ? ' · estás en la estación · paso 3 de 3' : ' · paso 2 de 2');
     $('selfiePasos').classList.toggle('oculto', !pideUbicacion);
     $('sinCamara').classList.add('oculto');
     $('cuenta').classList.remove('oculto');
@@ -429,9 +526,9 @@
 
   // ---------- Fichar
   function fichar(selfie) {
-    cargando('Registrando tu entrada…');
+    cargando(tipo === 'salida' ? 'Registrando tu salida…' : 'Registrando tu entrada…');
     if (!ticketVigente()) { vencido(); return; }
-    var datosFichar = qrViejo ? { token: A.leer('token'), w: qrViejo.w, t: qrViejo.t, selfie: selfie } : { token: A.leer('token'), ticket: ticket, selfie: selfie };
+    var datosFichar = qrViejo ? { token: A.leer('token'), w: qrViejo.w, t: qrViejo.t, selfie: selfie } : { token: A.leer('token'), ticket: ticket, selfie: selfie, tipo: tipo || 'entrada' };
     A.api('fichar', datosFichar).then(function (r) {
       qrViejo = null;
       if (!r.ok) {
@@ -439,21 +536,22 @@
         if (r.motivo === 'ubicacion') { pedirUbicacion(); return; }
         if (r.motivo === 'selfie') { iniciarSelfie(); return; }
         soltarTicket();
-        if (yaFicho(r.error)) { error('Ya fichaste hoy', r.error.replace('Ya registraste tu entrada hoy', 'Tu entrada quedó registrada'), 'info'); return; }
+        if (r.estado === 'yaFicho' || yaFicho(r.error)) { error(/salida/.test(r.error) ? 'Ya fichaste la salida' : 'Ya fichaste la entrada', r.error.replace('Ya registraste tu entrada hoy', 'Tu entrada quedó registrada').replace('Ya registraste tu salida', 'Tu salida quedó registrada'), 'info'); return; }
         error('No se pudo fichar', r.error); return;
       }
       soltarTicket();
-      mostrarResultado(r.registro);
+      if (r.tipo === 'salida') mostrarSalida(r.registro); else mostrarResultado(r.registro, r.anuncios, r.presentismo);
     }).catch(function (e) { error('Sin conexión', e.message + (ticketVigente() ? ' Tocá Volver para reintentar sin escanear de nuevo.' : ' Escaneá el QR de nuevo cuando tengas señal.'), 'aviso'); });
   }
 
-  function mostrarResultado(reg) {
+  function mostrarResultado(reg, anuncios, presentismo) {
+    $('rTitulo').textContent = 'Entrada registrada';
     $('rNombre').textContent = reg.nombre;
     $('rHora').textContent = reg.hora;
     $('rEstado').textContent = reg.estado;
-    var dif = parseInt(reg.diferenciaMin, 10);
-    $('rDif').textContent = isNaN(dif) ? 'No tenías turno cargado hoy. Queda registrado igual.' : (dif < 0 ? fmtMin(dif) + ' antes de tu horario' : (dif === 0 ? 'Justo a horario' : fmtMin(dif) + ' después de tu horario'));
-    $('rTurno').textContent = reg.entradaEsperada ? 'Turno ' + reg.turno + ' · entrada ' + reg.entradaEsperada : '';
+    var dif = parseInt(reg.diferenciaMin, 10), pres = reg.presentarse || presentarse(reg.entradaEsperada);
+    $('rDif').textContent = isNaN(dif) ? 'No tenías turno cargado hoy. Queda registrado igual.' : (dif < 0 ? fmtMin(dif) + ' antes de las ' + pres : (dif === 0 ? 'Justo a las ' + pres : fmtMin(dif) + ' después de las ' + pres));
+    $('rTurno').textContent = reg.entradaEsperada ? 'Turno ' + reg.turno + ' · presentarse ' + pres + ' · entra ' + reg.entradaEsperada : '';
     if (reg.tarea) {
       var nombre = reg.tarea.replace(/^\d+\.\s*/, '');
       $('rTareaNombre').textContent = reg.tarea.replace('.', ' ·');
@@ -462,11 +560,32 @@
     } else {
       $('rTarea').classList.add('oculto');
     }
+    var lista = anuncios || [];
+    $('rAnuncios').innerHTML = lista.map(function (n) {
+      return '<div class="anuncio ' + escH(n.tipo) + '"><small>' + escH(n.tipo === 'Info' ? 'Aviso' : n.tipo) + '</small><span>' + escH(n.texto) + '</span></div>';
+    }).join('');
+    $('rAnuncios').classList.toggle('oculto', !lista.length);
+    pintarCartel($('rCartel'), presentismo);
     ver('vResultado');
     document.body.style.background = COLORES[reg.estado] || 'var(--falta)';
     if (navigator.vibrate) navigator.vibrate(reg.estado === 'Tarde' ? [120] : [60, 50, 60]);
     $('rRacha').classList.add('oculto');
     if (reg.estado === 'Temprano' || reg.estado === 'A horario') mostrarRacha();
+  }
+
+  // Salida: no hay tarde ni temprano. A su hora o después = "fuera de ciclo" (el relevo no llegó a tiempo).
+  function mostrarSalida(s) {
+    $('rTitulo').textContent = 'Salida registrada';
+    $('rNombre').textContent = s.nombre;
+    $('rHora').textContent = s.hora;
+    var fuera = s.estado === 'Fuera de ciclo';
+    $('rEstado').textContent = fuera ? 'Saliste a tu hora o después' : (s.estado === 'Salida OK' ? '¡Buen descanso!' : 'Queda registrada');
+    $('rDif').textContent = fuera ? 'Tu salida era a las ' + s.salidaEsperada + '. Queda anotado para revisar el relevo.' : (s.salidaEsperada ? 'Tu turno terminaba a las ' + s.salidaEsperada + '.' : 'No tenías turno cargado. Queda registrada igual.');
+    $('rTurno').textContent = s.turno ? 'Turno ' + s.turno : '';
+    ['rTarea', 'rAnuncios', 'rCartel', 'rRacha'].forEach(function (id) { $(id).classList.add('oculto'); });
+    ver('vResultado');
+    document.body.style.background = fuera ? 'var(--falta)' : 'var(--horario)';
+    if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
   }
 
   // Racha: días seguidos con turno en que llegó a tiempo (los francos y las justificadas no la cortan)
@@ -521,6 +640,7 @@
       if (!r.ok) { $('llCuerpo').innerHTML = '<div class="aviso error">' + escH(r.error) + '</div>'; return; }
       $('llMes').textContent = MESES[+r.mes.slice(5, 7) - 1] + ' ' + r.mes.slice(0, 4);
       $('llNombre').textContent = 'Hola, ' + nombreCorto(r.nombre);
+      pintarCartel($('cartelLlegadas'), r.presentismo);
       var t = r.totales, aTiempo = t.temprano + t.aHorario, total = aTiempo + t.tarde + t.faltas;
       var html = '<div class="tarjeta"><span class="etiqueta">Tu puntualidad del mes</span><span class="turno-hoy">' + (total ? Math.round(aTiempo * 100 / total) + '%' : '—') + '</span>' +
         (total ? '<div class="barra-p">' + [[t.temprano, 'var(--temprano-l)'], [t.aHorario, 'var(--horario-l)'], [t.tarde, 'var(--tarde-l)'], [t.faltas, 'var(--falta-l)']].filter(function (x) { return x[0]; }).map(function (x) { return '<i style="flex:' + x[0] + ';background:' + x[1] + '"></i>'; }).join('') + '</div>' : '') +
@@ -528,7 +648,7 @@
         '<div class="kp"><div><b style="color:var(--temprano-l)">' + t.temprano + '</b><span>Temprano</span></div><div><b style="color:var(--horario-l)">' + t.aHorario + '</b><span>A horario</span></div><div><b style="color:var(--tarde-l)">' + t.tarde + '</b><span>Tarde</span></div></div>';
       html += '<div class="dias">' + r.dias.map(function (d) {
         var f = new Date(d.fecha + 'T12:00:00');
-        var detalle = d.estado === 'Libre' ? (d.turno === 'F' ? 'Franco' : d.turno) : escH(d.turno) + (d.entrada ? ' · entrada ' + escH(d.entrada) : '') + (d.hora ? ' · llegaste ' + escH(d.hora) : '');
+        var detalle = d.estado === 'Libre' ? (d.turno === 'F' ? 'Franco' : d.turno) : escH(d.turno) + (d.entrada ? ' · presentarse ' + escH(presentarse(d.entrada)) : '') + (d.hora ? ' · llegaste ' + escH(d.hora) : '');
         var dif = parseInt(d.diferenciaMin, 10);
         var etiqueta = d.estado === 'Libre' ? (d.turno === 'F' ? 'Franco' : 'Libre') : d.estado === 'Hoy' ? 'Todavía no fichaste' : d.estado + (d.estado === 'Tarde' && !isNaN(dif) ? ' +' + fmtMin(dif) : '');
         return '<div class="dia"><div><b>' + DIAS[f.getDay()] + ' ' + f.getDate() + '</b><small>' + detalle + '</small></div><span class="ch ' + (CHIPS[d.estado] || 'F') + '">' + escH(etiqueta) + '</span></div>';

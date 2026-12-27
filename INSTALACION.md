@@ -204,7 +204,16 @@ Desde esta versión el sistema manda mails y crea activadores por tiempo, así q
 2. Aceptá los permisos con la cuenta dueña del sistema (aparecen "Enviar correo electrónico en tu nombre" y "Permitir que se ejecute cuando no estés presente").
 3. En el portal, sección **Avisos**: poné los mails, el tiempo de espera, activá y **Guardar**. Probá con **Mandar un mail de prueba**.
 
-Los activadores quedan en el editor, menú **Activadores** (reloj): `revisarAusencias` cada 10 minutos y `resumenDelDia` a las 23:30.
+Los activadores quedan en el editor, menú **Activadores** (reloj): `revisarAusencias` cada 5 minutos, `resumenDelDia` a las 23:30 y `resumenSemanal` los lunes a las 8.
+
+### Entrada y salida, presentismo y mail semanal (actualización v2)
+
+Después de `git pull`, `clasp push` y la nueva versión:
+
+1. En el editor, archivo **Mejoras.gs**, función **autorizarAvisos** → **Ejecutar**. Cambia la revisión de ausencias a cada 5 minutos y crea el activador del mail semanal (borra los viejos solo).
+2. Portal → **Avisos por mail** → **Resumen semanal**: poné los mails (separados con comas), tildá **Resumen semanal activado**, **Guardar** y probá con **Mandar ahora la última semana**.
+3. Bajá la plantilla nueva desde el portal (tiene "Desde el día" / "Hasta el día" para quincenas). Las plantillas viejas siguen andando como mes entero.
+4. Avisales a los empleados: se presentan 30 min antes, ahora fichan también la salida (después de escanear eligen Entrada o Salida) y, si intentan fichar desde lejos, queda registrado desde dónde.
 
 ### Control de ubicación (actualización de seguridad)
 

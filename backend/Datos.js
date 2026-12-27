@@ -13,8 +13,15 @@ var HOJAS = {
   Importaciones: ['fechaHora', 'mes', 'anio', 'empleados', 'asignaciones', 'errores'],
   // Totales por empleado de cada mes cerrado: el panel anual sigue andando después de limpiar la planilla.
   Justificaciones: ['fecha', 'codigoEmpleado', 'nombre', 'motivo', 'detalle', 'certificado', 'cargado'],
-  // Intentos de fichar rechazados por estar lejos de la estación (solo la distancia, nunca coordenadas).
-  Intentos: ['fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'distanciaM', 'precisionM'],
+  // Intentos de fichar rechazados por estar lejos de la estación. Solo de estos rechazados se guarda
+  // dónde estaba el celular (lat/lon y la dirección aproximada); de los fichajes válidos, solo la distancia.
+  Intentos: ['fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'distanciaM', 'precisionM', 'lat', 'lon', 'direccion', 'tipo'],
+  // Fichajes de salida. fechaTurno = día en que empezó el turno (el TN que sale a las 06:00 es del día anterior).
+  Salidas: ['id', 'fechaHora', 'fecha', 'hora', 'codigoEmpleado', 'nombre', 'turno', 'fechaTurno', 'salidaEsperada', 'diferenciaMin', 'estado', 'selfieId', 'dispositivoId', 'origen', 'nota', 'distanciaM'],
+  // Francos que se le sacaron a alguien (trabajó en su franco) y hay que devolverle.
+  Francos: ['id', 'fecha', 'codigoEmpleado', 'nombre', 'origen', 'nota', 'estado', 'devuelto', 'creado'],
+  // Anuncios que ven los empleados al fichar la entrada, con fecha desde/hasta.
+  Anuncios: ['id', 'texto', 'tipo', 'desde', 'hasta', 'creado', 'auto'],
   Cambios: ['fechaHora', 'fecha', 'codigoEmpleado', 'nombre', 'antes', 'ahora', 'motivo'],
   // Lo que se borra a mano desde el portal queda anotado acá.
   Auditoria: ['fechaHora', 'accion', 'detalle'],

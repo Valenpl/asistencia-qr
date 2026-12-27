@@ -31,7 +31,7 @@ test('circuito completo: importar, vincular, aprobar, fichar, ver el día, cerra
   assert.strictEqual(g.llamar({ accion: 'vincular', codigo: '3', pin: '9999' }).ok, false, 'PIN distinto se rechaza');
   assert.strictEqual(g.llamar({ accion: 'vincular', codigo: '777', pin: '1234' }).ok, false, 'código inexistente');
 
-  g.fijarHora(art('2026-12-01', '13:55'));
+  g.fijarHora(art('2026-12-01', '13:32'));
   let qr = g.llamar({ accion: 'qr', pantallaKey: pantalla });
   assert.ok(qr.ok);
   r = g.llamar({ accion: 'fichar', token, w: qr.w, t: qr.t, selfie: SELFIE });
@@ -50,14 +50,14 @@ test('circuito completo: importar, vincular, aprobar, fichar, ver el día, cerra
   assert.strictEqual(g.llamar({ accion: 'qr', pantallaKey: 'otra' }).ok, false);
   assert.match(g.llamar({ accion: 'fichar', token, w: qr.w, t: qr.t }).error, /selfie/);
 
-  // Ficha 13:55 para entrar 14:00 → A horario (-5)
+  // Ficha 13:32 para entrar 14:00 (se presenta 13:30) → A horario (+2)
   r = g.llamar({ accion: 'fichar', token, w: qr.w, t: qr.t, selfie: SELFIE });
   assert.ok(r.ok, r.error);
-  assert.deepStrictEqual([r.registro.estado, r.registro.diferenciaMin, r.registro.tarea], ['A horario', -5, '5. Aplicaciones']);
+  assert.deepStrictEqual([r.registro.estado, r.registro.diferenciaMin, r.registro.tarea], ['A horario', 2, '5. Aplicaciones']);
   assert.match(g.llamar({ accion: 'fichar', token, w: qr.w, t: qr.t, selfie: SELFIE }).error, /Ya registraste/);
 
   // QR viejo (más de 90 s) se rechaza
-  g.fijarHora(art('2026-12-01', '13:57'));
+  g.fijarHora(art('2026-12-01', '13:34'));
   assert.match(g.llamar({ accion: 'fichar', token, w: qr.w, t: qr.t, selfie: SELFIE }).error, /venció/);
 
   // Vista del día: código 3 a horario; código 4 (1TM 05:00) sin fichar
@@ -79,7 +79,7 @@ test('circuito completo: importar, vincular, aprobar, fichar, ver el día, cerra
   const c4 = res.empleados.find((e) => e.codigo === '4');
   assert.strictEqual(c4.faltas, 1);
   const c2 = res.empleados.find((e) => e.codigo === '2');
-  assert.deepStrictEqual([c2.tarde, c2.promedioTardeMin], [1, 20]);
+  assert.deepStrictEqual([c2.tarde, c2.promedioTardeMin], [1, 50]);
 
   // Panel: día, mes y año dan los mismos totales mientras haya un solo mes
   const pDia = g.llamar({ accion: 'panel', adminKey: admin, periodo: 'dia', fecha: '2026-12-01' });
@@ -103,7 +103,7 @@ test('circuito completo: importar, vincular, aprobar, fichar, ver el día, cerra
   const pAnio = g.llamar({ accion: 'panel', adminKey: admin, periodo: 'anio', fecha: '2026-06-01' });
   assert.deepStrictEqual([pAnio.totales.aHorario, pAnio.totales.tarde, pAnio.totales.faltas], [pMesFinal.totales.aHorario, 1, pMesFinal.totales.faltas]);
   const c2h = g.llamar({ accion: 'resumenMes', adminKey: admin, mes: 12, anio: 2026 }).empleados.find((e) => e.codigo === '2');
-  assert.deepStrictEqual([c2h.tarde, c2h.promedioTardeMin], [1, 20]);
+  assert.deepStrictEqual([c2h.tarde, c2h.promedioTardeMin], [1, 50]);
 });
 
 test('alta de empleado nuevo y reinicio de PIN', () => {

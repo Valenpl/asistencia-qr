@@ -41,7 +41,7 @@ test('justificar una falta: deja de contar como falta y se puede quitar', () => 
 });
 
 test('cambiar el turno de un día, intercambiar y recalcular una entrada ya hecha', () => {
-  const { g, a } = preparar('2026-12-01', '10:00');
+  const { g, a } = preparar('2026-12-01', '09:00');
   // Código 3: 5TT 14:00 el 1/12 → pasa a 4INT 10-18
   let r = a('cambiarTurno', { fecha: '2026-12-01', codigo: '3', valor: '4INT 10-18', motivo: 'Pedido' });
   assert.ok(r.ok, r.error);
@@ -54,10 +54,10 @@ test('cambiar el turno de un día, intercambiar y recalcular una entrada ya hech
   assert.strictEqual(a('turnoDe', { codigo: '2', fecha: '2026-12-01' }).turno.valor, '1TM');
   assert.strictEqual(a('turnoDe', { codigo: '4', fecha: '2026-12-01' }).turno.valor, '2TM');
   assert.strictEqual(a('cambios', { mes: 12, anio: 2026 }).cambios.length, 3);
-  // Si ya fichó, se recalcula: el 3 ficha 10:02 (A horario con 4INT 10-18); lo pasan a 1TM 05:00 → Tarde
+  // Si ya fichó, se recalcula: el 3 ficha 09:32 (A horario con 4INT 10-18, se presenta 09:30); lo pasan a 1TM 05:00 → Tarde
   const token = celularAprobado(g, a, '3');
   const qr = g.llamar({ accion: 'qr', pantallaKey: g.props.PANTALLA_KEY });
-  g.fijarHora(art('2026-12-01', '10:02'));
+  g.fijarHora(art('2026-12-01', '09:32'));
   assert.strictEqual(g.llamar({ accion: 'fichar', token, w: qr.w, t: qr.t, selfie: SELFIE }).ok, false, 'QR viejo');
   const qr2 = g.llamar({ accion: 'qr', pantallaKey: g.props.PANTALLA_KEY });
   assert.strictEqual(g.llamar({ accion: 'fichar', token, w: qr2.w, t: qr2.t, selfie: SELFIE }).registro.estado, 'A horario');
@@ -94,22 +94,26 @@ test('mis llegadas: el empleado ve su mes', () => {
 });
 
 test('avisos: configuración, activadores, aviso de ausencia una sola vez y resumen', () => {
-  const { g, a } = preparar('2026-12-01', '05:10');
+  const { g, a } = preparar('2026-12-01', '04:10');
   assert.strictEqual(a('avisos', { guardar: true, activos: true, emails: 'no-es-mail' }).ok, false);
-  let r = a('avisos', { guardar: true, activos: true, emails: 'encargado@ejemplo.com', minutos: 15, resumen: true });
+  // Activadores de una versión anterior (revisión cada 10 min): se reemplazan.
+  g.activadores.push('revisarAusencias', 'resumenDelDia');
+  let r = a('avisos', { guardar: true, activos: true, emails: 'encargado@ejemplo.com', resumen: true });
   assert.ok(r.ok, r.error);
-  assert.deepStrictEqual([r.activos, r.minutos, r.resumen], [true, 15, true]);
-  assert.deepStrictEqual(g.activadores.sort(), ['resumenDelDia', 'revisarAusencias']);
-  a('avisos', { guardar: true, activos: true, emails: 'encargado@ejemplo.com', minutos: 15, resumen: true });
-  assert.strictEqual(g.activadores.length, 2, 'no duplica activadores');
-  // 05:10: el de 1TM (05:00) todavía no pasó los 15 minutos
+  assert.deepStrictEqual([r.activos, r.minutos, r.resumen], [true, 29, true]);
+  assert.deepStrictEqual(g.activadores.sort(), ['resumenDelDia', 'resumenSemanal', 'revisarAusencias']);
+  a('avisos', { guardar: true, activos: true, emails: 'encargado@ejemplo.com', resumen: true });
+  assert.strictEqual(g.activadores.length, 3, 'no duplica activadores');
+  // 1TM entra 05:00 (se presenta 04:30): a las 04:30 todavía no avisa, a las 04:31 (29 min antes) sí
+  g.fijarHora(art('2026-12-01', '04:30'));
   g.ctx.revisarAusencias();
   assert.strictEqual(g.mails.length, 0);
-  g.fijarHora(art('2026-12-01', '05:16'));
+  g.fijarHora(art('2026-12-01', '04:31'));
   g.ctx.revisarAusencias();
   assert.strictEqual(g.mails.length, 1);
-  assert.match(g.mails[0].subject, /Falta fichar/);
-  g.fijarHora(art('2026-12-01', '05:26'));
+  assert.match(g.mails[0].subject, /No fichó/);
+  assert.match(g.mails[0].htmlBody, /tenía que estar 04:30/);
+  g.fijarHora(art('2026-12-01', '04:41'));
   g.ctx.revisarAusencias();
   assert.strictEqual(g.mails.length, 1, 'no repite el aviso');
   assert.ok(a('avisoPrueba').ok);

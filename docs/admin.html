@@ -102,7 +102,9 @@
   .sin-dist .c-dist { display: none; }
   td.nw, td:first-child { white-space: nowrap; }
   input.c, select.c { min-height: 42px; border-radius: var(--r); border: 1px solid var(--n300); padding: 0 12px; background: var(--sup); font-weight: 400; color: var(--tinta); }
-  input.c::placeholder { color: var(--n400); opacity: 1; }
+  input.c::placeholder, textarea.c::placeholder { color: var(--n400); opacity: 1; }
+  textarea.c { border-radius: var(--r); border: 1px solid var(--n300); padding: 10px 12px; background: var(--sup); font: inherit; font-weight: 400; color: var(--tinta); resize: vertical; line-height: 1.45; }
+  td.texto-largo { white-space: normal; min-width: 220px; }
   input[type=file].c { padding: 5px 12px 5px 5px; display: inline-flex; align-items: center; }
   input[type=file].c::file-selector-button { font: inherit; font-weight: 600; color: var(--tinta); background: var(--n50); border: 1px solid var(--n300); border-radius: var(--r-s); padding: 6px 12px; margin-right: 12px; cursor: pointer; }
   input[type=file].c::file-selector-button:hover { background: var(--fondo); }
@@ -197,6 +199,23 @@
   .ahora .cifra.alerta { background: #fff; color: var(--tinta); } .ahora .cifra.alerta b { color: var(--tinta); }
   .ahora .btn { background: var(--acento); border-color: var(--acento); color: var(--lado); }
   .Fuera { background: var(--rojo-s); color: var(--rojo-t); }
+  /* Salida, presentismo, anuncios y francos */
+  .Salida-OK { background: var(--horario-s); color: var(--horario-t); } .Fuera-de-ciclo { background: var(--acento-s); color: var(--acento-t); }
+  .Sin-salida { background: transparent; color: var(--falta-t); border: 1px dashed var(--falta-t); padding: 2px 9px; }
+  .Perdido { background: var(--tarde); color: var(--sup); } .En-riesgo { background: var(--acento-s); color: var(--acento-t); } .Bien { background: var(--horario-s); color: var(--horario-t); }
+  .Importante { background: var(--tarde-s); color: var(--tarde-t); } .Promoción { background: var(--acento-s); color: var(--acento-t); } .Info { background: var(--fondo); color: var(--gris); }
+  .Vigente, .Devuelto { background: var(--horario-s); color: var(--horario-t); } .Programado { background: var(--temprano-s); color: var(--temprano-t); } .Vencido { background: var(--linea); color: var(--gris); }
+  .sal { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+  .tardes3 { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; } .tardes3 i { width: 14px; height: 8px; border-radius: 2px; background: var(--linea); }
+  .tardes3.r i.si { background: var(--acento); } .tardes3.p i.si { background: var(--tarde); }
+  .fechas { color: var(--gris); font-size: var(--t2); line-height: 1.5; }
+  .an-previa { background: var(--lado); border-radius: var(--r-l); padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .an-previa .an { background: var(--sup); border-radius: var(--r); padding: 12px 14px; border-left: 6px solid var(--n400); display: flex; flex-direction: column; gap: 4px; }
+  .an-previa .an small { font-size: var(--t1); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gris); }
+  .an-previa .an span { font-size: var(--t3); font-weight: 600; color: var(--tinta); line-height: 1.35; overflow-wrap: anywhere; }
+  .an-previa .an.Importante { border-left-color: var(--tarde); } .an-previa .an.Importante small { color: var(--tarde); } .an-previa .an.Promoción { border-left-color: var(--acento); }
+  .an-previa .an.Importante, .an-previa .an.Promoción, .an-previa .an.Info { background: var(--sup); color: inherit; }
+  .an-previa p { color: var(--lado-tenue); font-size: var(--t2); margin: 0; }
   .dato { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--linea); padding: 9px 0; font-size: var(--t3); } .dato span { color: var(--gris); } .dato b { text-align: right; }
   .Justificada { background: var(--acento-s); color: var(--acento-t); }
   dialog { border: 0; border-radius: var(--r-l); padding: 16px; max-width: 92vw; }
@@ -333,6 +352,9 @@
   <symbol id="i-ubi" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0118.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-premio" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/></symbol>
+  <symbol id="i-franco" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15.5h6M12.5 13l2.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-anuncio" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10zM16.5 9a4 4 0 010 6M19 6.5a7.5 7.5 0 010 11"/></symbol>
 </svg>
 
 <div id="vApp" class="app oculto">
@@ -343,9 +365,12 @@
     <button class="item" type="button" data-sec="sPanel" aria-current="page"><svg><use href="#i-panel"/></svg><span>Panel general</span></button>
     <button class="item" type="button" data-sec="sHoy"><svg><use href="#i-dia"/></svg><span>Llegadas del día</span></button>
     <button class="item" type="button" data-sec="sMes"><svg><use href="#i-mes"/></svg><span>Resumen del mes</span></button>
+    <button class="item" type="button" data-sec="sPres"><svg><use href="#i-premio"/></svg><span>Presentismo</span></button>
     <button class="item" type="button" data-sec="sFotos"><svg><use href="#i-foto"/></svg><span>Selfies</span></button>
     <div class="grupo">Gestión</div>
     <button class="item" type="button" data-sec="sCrono"><svg><use href="#i-crono"/></svg><span>Cronograma</span></button>
+    <button class="item" type="button" data-sec="sFrancos"><svg><use href="#i-franco"/></svg><span>Francos a devolver</span><em class="badge" id="badgeFrancos"></em></button>
+    <button class="item" type="button" data-sec="sAnuncios"><svg><use href="#i-anuncio"/></svg><span>Anuncios</span></button>
     <button class="item" type="button" data-sec="sEmp"><svg><use href="#i-emp"/></svg><span>Empleados</span></button>
     <button class="item" type="button" data-sec="sCel"><svg><use href="#i-cel"/></svg><span>Celulares</span><em class="badge" id="badgePend"></em></button>
     <button class="item" type="button" data-sec="sManual"><svg><use href="#i-manual"/></svg><span>Carga manual</span></button>
@@ -429,12 +454,12 @@
         <div class="mesnav" data-fecha="fechaDia"><button type="button" data-paso="-1" aria-label="Día anterior">‹</button><input id="fechaDia" class="c" type="date" aria-label="Fecha"><button type="button" data-paso="1" aria-label="Día siguiente">›</button></div>
       </div>
       <div class="grid g5" id="kpisDia"></div>
-      <div class="tabla" id="tablaDia"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Entra</th><th>Llegó</th><th>Estado</th><th class="n" title="Minutos de diferencia con la hora de entrada (+ tarde, − temprano)">Dif.</th><th class="n c-dist">Distancia</th><th>Selfie</th><th></th></tr></thead><tbody id="tDia"></tbody></table></div>
+      <div class="tabla" id="tablaDia"><table><thead><tr><th>Empleado</th><th>Puesto</th><th title="Tienen que estar 30 min antes de la hora del turno">Presentarse</th><th>Llegó</th><th>Estado</th><th class="n" title="Minutos de diferencia con la hora de presentarse (+ tarde, − temprano)">Dif.</th><th>Salida</th><th class="n c-dist">Distancia</th><th>Selfie</th><th></th></tr></thead><tbody id="tDia"></tbody></table></div>
     </div>
     <div class="tarjeta oculto" id="cardIntentos">
       <h2>Intentos fuera de la estación</h2>
-      <p class="sub">El sistema no los dejó fichar porque estaban lejos. No se guardan coordenadas, solo la distancia.</p>
-      <div class="tabla"><table><thead><tr><th>Hora</th><th>Empleado</th><th class="n">Distancia</th><th>Qué pasó después</th></tr></thead><tbody id="tIntentos"></tbody></table></div>
+      <p class="sub">El sistema no los dejó fichar porque estaban lejos. De estos intentos rechazados queda desde dónde fue (dirección aproximada y punto en el mapa); de los fichajes válidos solo se guarda la distancia.</p>
+      <div class="tabla"><table><thead><tr><th>Hora</th><th>Empleado</th><th class="n">Distancia</th><th>Desde dónde</th><th>Qué pasó después</th></tr></thead><tbody id="tIntentos"></tbody></table></div>
     </div>
   </section>
 
@@ -447,6 +472,85 @@
       </div>
       <div class="tabla"><table><thead><tr><th data-orden="nombre">Empleado</th><th class="n" data-orden="diasConTurno" title="Días con turno">Turnos</th><th class="n" data-orden="temprano">Temprano</th><th class="n" data-orden="aHorario">A horario</th><th class="n" data-orden="tarde">Tarde</th><th class="n" data-orden="faltas">Faltas</th><th class="n" data-orden="justificadas" title="Faltas justificadas">Justif.</th><th class="n" data-orden="promedioTardeMin" title="Minutos de demora promedio, solo los días que llegó tarde">Demora (min)</th><th class="n" data-orden="sinTurno">Sin turno</th></tr></thead><tbody id="tMes"></tbody><tfoot id="fMes"></tfoot></table></div>
       <p class="suave" style="margin: 0">Faltas: días con turno ya pasados sin fichaje ni justificación. Las justificadas se cuentan aparte. Demora promedio: solo de los días que llegó tarde. Tocá un encabezado para ordenar.</p>
+    </div>
+  </section>
+
+  <!-- Presentismo -->
+  <section id="sPres" class="oculto">
+    <div class="fila entre" style="margin-bottom: 18px">
+      <p class="suave" style="margin: 0; max-width: 640px">Con <b>3 llegadas tarde</b> en el mes calendario se pierde el presentismo. Cada <b>falta sin justificar</b> es un apercibimiento. Tarde = llegó 5 min o más después de su hora de presentarse (30 min antes del turno).</p>
+      <div class="fila"><div class="mesnav" data-mes="mesPres"><button type="button" data-paso="-1" aria-label="Mes anterior">‹</button><span></span><button type="button" data-paso="1" aria-label="Mes siguiente">›</button></div><input id="mesPres" type="hidden"></div>
+    </div>
+    <div class="grid g4" style="margin-bottom: 18px" id="kpisPres"></div>
+    <div class="tarjeta">
+      <h2>Por empleado</h2>
+      <p class="sub">Primero los que lo perdieron, después los que están en riesgo. Tocá un nombre para ver su mes día por día.</p>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Presentismo</th><th>Llegadas tarde</th><th class="n" title="1 por cada falta sin justificar">Apercib.</th><th>Faltas sin justificar</th></tr></thead><tbody id="tPres"></tbody></table></div>
+    </div>
+    <div class="tarjeta">
+      <h2>Salidas fuera de ciclo</h2>
+      <p class="sub">Fichó la salida a su hora o después: el relevo no llegó 30 min antes y el ciclo falló. También quienes entraron y no ficharon la salida (en esta etapa de prueba se marca "Sin salida").</p>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Fuera de ciclo</th><th>Sin salida</th></tr></thead><tbody id="tCiclo"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- Francos a devolver -->
+  <section id="sFrancos" class="oculto">
+    <div class="tarjeta">
+      <h2>Para devolver</h2>
+      <p class="sub">Trabajaron en su día de franco. Cuando se lo devuelvas, tocá "Devuelto".</p>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Trabajó el</th><th>Cómo se anotó</th><th></th></tr></thead><tbody id="tFrancos"></tbody></table></div>
+    </div>
+    <div class="grid g2">
+      <div class="tarjeta">
+        <h2>Anotar uno a mano</h2>
+        <p class="sub">Se anotan solos cuando en <b>Cronograma → Cambiar el turno de un día</b> le ponés turno a alguien que tenía F, o con un <b>*</b> en el Excel (ej. <b>2TM*</b>). Un intercambio entre compañeros no cuenta.</p>
+        <div class="fila" style="align-items: flex-end">
+          <label class="l" style="flex: 1; min-width: 200px">Empleado<select id="frEmp" class="c"></select></label>
+          <label class="l">Trabajó en su franco el<input id="frFecha" class="c" type="date"></label>
+        </div>
+        <label class="l">Nota (opcional)<input id="frNota" class="c" maxlength="200" placeholder="Ej.: cubrió a otro compañero"></label>
+        <div id="msgFr" class="msg oculto"></div>
+        <div class="fila" style="justify-content: flex-end"><button id="btnFranco" class="btn" type="button" data-guarda data-enter>Anotar franco</button></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Devueltos</h2>
+        <p class="sub">Los últimos 20.</p>
+        <div class="tabla"><table><thead><tr><th>Empleado</th><th>Trabajó el</th><th>Devuelto el</th></tr></thead><tbody id="tDevueltos"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Anuncios para empleados -->
+  <section id="sAnuncios" class="oculto">
+    <div class="grid g2">
+      <div class="tarjeta">
+        <h2>Nuevo anuncio</h2>
+        <p class="sub">Lo ven los empleados en el celular apenas fichan la entrada, mientras esté vigente. Ej.: "No andan las pulseras", una promo de la semana.</p>
+        <label class="l">Texto<textarea id="anTexto" class="c" rows="3" maxlength="200" placeholder="Ej.: Esta semana: 2x1 en lavado con carga completa"></textarea></label>
+        <p class="ayuda" id="anCuenta" style="margin-top: -6px">0 de 200 letras</p>
+        <div class="segm ancho" role="group" aria-label="Tipo de anuncio" id="anTipo">
+          <button type="button" data-antipo="Importante" aria-pressed="false">Importante</button>
+          <button type="button" data-antipo="Promoción" aria-pressed="false">Promoción</button>
+          <button type="button" data-antipo="Info" aria-pressed="true">Aviso</button>
+        </div>
+        <div class="fila" style="align-items: flex-end">
+          <label class="l">Desde<input id="anDesde" class="c" type="date"></label>
+          <label class="l">Hasta<input id="anHasta" class="c" type="date"></label>
+          <div class="fila" style="gap: 6px"><button class="btn sec chico" type="button" data-andias="0">Solo hoy</button><button class="btn sec chico" type="button" data-andias="6">1 semana</button></div>
+        </div>
+        <div id="msgAn" class="msg oculto"></div>
+        <div class="fila" style="justify-content: flex-end"><button id="btnAnuncio" class="btn" type="button" data-guarda>Publicar anuncio</button></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Así lo ven</h2>
+        <div class="an-previa"><p>En el celular, después de fichar la entrada:</p><div class="an Info" id="anPrevia"><small>Aviso</small><span>Escribí el anuncio a la izquierda</span></div></div>
+        <p class="suave" style="margin: 0">Cuando subís un cronograma nuevo se publica solo un aviso "Ya está el cronograma…" por 7 días. Los vencidos se borran solos a los 30 días.</p>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h2>Anuncios</h2>
+      <div class="tabla"><table><thead><tr><th>Anuncio</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th>Estado</th><th></th></tr></thead><tbody id="tAnuncios"></tbody></table></div>
     </div>
   </section>
 
@@ -463,8 +567,8 @@
       <div id="msgArr" class="msg oculto"></div>
     </div>
     <div class="tarjeta">
-      <h2>Subir cronograma del mes</h2>
-      <p class="suave" style="margin: 0">Elegí el Excel completo. Se revisa antes de cargarlo; si hay celdas mal escritas te las mostramos. Si subís de nuevo un mes, reemplaza al anterior.</p>
+      <h2>Subir cronograma</h2>
+      <p class="suave" style="margin: 0">Elegí el Excel del mes o de una quincena (en la plantilla: "Desde el día" y "Hasta el día"). Se revisa antes de cargarlo; si hay celdas mal escritas te las mostramos. Se reemplazan solo los días que trae el archivo. Un <b>*</b> después del turno (ej. <b>2TM*</b>) marca que trabaja en su franco y queda en Francos a devolver.</p>
       <div class="fila">
         <input id="archivoCrono" type="file" accept=".xlsx,.xls" class="c" style="padding-top: 8px">
         <a class="btn sec" href="plantilla/Plantilla_Cronograma.xlsx" download>Descargar plantilla vacía</a>
@@ -557,12 +661,16 @@
   <!-- Manual -->
   <section id="sManual" class="oculto">
     <div class="tarjeta">
-      <h2>Cargar una entrada a mano</h2>
-      <p class="sub">Para quien no pudo fichar (sin batería, sin datos). Queda marcada como manual.</p>
+      <h2>Cargar un fichaje a mano</h2>
+      <p class="sub">Para quien no pudo fichar (sin batería, sin datos). Queda marcado como manual. Para la salida de un turno noche, poné el día en que entró.</p>
+      <div class="segm" role="group" aria-label="Entrada o salida" id="manTipo" style="align-self: flex-start">
+        <button type="button" data-mantipo="entrada" aria-pressed="true">Entrada</button>
+        <button type="button" data-mantipo="salida" aria-pressed="false">Salida</button>
+      </div>
       <div class="fila" style="align-items: flex-end">
         <label class="l">Empleado<select id="manEmp" class="c"></select></label>
-        <label class="l">Fecha<input id="manFecha" class="c" type="date"></label>
-        <label class="l">Hora de llegada<input id="manHora" class="c" type="time"></label>
+        <label class="l"><span id="manFechaL">Fecha</span><input id="manFecha" class="c" type="date"></label>
+        <label class="l"><span id="manHoraL">Hora de llegada</span><input id="manHora" class="c" type="time"></label>
         <label class="l" style="flex: 1; min-width: 200px">Motivo<input id="manNota" class="c" placeholder="Ej.: se quedó sin batería"></label>
         <button id="btnManual" class="btn" type="button" data-guarda data-enter>Guardar entrada</button>
       </div>
@@ -571,7 +679,7 @@
     <div class="tarjeta">
       <h2>Últimas cargas a mano</h2>
       <p class="sub">Si cargaste algo mal, borralo acá y volvé a cargarlo. Solo se pueden borrar cargas manuales, nunca un fichaje con QR. Cada borrado queda anotado en la hoja Auditoria.</p>
-      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Día</th><th>Hora</th><th>Estado</th><th>Motivo</th><th></th></tr></thead><tbody id="tManuales"></tbody></table></div>
+      <div class="tabla"><table><thead><tr><th>Empleado</th><th>Tipo</th><th>Día</th><th>Hora</th><th>Estado</th><th>Motivo</th><th></th></tr></thead><tbody id="tManuales"></tbody></table></div>
     </div>
   </section>
 
@@ -580,10 +688,9 @@
     <div class="grid g2">
       <div class="tarjeta">
         <h2>Aviso de ausencias por mail</h2>
-        <p class="sub">Si alguien no fichó pasado el tiempo que elijas después de su hora de entrada, le llega un mail al encargado. El sistema revisa cada 10 minutos.</p>
+        <p class="sub">Si a <b>29 minutos de su hora de entrada</b> alguien todavía no fichó (tenía que estar 30 min antes), le llega un mail al encargado. El sistema revisa cada 5 minutos, así que el mail llega entre 29 y 24 min antes de la entrada.</p>
         <label class="check"><input id="avActivos" type="checkbox"> Avisos activados</label>
         <label class="l">Mandar el aviso a (separá con comas)<input id="avEmails" class="c" type="text" placeholder="encargado@ejemplo.com, gerencia@ejemplo.com" autocomplete="off"></label>
-        <label class="l">Avisar cuando alguien lleva sin fichar<select id="avMinutos" class="c"><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option><option value="30">30 minutos</option><option value="45">45 minutos</option><option value="60">1 hora</option></select></label>
         <label class="check"><input id="avResumen" type="checkbox"> Mandar también un resumen del día a las 23:30</label>
         <p class="suave" style="margin: 0" id="avCuota">Gratis: sale del Gmail de la cuenta dueña del sistema (hasta 100 mails por día).</p>
         <div id="msgAv" class="msg oculto"></div>
@@ -591,10 +698,18 @@
       </div>
       <div class="tarjeta">
         <h2>Así llega el mail</h2>
-        <div class="mail"><div class="cab"><b style="color: var(--tinta)">Falta fichar: Empleado de ejemplo (2TM 06:00)</b><span id="avDe">De: Asistencia QR · 06:15</span></div>
-        <div class="cuerpo">Son las <span id="avHora">06:15</span> y todavía no ficharon:<ul style="margin: 8px 0"><li><b>Empleado de ejemplo</b>: 2TM · Turno, entrada 06:00</li></ul><span class="suave">Si avisaron que no vienen, justificá la falta desde el portal.</span></div></div>
+        <div class="mail"><div class="cab"><b style="color: var(--tinta)">No fichó: Empleado de ejemplo (2TM, entra 06:00)</b><span id="avDe">De: Asistencia QR · 05:31</span></div>
+        <div class="cuerpo">Son las <span id="avHora">05:31</span> y todavía no ficharon la entrada:<ul style="margin: 8px 0"><li><b>Empleado de ejemplo</b>: 2TM · Turno, entra 06:00 (tenía que estar 05:30)</li></ul><span class="suave">Si avisaron que no vienen, justificá la falta desde el portal.</span></div></div>
         <p class="suave" style="margin: 0">Avisa una sola vez por persona y por día, y deja de avisar 2 horas después de la entrada. Las faltas justificadas no avisan.</p>
       </div>
+    </div>
+    <div class="tarjeta">
+      <h2>Resumen semanal por mail</h2>
+      <p class="sub">Los lunes a las 8 llega el resumen de la semana anterior (lunes a domingo): llegadas tarde y faltas por empleado, presentismo del mes (quién lo perdió, quién está en riesgo y apercibimientos), salidas fuera de ciclo, francos para devolver e intentos desde afuera. A estos mails también les llega el aviso de cronograma nuevo.</p>
+      <label class="check"><input id="seActivo" type="checkbox"> Resumen semanal activado</label>
+      <label class="l">Mandarlo a (separá con comas)<input id="seEmails" class="c" type="text" placeholder="gerencia@ejemplo.com, encargada@ejemplo.com" autocomplete="off"></label>
+      <div id="msgSe" class="msg oculto"></div>
+      <div class="fila" style="justify-content: flex-end"><button id="btnSePrueba" class="btn sec" type="button">Mandar ahora la última semana</button><button id="btnSeGuardar" class="btn" type="button" data-guarda>Guardar</button></div>
     </div>
   </section>
 
@@ -813,7 +928,10 @@
     $('panelFecha').value = A.hoyISO();
     $('fechaDia').value = A.hoyISO();
     $('mesResumen').value = mesActual();
+    $('mesPres').value = mesActual();
     $('manFecha').value = A.hoyISO();
+    $('frFecha').value = A.hoyISO();
+    fechasAnuncio(6);
     $('crFecha').value = A.hoyISO();
     $('fotosFecha').value = A.hoyISO();
     var d = new Date(); d.setDate(0);
@@ -826,6 +944,7 @@
     admin('inicio', { periodo: periodo, fecha: $('panelFecha').value }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
       pintarPanel(r.panel); pintarPendientes(r.pendientes); pintarEmpleados(r.empleados); cargarAhora();
+      $('badgeFrancos').textContent = r.francosPendientes || '';
     }).catch(fallo);
   }
   function salir() { A.borrar('adminKey'); clave = null; $('vApp').classList.add('oculto'); $('vLogin').classList.remove('oculto'); }
@@ -840,7 +959,7 @@
   $('btnSalir').addEventListener('click', salir);
 
   // ---------- Navegación y menú lateral
-  var TITULOS = { sPanel: 'Panel general', sHoy: 'Llegadas del día', sMes: 'Resumen del mes', sCrono: 'Cronograma', sCel: 'Celulares', sEmp: 'Empleados', sFotos: 'Selfies', sManual: 'Carga manual', sAvisos: 'Avisos por mail', sUbi: 'Ubicación de la estación', sCierre: 'Cerrar mes' };
+  var TITULOS = { sPanel: 'Panel general', sHoy: 'Llegadas del día', sMes: 'Resumen del mes', sCrono: 'Cronograma', sCel: 'Celulares', sEmp: 'Empleados', sFotos: 'Selfies', sManual: 'Carga manual', sAvisos: 'Avisos por mail', sUbi: 'Ubicación de la estación', sCierre: 'Cerrar mes', sPres: 'Presentismo', sFrancos: 'Francos a devolver', sAnuncios: 'Anuncios para empleados' };
   var inicial = false;
   function menu(abrir) { $('vApp').classList.toggle('abierto', abrir); }
   $('btnMenu').addEventListener('click', function () { menu(true); });
@@ -865,6 +984,9 @@
     if (sec === 'sUbi') cargarUbicacion();
     if (sec === 'sManual') cargarManuales();
     if (sec === 'sCierre') cargarPrevia();
+    if (sec === 'sPres') cargarPresentismo();
+    if (sec === 'sFrancos') cargarFrancos();
+    if (sec === 'sAnuncios') cargarAnuncios();
     if (foco) setTimeout(function () { $(foco).focus(); }, 50);
   }
   document.querySelectorAll('nav [data-sec]').forEach(function (b) { b.addEventListener('click', function () { irA(b.dataset.sec); }); });
@@ -1046,7 +1168,7 @@
   function cargarDia(silencioso) {
     var f = $('fechaDia').value || A.hoyISO();
     $('tituloDia').textContent = (f === A.hoyISO() ? 'Hoy, ' : '') + A.fechaLarga(f);
-    if (silencioso !== true) { $('tDia').innerHTML = filasEsq(9, 6); $('kpisDia').innerHTML = kpisEsq(5); }
+    if (silencioso !== true) { $('tDia').innerHTML = filasEsq(10, 6); $('kpisDia').innerHTML = kpisEsq(5); }
     admin('dia', { fecha: f }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
       diaFilas = r.filas; diaFecha = f;
@@ -1064,9 +1186,10 @@
         if (x.estado === 'No vino' || x.estado === 'Sin fichar') acc = '<div class="acciones"><button class="btn sec chico" data-just="' + i + '" type="button">Justificar</button></div>';
         else if (x.justificacion) acc = '<div class="acciones" style="align-items: center"><span class="suave">' + esc(x.justificacion.motivo) + (x.justificacion.certificado === 'Sí' ? ' · certificado' : '') + (x.justificacion.detalle ? ' · ' + esc(x.justificacion.detalle) : '') + '</span><button class="btn peligro-sec chico" data-quitar="' + i + '" type="button">Quitar</button></div>';
         else if (x.revision) acc = '<span class="chip Revisar" title="' + esc(x.revision) + '">Selfie a revisar</span>';
-        var dif = x.diferenciaMin === '' ? '' : (x.diferenciaMin > 0 ? '+' : '') + x.diferenciaMin;
-        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td class="nw" title="' + esc(x.tarea || 'Refuerzo') + '">' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td>' + esc(x.entrada) + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td class="n">' + (x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null ? esc(x.distanciaM) + ' m' : '') + '</td><td>' + (x.selfieId ? '<button class="btn sec chico" data-foto="' + esc(x.selfieId) + '" type="button">Ver foto</button>' : '') + '</td><td>' + acc + '</td></tr>';
-      }).join('') : filaVacia(9, r.arranque && f < r.arranque ? vacio('cal', 'Día anterior al arranque', 'El sistema cuenta desde el ' + esc(A.fechaLarga(r.arranque)) + '. Este día no suma faltas ni llegadas.', 'Cambiar la fecha de arranque', 'sCrono') : vacio('cal', 'No hay turnos para este día', 'Subí el cronograma del mes para ver quién tiene que venir.', 'Subir cronograma', 'sCrono'));
+        var dif = x.diferenciaMin === '' || x.diferenciaMin === undefined ? '' : (x.diferenciaMin > 0 ? '+' : '') + x.diferenciaMin;
+        var s = x.salidaFichada, sal = s ? '<div class="sal">' + (s.hora ? '<b>' + esc(s.hora) + '</b>' : '') + (s.estado === 'Salida OK' ? '' : chip(s.estado)) + '</div>' : (x.hora && x.salida ? '<span class="suave">sale ' + esc(x.salida) + '</span>' : '');
+        return '<tr><td><b>' + esc(x.nombre) + '</b>' + (x.origen === 'manual' ? ' <span class="suave">(manual)</span>' : '') + '</td><td class="nw" title="' + esc(x.tarea || 'Refuerzo') + '">' + esc(x.turno) + (x.tarea ? ' <span class="suave">· ' + esc(x.tarea.replace(/^\d+\.\s*/, '')) + '</span>' : '') + '</td><td title="' + (x.entrada ? 'Entra ' + esc(x.entrada) : '') + '">' + esc(x.presentarse || x.entrada) + (x.entrada ? '<br><span class="suave">entra ' + esc(x.entrada) + '</span>' : '') + '</td><td><b>' + esc(x.hora || '—') + '</b></td><td>' + chip(x.estado) + '</td><td class="n">' + esc(dif) + '</td><td>' + sal + '</td><td class="n">' + (x.distanciaM !== '' && x.distanciaM !== undefined && x.distanciaM !== null ? esc(x.distanciaM) + ' m' : '') + '</td><td>' + (x.selfieId ? '<button class="btn sec chico" data-foto="' + esc(x.selfieId) + '" type="button">Ver foto</button>' : '') + '</td><td>' + acc + '</td></tr>';
+      }).join('') : filaVacia(10, r.arranque && f < r.arranque ? vacio('cal', 'Día anterior al arranque', 'El sistema cuenta desde el ' + esc(A.fechaLarga(r.arranque)) + '. Este día no suma faltas ni llegadas.', 'Cambiar la fecha de arranque', 'sCrono') : vacio('cal', 'No hay turnos para este día', 'Subí el cronograma del mes para ver quién tiene que venir.', 'Subir cronograma', 'sCrono'));
       if (silencioso !== true) contar($('kpisDia'));
     }).catch(fallo);
   }
@@ -1147,7 +1270,13 @@
     var valor = function (fila, col) { return m[fila] && m[fila][col] !== undefined ? m[fila][col] : null; };
     var datos = { mes: valor(2, 1), anio: valor(3, 1), filas: [] };
     var ini = -1;
-    for (var i = 0; i < m.length; i++) { var t = String(valor(i, 0) || '').toLowerCase(); if (t.indexOf('código') === 0 || t.indexOf('codigo') === 0 || t === 'legajo') { ini = i + 2; break; } }
+    for (var i = 0; i < m.length; i++) {
+      var t = String(valor(i, 0) || '').toLowerCase();
+      // Quincena: "Desde el día" / "Hasta el día" arriba de la tabla (plantillas viejas no los tienen = mes entero)
+      if (/^desde/.test(t) && +valor(i, 1)) datos.desde = +valor(i, 1);
+      if (/^hasta/.test(t) && +valor(i, 1)) datos.hasta = +valor(i, 1);
+      if (t.indexOf('código') === 0 || t.indexOf('codigo') === 0 || t === 'legajo') { ini = i + 2; break; }
+    }
     if (ini < 0) throw new Error('No encontré la tabla del cronograma. ¿Es el archivo de la plantilla?');
     for (var r = ini; r < m.length; r++) {
       var nombre = valor(r, 1);
@@ -1167,7 +1296,9 @@
     lector.onload = function () {
       try {
         cronoLeido = leerExcel(new Uint8Array(lector.result));
-        $('resCrono').innerHTML = '<div class="msg info">Leí <b>' + cronoLeido.filas.length + ' empleados</b> para <b>' + esc(cronoLeido.mes) + '/' + esc(cronoLeido.anio) + '</b>. Tocá "Cargar cronograma" para revisarlo y cargarlo.</div>';
+        var ultimo = new Date(+cronoLeido.anio, +cronoLeido.mes, 0).getDate(), dd = cronoLeido.desde || 1, hh = Math.min(cronoLeido.hasta || ultimo, ultimo);
+        var periodo = dd === 1 && hh === ultimo ? 'para todo <b>' + esc(MESES[+cronoLeido.mes - 1] || cronoLeido.mes) + ' ' + esc(cronoLeido.anio) + '</b>' : 'del <b>' + dd + ' al ' + hh + '/' + String(cronoLeido.mes).padStart(2, '0') + '/' + esc(cronoLeido.anio) + '</b>';
+        $('resCrono').innerHTML = '<div class="msg info">Leí <b>' + cronoLeido.filas.length + ' empleados</b> ' + periodo + '. Se reemplazan solo esos días. Tocá "Cargar cronograma" para revisarlo y cargarlo.</div>';
         $('accionesCrono').classList.remove('oculto'); $('btnForzar').classList.add('oculto');
       } catch (e) { $('resCrono').innerHTML = '<div class="msg error">' + esc(e.message) + '</div>'; }
     };
@@ -1181,7 +1312,7 @@
       var errores = (r.errores || []).map(function (e) { return '<tr><td>' + esc(e.nombre) + '</td><td>' + (e.dia ? 'Día ' + e.dia : '') + '</td><td><b>' + esc(e.valor) + '</b></td><td>' + esc(e.motivo) + '</td></tr>'; }).join('');
       var tabla = errores ? '<div class="tabla"><table><thead><tr><th>Empleado</th><th>Día</th><th>Escrito</th><th>Problema</th></tr></thead><tbody>' + errores + '</tbody></table></div>' : '';
       if (r.ok) {
-        $('resCrono').innerHTML = '<div class="msg ok">Cronograma cargado: ' + r.asignaciones + ' turnos.' + (errores ? ' Quedaron afuera estas celdas:' : '') + '</div>' + tabla;
+        $('resCrono').innerHTML = '<div class="msg ok">Cronograma cargado: ' + r.asignaciones + ' turnos' + (r.desde ? ' del ' + fDia(r.desde) + ' al ' + fDia(r.hasta) : '') + '.' + (r.francos ? ' ' + r.francos + (r.francos === 1 ? ' franco trabajado quedó' : ' francos trabajados quedaron') + ' en Francos a devolver.' : '') + ' Los empleados ven un anuncio de que ya está.' + (errores ? ' Quedaron afuera estas celdas:' : '') + '</div>' + tabla;
         $('accionesCrono').classList.add('oculto');
       } else if (r.errores) {
         $('resCrono').innerHTML = '<div class="msg error">Celdas para revisar: ' + r.errores.length + '. Corregilas en el Excel y volvé a subirlo, o cargalo igual sin esas celdas.</div>' + tabla;
@@ -1233,7 +1364,7 @@
       empleados = r.empleados.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
       dibujarEmpleados();
       var opciones = empleados.filter(function (e) { return e.activo !== 'No'; }).map(function (e) { return '<option value="' + esc(e.codigo) + '">' + esc(e.nombre) + ' (' + esc(e.codigo) + ')</option>'; }).join('');
-      ['manEmp', 'crEmp', 'crCon'].forEach(function (id) { var v = $(id).value; $(id).innerHTML = opciones; if (v) $(id).value = v; });
+      ['manEmp', 'crEmp', 'crCon', 'frEmp'].forEach(function (id) { var v = $(id).value; $(id).innerHTML = opciones; if (v) $(id).value = v; });
   }
   function dibujarEmpleados() {
     var q = $('empBuscar').value.trim().toLowerCase(), bajas = $('empBajas').checked;
@@ -1362,7 +1493,8 @@
     admin('cambiarTurno', datos).then(function (r) {
       b.disabled = false;
       if (!r.ok) { msg('msgCr', 'error', r.error); return; }
-      msg('msgCr', 'ok', 'Guardado: ' + r.cambios.map(function (x) { return x.nombre + ' ' + x.antes + ' → ' + x.ahora; }).join(' · ') + '.');
+      var fr = r.cambios.filter(function (x) { return x.francoADevolver; });
+      msg('msgCr', 'ok', 'Guardado: ' + r.cambios.map(function (x) { return x.nombre + ' ' + x.antes + ' → ' + x.ahora; }).join(' · ') + '.' + (fr.length ? ' Como tenía franco, quedó anotado en Francos a devolver.' : ''));
       $('crValor').value = ''; $('crMotivo').value = '';
       previaCambio(); cargarCambios();
     }).catch(function (e) { b.disabled = false; msg('msgCr', 'error', e.message); });
@@ -1415,24 +1547,37 @@
   // ---------- Avisos por mail
   function pintarAvisos(r) {
     $('avActivos').checked = !!r.activos; $('avEmails').value = r.emails || '';
-    $('avMinutos').value = String(r.minutos || 15); $('avResumen').checked = !!r.resumen;
+    $('avResumen').checked = !!r.resumen;
     $('avCuota').textContent = 'Gratis: sale del Gmail de la cuenta dueña del sistema (hasta 100 mails por día)' + (r.cuotaRestante !== null && r.cuotaRestante !== undefined ? '. Hoy quedan ' + r.cuotaRestante + '.' : '.');
     previaMail();
   }
   function previaMail() {
-    var m = +$('avMinutos').value || 15, min = 6 * 60 + m;
-    $('avHora').textContent = String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
     $('avDe').textContent = 'Para: ' + ($('avEmails').value.trim() || '(sin mails)') + ' · ' + $('avHora').textContent;
   }
-  $('avMinutos').addEventListener('change', previaMail);
   $('avEmails').addEventListener('input', previaMail);
   function cargarAvisos() {
-    msg('msgAv', 'ok', '');
+    msg('msgAv', 'ok', ''); msg('msgSe', 'ok', '');
     admin('avisos').then(function (r) { if (!r.ok) throw new Error(r.error); pintarAvisos(r); }).catch(fallo);
+    admin('semanal').then(function (r) { if (!r.ok) throw new Error(r.error); $('seActivo').checked = !!r.activo; $('seEmails').value = r.emails || ''; }).catch(fallo);
   }
+  $('btnSeGuardar').addEventListener('click', function () {
+    admin('semanal', { guardar: true, activo: $('seActivo').checked, emails: $('seEmails').value }).then(function (r) {
+      if (!r.ok) { msg('msgSe', 'error', r.error); return; }
+      $('seActivo').checked = !!r.activo; $('seEmails').value = r.emails || '';
+      msg('msgSe', 'ok', r.activo ? 'Guardado. El resumen llega los lunes a las 8.' : 'Guardado. El resumen semanal está apagado.');
+    }).catch(function (e) { msg('msgSe', 'error', e.message); });
+  });
+  $('btnSePrueba').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    admin('semanalPrueba').then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { msg('msgSe', 'error', r.error); return; }
+      msg('msgSe', 'ok', 'Enviado a ' + r.enviadoA.join(', ') + ' con la semana del ' + fCorta(r.desde) + ' al ' + fCorta(r.hasta) + '. Revisá también la carpeta de spam.');
+    }).catch(function (e) { b.disabled = false; msg('msgSe', 'error', e.message); });
+  });
   $('btnAvGuardar').addEventListener('click', function () {
     var b = this; b.disabled = true;
-    admin('avisos', { guardar: true, activos: $('avActivos').checked, emails: $('avEmails').value, minutos: +$('avMinutos').value, resumen: $('avResumen').checked }).then(function (r) {
+    admin('avisos', { guardar: true, activos: $('avActivos').checked, emails: $('avEmails').value, resumen: $('avResumen').checked }).then(function (r) {
       b.disabled = false;
       if (!r.ok) { msg('msgAv', 'error', r.error); return; }
       pintarAvisos(r);
@@ -1455,7 +1600,8 @@
     $('cardIntentos').classList.toggle('oculto', !lista.length);
     $('tIntentos').innerHTML = lista.map(function (i) {
       var d = i.despues ? '<span class="suave">· fichó a las ' + esc(i.despues.hora) + (i.despues.distanciaM !== '' ? ' desde la estación (' + esc(i.despues.distanciaM) + ' m)' : (i.despues.origen === 'manual' ? ' (carga manual)' : '')) + '</span>' : '<span class="suave">· no volvió a intentar</span>';
-      return '<tr><td>' + esc(i.hora) + '</td><td><b>' + esc(i.nombre) + '</b></td><td class="n">' + metros(i.distanciaM) + '</td><td><span class="chip Fuera">Rechazado</span> ' + d + '</td></tr>';
+      var donde = i.lat ? '<a href="https://www.google.com/maps?q=' + encodeURIComponent(i.lat + ',' + i.lon) + '" target="_blank" rel="noopener">' + esc(i.direccion || 'Ver en el mapa') + '</a>' : '<span class="suave">—</span>';
+      return '<tr><td>' + esc(i.hora) + (i.tipo ? '<br><span class="suave">' + esc(i.tipo) + '</span>' : '') + '</td><td><b>' + esc(i.nombre) + '</b></td><td class="n">' + metros(i.distanciaM) + '</td><td>' + donde + '</td><td><span class="chip Fuera">Rechazado</span> ' + d + '</td></tr>';
     }).join('');
   }
   var ubiNueva = null;
@@ -1510,10 +1656,20 @@
   });
 
   // ---------- Carga manual
+  var manTipo = 'entrada';
+  document.querySelectorAll('[data-mantipo]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      manTipo = b.dataset.mantipo;
+      document.querySelectorAll('[data-mantipo]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $('manHoraL').textContent = manTipo === 'salida' ? 'Hora de salida' : 'Hora de llegada';
+      $('manFechaL').textContent = manTipo === 'salida' ? 'Día del turno' : 'Fecha';
+      $('btnManual').textContent = manTipo === 'salida' ? 'Guardar salida' : 'Guardar entrada';
+    });
+  });
   $('btnManual').addEventListener('click', function () {
-    admin('cargaManual', { codigo: $('manEmp').value, fecha: $('manFecha').value, hora: $('manHora').value, nota: $('manNota').value.trim() || 'Carga manual' }).then(function (r) {
+    admin('cargaManual', { tipo: manTipo, codigo: $('manEmp').value, fecha: $('manFecha').value, hora: $('manHora').value, nota: $('manNota').value.trim() || 'Carga manual' }).then(function (r) {
       if (!r.ok) throw new Error(r.error);
-      msg('msgManual', 'ok', 'Guardado: ' + r.registro.nombre + ' a las ' + r.registro.hora + ' (' + r.registro.estado + ').');
+      msg('msgManual', 'ok', 'Guardado: ' + (r.tipo === 'salida' ? 'salida de ' : 'entrada de ') + r.registro.nombre + ' a las ' + r.registro.hora + ' (' + r.registro.estado + ').');
       $('manNota').value = ''; cargarManuales();
     }).catch(function (e) { msg('msgManual', 'error', e.message); });
   });
@@ -1575,19 +1731,19 @@
   var DIAS_C = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], manuales = [];
   function fCorta(f) { var p = f.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]); return DIAS_C[d.getDay()] + ' ' + String(p[2]).padStart(2, '0') + '/' + String(p[1]).padStart(2, '0'); }
   function cargarManuales() {
-    $('tManuales').innerHTML = filasEsq(6, 3);
+    $('tManuales').innerHTML = filasEsq(7, 3);
     admin('manuales').then(function (r) {
       if (!r.ok) throw new Error(r.error);
       manuales = r.manuales;
       $('tManuales').innerHTML = manuales.length ? manuales.map(function (x, i) {
-        return '<tr><td><b>' + esc(x.nombre) + '</b></td><td class="nw">' + esc(fCorta(x.fecha)) + '</td><td><b>' + esc(x.hora) + '</b></td><td>' + chip(x.estado) + '</td><td class="suave">' + esc(x.nota || '') + '</td><td><div class="acciones"><button class="btn peligro-sec chico" type="button" data-borrar="' + i + '">Borrar</button></div></td></tr>';
-      }).join('') : filaVacia(6, vacio('ok', 'No hay cargas a mano', 'Las entradas que cargues arriba aparecen acá por si tenés que corregir alguna.'));
+        return '<tr><td><b>' + esc(x.nombre) + '</b></td><td>' + esc(x.tipo || 'Entrada') + '</td><td class="nw">' + esc(fCorta(x.fecha)) + '</td><td><b>' + esc(x.hora) + '</b></td><td>' + chip(x.estado) + '</td><td class="suave">' + esc(x.nota || '') + '</td><td><div class="acciones"><button class="btn peligro-sec chico" type="button" data-borrar="' + i + '">Borrar</button></div></td></tr>';
+      }).join('') : filaVacia(7, vacio('ok', 'No hay cargas a mano', 'Las entradas y salidas que cargues arriba aparecen acá por si tenés que corregir alguna.'));
     }).catch(fallo);
   }
   $('tManuales').addEventListener('click', function (e) {
     var i = e.target.getAttribute && e.target.getAttribute('data-borrar'); if (i === null || i === undefined) return;
     var x = manuales[+i];
-    confirmar('¿Borrar esta carga?', x.nombre + ', ' + A.fechaLarga(x.fecha) + ' a las ' + x.hora + '. Ese día vuelve a figurar como sin fichar hasta que cargues la entrada correcta.', 'Borrar carga', true).then(function (si) {
+    confirmar('¿Borrar esta carga?', (x.tipo === 'Salida' ? 'Salida de ' : '') + x.nombre + ', ' + A.fechaLarga(x.fecha) + ' a las ' + x.hora + '. ' + (x.tipo === 'Salida' ? 'Ese turno vuelve a figurar sin salida hasta que cargues la correcta.' : 'Ese día vuelve a figurar como sin fichar hasta que cargues la entrada correcta.'), 'Borrar carga', true).then(function (si) {
       if (!si) return;
       admin('borrarManual', { id: x.id }).then(function (r) {
         if (!r.ok) throw new Error(r.error);
@@ -1597,14 +1753,131 @@
     });
   });
 
+  // Se presentan 30 min antes de la hora del turno
+  function presentarse(hhmm) { if (!hhmm) return ''; var p = hhmm.split(':'), m = ((+p[0] * 60 + +p[1] - 30) % 1440 + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  function fDia(f) { return f ? f.slice(8) + '/' + f.slice(5, 7) : ''; }
+
+  // ---------- Presentismo
+  function cargarPresentismo() {
+    var v = $('mesPres').value || mesActual(), p = v.split('-');
+    $('tPres').innerHTML = filasEsq(5, 5); $('tCiclo').innerHTML = filasEsq(3, 2); $('kpisPres').innerHTML = kpisEsq(4);
+    admin('presentismo', { anio: +p[0], mes: +p[1] }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      var t = r.totales;
+      $('kpisPres').innerHTML = [['Perdieron el presentismo', t.perdido, 'var(--tarde)', '3 o más llegadas tarde'], ['En riesgo', t.enRiesgo, 'var(--acento)', '1 o 2 llegadas tarde'], ['Vienen bien', t.bien, 'var(--horario)', 'Sin llegadas tarde'], ['Apercibimientos', t.apercibimientos, 'var(--falta)', '1 por falta sin justificar']]
+        .map(function (k) { return '<div class="kpi" style="--c:' + k[2] + '"><span class="nom">' + k[0] + '</span><span class="num">' + k[1] + '</span><span class="pct">' + k[3] + '</span></div>'; }).join('');
+      contar($('kpisPres'));
+      var lista = r.empleados.filter(function (x) { return x.diasConTurno || x.tardes || x.faltas; });
+      $('tPres').innerHTML = lista.length ? lista.map(function (x) {
+        var seg = '<span class="tardes3 ' + (x.estado === 'Perdido' ? 'p' : 'r') + '" aria-hidden="true">' + [0, 1, 2].map(function (i) { return '<i' + (i < x.tardes ? ' class="si"' : '') + '></i>'; }).join('') + '</span>';
+        var tardes = x.tardes ? seg + '<b>' + x.tardes + '</b>' + (x.fechasTarde.length ? '<div class="fechas">' + x.fechasTarde.map(function (f) { return fDia(f.fecha) + ' +' + f.dif + ' min'; }).join(' · ') + '</div>' : '') : '<span class="suave">Ninguna</span>';
+        var faltas = x.faltas ? x.fechasFalta.map(function (f) { return fDia(f.fecha); }).join(' · ') || x.faltas : '<span class="suave">—</span>';
+        return '<tr><td><button class="nombre-btn" type="button" data-emp="' + esc(x.codigo) + '">' + esc(x.nombre) + '</button></td><td>' + chip(x.estado) + '</td><td>' + tardes + '</td><td class="n">' + (x.apercibimientos ? '<b>' + x.apercibimientos + '</b>' : '0') + '</td><td class="fechas">' + faltas + '</td></tr>';
+      }).join('') : filaVacia(5, vacio('cal', 'Sin datos para este mes', 'Todavía no hay turnos con fichajes en este mes.'));
+      var ciclo = r.empleados.filter(function (x) { return x.fueraDeCiclo || x.sinSalida; });
+      $('tCiclo').innerHTML = ciclo.length ? ciclo.map(function (x) {
+        return '<tr><td><b>' + esc(x.nombre) + '</b></td><td>' + (x.fueraDeCiclo ? '<b>' + x.fueraDeCiclo + '</b><div class="fechas">' + x.fechasFueraCiclo.map(function (f) { return fDia(f.fecha) + ' salió ' + esc(f.hora) + ' (era ' + esc(f.salida) + ')'; }).join(' · ') + '</div>' : '<span class="suave">—</span>') + '</td><td>' + (x.sinSalida ? '<b>' + x.sinSalida + '</b><div class="fechas">' + x.fechasSinSalida.map(function (f) { return fDia(f.fecha); }).join(' · ') + '</div>' : '<span class="suave">—</span>') + '</td></tr>';
+      }).join('') : filaVacia(3, vacio('ok', 'El ciclo viene bien', 'Nadie fichó la salida a su hora o después, y todos ficharon la salida.'));
+    }).catch(fallo);
+  }
+  $('mesPres').addEventListener('change', cargarPresentismo);
+  $('tPres').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-emp]'); if (!b) return;
+    abrirMesEmpleado(b.dataset.emp, b.textContent, $('mesPres').value);
+  });
+
+  // ---------- Francos a devolver
+  var francos = { pendientes: [], devueltos: [] };
+  function pintarFrancos(r) {
+    francos = r;
+    $('badgeFrancos').textContent = r.pendientes.length || '';
+    $('tFrancos').innerHTML = r.pendientes.length ? r.pendientes.map(function (f, i) {
+      return '<tr><td><b>' + esc(f.nombre) + '</b>' + (f.nota ? '<div class="fechas">' + esc(f.nota) + '</div>' : '') + '</td><td class="nw">' + esc(fCorta(f.fecha)) + '</td><td>' + esc(f.origen) + '</td><td><div class="acciones"><button class="btn chico" type="button" data-devolver="' + i + '">Devuelto</button><button class="btn peligro-sec chico" type="button" data-borrarfr="' + i + '">Borrar</button></div></td></tr>';
+    }).join('') : filaVacia(4, vacio('ok', 'No hay francos para devolver', 'Cuando alguien trabaje en su franco aparece acá.'));
+    $('tDevueltos').innerHTML = r.devueltos.length ? r.devueltos.map(function (f) {
+      return '<tr><td><b>' + esc(f.nombre) + '</b></td><td class="nw">' + esc(fCorta(f.fecha)) + '</td><td class="nw">' + esc(fCorta(f.devuelto)) + '</td></tr>';
+    }).join('') : filaVacia(3, '<span class="suave">Todavía no se devolvió ninguno.</span>');
+  }
+  function cargarFrancos() {
+    $('tFrancos').innerHTML = filasEsq(4, 3);
+    admin('francos').then(function (r) { if (!r.ok) throw new Error(r.error); pintarFrancos(r); }).catch(fallo);
+  }
+  $('btnFranco').addEventListener('click', function () {
+    admin('francos', { agregar: { codigo: $('frEmp').value, fecha: $('frFecha').value, nota: $('frNota').value.trim() } }).then(function (r) {
+      if (!r.ok) { msg('msgFr', 'error', r.error); return; }
+      $('frNota').value = ''; msg('msgFr', 'ok', 'Anotado.'); pintarFrancos(r);
+    }).catch(function (e) { msg('msgFr', 'error', e.message); });
+  });
+  $('tFrancos').addEventListener('click', function (e) {
+    var d = e.target.getAttribute && e.target.getAttribute('data-devolver'), b = e.target.getAttribute && e.target.getAttribute('data-borrarfr');
+    if (d === null && b === null) return;
+    var f = francos.pendientes[+(d !== null ? d : b)];
+    var pregunta = d !== null
+      ? confirmar('¿Ya se lo devolviste?', f.nombre + ' trabajó en su franco el ' + A.fechaLarga(f.fecha) + '. Queda como devuelto hoy.', 'Sí, devuelto')
+      : confirmar('¿Borrar de la lista?', 'Solo si se anotó por error: ' + f.nombre + ', ' + A.fechaLarga(f.fecha) + '. Queda anotado en la hoja Auditoria.', 'Borrar', true);
+    pregunta.then(function (si) {
+      if (!si) return;
+      admin('francos', d !== null ? { devolver: f.id } : { borrar: f.id }).then(function (r) {
+        if (!r.ok) throw new Error(r.error);
+        avisar(d !== null ? 'Marcado como devuelto.' : 'Borrado de la lista.'); pintarFrancos(r);
+      }).catch(fallo);
+    });
+  });
+
+  // ---------- Anuncios para empleados
+  var anTipo = 'Info', anuncios = [];
+  function fechasAnuncio(dias) {
+    var d = new Date(); $('anDesde').value = A.hoyISO();
+    d.setDate(d.getDate() + dias); $('anHasta').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function previaAnuncio() {
+    var t = $('anTexto').value.trim();
+    $('anCuenta').textContent = $('anTexto').value.length + ' de 200 letras';
+    $('anPrevia').className = 'an ' + anTipo;
+    $('anPrevia').innerHTML = '<small>' + (anTipo === 'Info' ? 'Aviso' : esc(anTipo)) + '</small><span>' + (t ? esc(t) : 'Escribí el anuncio a la izquierda') + '</span>';
+  }
+  $('anTexto').addEventListener('input', previaAnuncio);
+  document.querySelectorAll('[data-antipo]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      anTipo = b.dataset.antipo;
+      document.querySelectorAll('[data-antipo]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      previaAnuncio();
+    });
+  });
+  document.querySelectorAll('[data-andias]').forEach(function (b) { b.addEventListener('click', function () { fechasAnuncio(+b.dataset.andias); }); });
+  function pintarAnuncios(r) {
+    anuncios = r.anuncios;
+    $('tAnuncios').innerHTML = anuncios.length ? anuncios.map(function (a, i) {
+      return '<tr><td class="texto-largo"><b>' + esc(a.texto) + '</b>' + (a.auto ? '<div class="fechas">Automático (cronograma nuevo)</div>' : '') + '</td><td>' + chip(a.tipo === 'Info' ? 'Info' : a.tipo).replace('>Info<', '>Aviso<') + '</td><td class="nw">' + esc(fCorta(a.desde)) + '</td><td class="nw">' + esc(fCorta(a.hasta)) + '</td><td>' + chip(a.estado) + '</td><td><div class="acciones"><button class="btn peligro-sec chico" type="button" data-boan="' + i + '">Borrar</button></div></td></tr>';
+    }).join('') : filaVacia(6, vacio('ok', 'No hay anuncios', 'Los que publiques arriba aparecen acá.'));
+  }
+  function cargarAnuncios() {
+    $('tAnuncios').innerHTML = filasEsq(6, 3); previaAnuncio();
+    admin('anuncios').then(function (r) { if (!r.ok) throw new Error(r.error); pintarAnuncios(r); }).catch(fallo);
+  }
+  $('btnAnuncio').addEventListener('click', function () {
+    admin('anuncios', { guardar: { texto: $('anTexto').value, tipo: anTipo, desde: $('anDesde').value, hasta: $('anHasta').value } }).then(function (r) {
+      if (!r.ok) { msg('msgAn', 'error', r.error); return; }
+      $('anTexto').value = ''; previaAnuncio(); msg('msgAn', 'ok', 'Publicado. Lo ven al fichar la entrada.'); pintarAnuncios(r);
+    }).catch(function (e) { msg('msgAn', 'error', e.message); });
+  });
+  $('tAnuncios').addEventListener('click', function (e) {
+    var i = e.target.getAttribute && e.target.getAttribute('data-boan'); if (i === null || i === undefined) return;
+    var a = anuncios[+i];
+    confirmar('¿Borrar este anuncio?', '"' + a.texto + '". Los empleados dejan de verlo.', 'Borrar', true).then(function (si) {
+      if (!si) return;
+      admin('anuncios', { borrar: a.id }).then(function (r) { if (!r.ok) throw new Error(r.error); avisar('Anuncio borrado.'); pintarAnuncios(r); }).catch(fallo);
+    });
+  });
+
   // ---------- El mes de un empleado (panel al tocar su nombre en Resumen del mes)
   var ceDatos = null;
   $('tMes').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-emp]'); if (!b) return;
     abrirMesEmpleado(b.dataset.emp, b.textContent);
   });
-  function abrirMesEmpleado(codigo, nombre) {
-    var v = $('mesResumen').value || mesActual(), p = v.split('-');
+  function abrirMesEmpleado(codigo, nombre, mes) {
+    var v = mes || $('mesResumen').value || mesActual(), p = v.split('-');
     $('ceSub').textContent = nombreMesDe(v) + ' · código ' + codigo;
     $('ceNombre').textContent = nombre;
     $('ceKpis').innerHTML = [0, 1, 2, 3, 4, 5].map(function () { return '<div class="kpi" style="--c: var(--linea)"><span class="esq g"></span><span class="esq" style="width: 60%"></span></div>'; }).join('');
@@ -1626,8 +1899,9 @@
     $('ceDias').innerHTML = r.dias.map(function (d) {
       var p = d.fecha.split('-').map(Number), dia = new Date(p[0], p[1] - 1, p[2]);
       var libre = d.estado === 'Franco';
-      var linea1 = libre ? 'Franco' : esc(d.turno) + (d.entrada ? ' · entrada ' + esc(d.entrada) : '') + (d.cambio ? ' <small>(cambio de turno)</small>' : '');
-      var linea2 = d.hora ? 'llegó ' + esc(d.hora) + (d.origen === 'manual' ? ' · carga manual' : '') : (d.justificacion ? esc(d.justificacion.motivo) + (d.justificacion.certificado === 'Sí' ? ' · presentó certificado' : '') + (d.justificacion.detalle ? ' · ' + esc(d.justificacion.detalle) : '') : '');
+      var linea1 = libre ? 'Franco' : esc(d.turno) + (d.entrada ? ' · presentarse ' + esc(presentarse(d.entrada)) : '') + (d.cambio ? ' <small>(cambio de turno)</small>' : '');
+      var sal = d.salida ? (d.salida.hora ? ' · salió ' + esc(d.salida.hora) + (d.salida.estado === 'Fuera de ciclo' ? ' (fuera de ciclo)' : '') : ' · sin salida') : '';
+      var linea2 = d.hora ? 'llegó ' + esc(d.hora) + (d.origen === 'manual' ? ' · carga manual' : '') + sal : (d.justificacion ? esc(d.justificacion.motivo) + (d.justificacion.certificado === 'Sí' ? ' · presentó certificado' : '') + (d.justificacion.detalle ? ' · ' + esc(d.justificacion.detalle) : '') : sal.replace(/^ · /, ''));
       var dif = parseInt(d.diferenciaMin, 10);
       var et = d.estado === 'Tarde' && dif > 0 ? 'Tarde +' + dif : d.estado;
       return '<div class="ce-dia' + (libre ? ' libre' : '') + '"><div class="d"><b>' + p[2] + '</b><span>' + DL[dia.getDay()] + '</span></div><div class="t"><span>' + linea1 + '</span>' + (linea2 ? '<small>' + linea2 + '</small>' : '') + '</div>' +

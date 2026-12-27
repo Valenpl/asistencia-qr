@@ -3,8 +3,10 @@
  * Corre igual en Apps Script y en Node (para los tests).
  */
 
-var TOLERANCIA_TARDE_MIN = 5;      // hasta +5 min es "A horario"
-var TOLERANCIA_TEMPRANO_MIN = 10;  // 10 min antes o más es "Temprano"
+var ANTICIPO_MIN = 30;             // todos se presentan 30 min antes de la hora de su turno (turno 06:00 → 05:30)
+var TOLERANCIA_TARDE_MIN = 5;      // desde la hora de presentarse: +0 a +4 "A horario", +5 o más "Tarde" (05:35 es tarde)
+var AVISO_SIN_FICHAR_MIN = 29;     // mail al encargado si a 29 min de la entrada todavía no fichó
+var SIN_SALIDA_MIN = 60;           // pasada 1 h de la hora de salida sin fichar la salida → "Sin salida"
 var VENTANA_QR_SEG = 15;           // el QR de la pantalla cambia cada 15 s
 var QR_VENTANAS_VIEJAS = 1;        // además del vigente se acepta el anterior: un QR sirve entre 15 y 30 s desde que aparece
                                    // (se valida apenas se escanea; después el celular trabaja con un ticket, ver Ubicacion.js)
@@ -77,6 +79,15 @@ function interpretarCelda(valor, turnos) {
   var s = String(valor).trim().toUpperCase().replace(/\s+/g, ' ');
   if (s === '') return { ok: true, turno: null };
 
+  // "2TM*": trabaja en su franco (queda en la lista de francos a devolver)
+  if (/\*$/.test(s)) {
+    var sinMarca = interpretarCelda(s.replace(/\s*\*$/, ''), turnos);
+    if (!sinMarca.ok || !sinMarca.turno) return sinMarca.ok ? { ok: false, motivo: 'Falta el turno antes del *' } : sinMarca;
+    if (!sinMarca.turno.ficha) return { ok: false, motivo: 'El * va en un día que trabaja (ej. 2TM*), no en "' + sinMarca.turno.valor + '"' };
+    sinMarca.turno.valor = s; sinMarca.turno.francoTrabajado = true;
+    return sinMarca;
+  }
+
   if (turnos[s]) return { ok: true, turno: copiarTurno(turnos[s], s) };
 
   var conHora = s.match(/^([A-Z0-9]+) (\d{1,2}(?::\d{2})?) ?- ?(\d{1,2}(?::\d{2})?)$/);
@@ -125,6 +136,11 @@ function interpretarCronograma(datos, turnos) {
     return { asignaciones: [], errores: [{ fila: 0, nombre: '', dia: null, valor: '', motivo: 'Mes o año inválido' }] };
   }
   var nDias = diasDelMes(mes, anio);
+  // Cronograma de una parte del mes (por ejemplo una quincena): solo cuentan los días desde..hasta.
+  var desde = parseInt(datos.desde, 10) || 1, hasta = Math.min(parseInt(datos.hasta, 10) || nDias, nDias);
+  if (desde < 1 || desde > hasta) {
+    return { asignaciones: [], errores: [{ fila: 0, nombre: '', dia: null, valor: desde + '-' + hasta, motivo: 'Rango de días inválido' }] };
+  }
   var vistos = {};
 
   (datos.filas || []).forEach(function (f, i) {
@@ -139,6 +155,7 @@ function interpretarCronograma(datos, turnos) {
 
     for (var d = 1; d <= 31; d++) {
       var valor = dias[d - 1];
+      if (d < desde || (d > hasta && d <= nDias)) continue;
       var r = interpretarCelda(valor, turnos);
       if (d > nDias) {
         if (r.turno) errores.push({ fila: fila, nombre: f.nombre || '', dia: d, valor: String(valor), motivo: 'Ese día no existe en el mes' });
@@ -149,23 +166,66 @@ function interpretarCronograma(datos, turnos) {
       asignaciones.push({
         fecha: fechaISO(anio, mes, d), codigoEmpleado: codigo, nombre: f.nombre || '',
         valor: r.turno.valor, turno: r.turno.codigo, entrada: r.turno.entrada, salida: r.turno.salida,
-        tarea: r.turno.tarea, ficha: r.turno.ficha
+        tarea: r.turno.tarea, ficha: r.turno.ficha, francoTrabajado: !!r.turno.francoTrabajado
       });
     }
   });
-  return { asignaciones: asignaciones, errores: errores };
+  return { asignaciones: asignaciones, errores: errores, desde: fechaISO(anio, mes, desde), hasta: fechaISO(anio, mes, hasta) };
+}
+
+function aHora(min) {
+  min = ((min % 1440) + 1440) % 1440;
+  var h = Math.floor(min / 60), m = min % 60;
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+}
+
+/** Hora a la que se tiene que presentar: ANTICIPO_MIN antes de la entrada del turno ("06:00" → "05:30"). */
+function horaPresentarse(entrada) {
+  return aHora(minutosDelDia(entrada) - ANTICIPO_MIN);
 }
 
 /**
- * Compara la hora de llegada con la esperada.
- * diferencia < 0 = llegó antes. Temprano: 10 min antes o más. A horario: hasta 5 min tarde. Tarde: más de 5.
+ * Compara la hora de llegada con la hora de presentarse (entrada − 30 min).
+ * diferenciaMin es contra esa hora: < 0 llegó antes. Temprano: antes de presentarse. A horario: 0 a 4 min. Tarde: 5 o más.
+ * Turno 06:00: 05:29 Temprano · 05:30-05:34 A horario · 05:35 Tarde.
  */
 function estadoLlegada(entradaEsperada, horaReal) {
-  var dif = minutosDelDia(horaReal) - minutosDelDia(entradaEsperada);
+  var dif = minutosDelDia(horaReal) - (minutosDelDia(entradaEsperada) - ANTICIPO_MIN);
   if (dif < -720) dif += 1440;   // cruza la medianoche
   if (dif >= 720) dif -= 1440;
-  var estado = dif <= -TOLERANCIA_TEMPRANO_MIN ? 'Temprano' : (dif <= TOLERANCIA_TARDE_MIN ? 'A horario' : 'Tarde');
+  var estado = dif < 0 ? 'Temprano' : (dif < TOLERANCIA_TARDE_MIN ? 'A horario' : 'Tarde');
   return { estado: estado, diferenciaMin: dif };
+}
+
+/** Suma n días a una fecha AAAA-MM-DD. */
+function sumarDias(fecha, n) {
+  var p = fecha.split('-');
+  var d = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + n));
+  return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+}
+
+/**
+ * Minutos desde la medianoche del día del turno en que termina ("24:00" = 1440; si la salida es antes
+ * que la entrada, el turno termina al día siguiente: TN 22-06 → 1800).
+ */
+function finDeTurnoMin(entrada, salida) {
+  var e = minutosDelDia(entrada), s = minutosDelDia(salida);
+  return s <= e ? s + 1440 : s;
+}
+
+/**
+ * Salida: no hay tarde ni temprano. Si ficha a la hora de salida o después, el relevo no llegó
+ * a tiempo (el ciclo falló): "Fuera de ciclo". Antes de esa hora: "Salida OK".
+ * minDesdeInicioDelDiaDelTurno: minutos desde la medianoche del día del turno (al día siguiente, +1440).
+ */
+function estadoSalida(entrada, salida, minDesdeInicioDelDiaDelTurno) {
+  var dif = minDesdeInicioDelDiaDelTurno - finDeTurnoMin(entrada, salida);
+  return { estado: dif >= 0 ? 'Fuera de ciclo' : 'Salida OK', diferenciaMin: dif };
+}
+
+/** Estado de presentismo del mes según las llegadas tarde: 0 bien, 1-2 en riesgo, 3 o más lo pierde. */
+function estadoPresentismo(tardes) {
+  return tardes >= 3 ? 'Perdido' : (tardes >= 1 ? 'En riesgo' : 'Bien');
 }
 
 /** Número de ventana de 30 s para un instante (ms desde 1970). */
@@ -210,6 +270,8 @@ if (typeof module !== 'undefined') {
   module.exports = {
     TURNOS_DEFAULT: TURNOS_DEFAULT, mapaTurnos: mapaTurnos, normalizarHora: normalizarHora, interpretarCelda: interpretarCelda,
     interpretarCronograma: interpretarCronograma, estadoLlegada: estadoLlegada, ventanaQr: ventanaQr, tokenQr: tokenQr,
-    validarQr: validarQr, base64Url: base64Url, pinValido: pinValido, diasDelMes: diasDelMes, fechaISO: fechaISO
+    validarQr: validarQr, base64Url: base64Url, pinValido: pinValido, diasDelMes: diasDelMes, fechaISO: fechaISO,
+    horaPresentarse: horaPresentarse, estadoSalida: estadoSalida, finDeTurnoMin: finDeTurnoMin, sumarDias: sumarDias,
+    estadoPresentismo: estadoPresentismo
   };
 }

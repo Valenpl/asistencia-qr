@@ -5,23 +5,31 @@
 
 // ---------- Cargas manuales
 
-/** Las últimas cargas a mano, de la fecha más nueva a la más vieja. */
+/** Las últimas cargas a mano (entradas y salidas), de la fecha más nueva a la más vieja. */
 function accionManuales_() {
-  var lista = leer_('Registros').filter(function (r) { return r.origen === 'manual'; })
+  var entradas = leer_('Registros').filter(function (r) { return r.origen === 'manual'; }).map(function (r) {
+    return { id: r.id, tipo: 'Entrada', fechaHora: r.fechaHora, fecha: r.fecha, hora: r.hora, codigo: r.codigoEmpleado, nombre: r.nombre, estado: r.estado, nota: r.nota };
+  });
+  var salidas = leer_('Salidas').filter(function (s) { return s.origen === 'manual'; }).map(function (s) {
+    return { id: s.id, tipo: 'Salida', fechaHora: s.fechaHora, fecha: s.fechaTurno, hora: s.hora, codigo: s.codigoEmpleado, nombre: s.nombre, estado: s.estado, nota: s.nota };
+  });
+  var lista = entradas.concat(salidas)
     .sort(function (a, b) { return a.fechaHora < b.fechaHora ? 1 : (a.fechaHora > b.fechaHora ? -1 : 0); })
-    .slice(0, 10)
-    .map(function (r) { return { id: r.id, fecha: r.fecha, hora: r.hora, codigo: r.codigoEmpleado, nombre: r.nombre, estado: r.estado, nota: r.nota }; });
+    .slice(0, 10);
+  lista.forEach(function (x) { delete x.fechaHora; });
   return { ok: true, manuales: lista };
 }
 
 /** Borra una carga manual (nunca un fichaje con QR) y lo deja anotado en la hoja Auditoria. */
 function accionBorrarManual_(req) {
   return conLock_(function () {
+    var hoja = 'Registros';
     var r = leer_('Registros').filter(function (x) { return x.id === req.id; })[0];
+    if (!r) { hoja = 'Salidas'; r = leer_('Salidas').filter(function (x) { return x.id === req.id; })[0]; }
     if (!r) return { ok: false, error: 'Esa carga ya no existe.' };
     if (r.origen !== 'manual') return { ok: false, error: 'Solo se pueden borrar cargas manuales, nunca un fichaje con QR.' };
-    borrarDonde_('Registros', function (x) { return x.id === req.id; });
-    agregar_('Auditoria', { fechaHora: ahora_().fechaHora, accion: 'Borrar carga manual',
+    borrarDonde_(hoja, function (x) { return x.id === req.id; });
+    agregar_('Auditoria', { fechaHora: ahora_().fechaHora, accion: hoja === 'Salidas' ? 'Borrar salida manual' : 'Borrar carga manual',
       detalle: r.nombre + ' (' + r.codigoEmpleado + ') ' + r.fecha + ' ' + r.hora + (r.nota ? ' · ' + r.nota : '') });
     return { ok: true, nombre: r.nombre, fecha: r.fecha, hora: r.hora };
   });
@@ -42,6 +50,8 @@ function accionMesEmpleado_(req) {
   leer_('Justificaciones').filter(deEl).forEach(function (j) { just[j.fecha] = j; });
   var cambios = {};
   leer_('Cambios').filter(deEl).forEach(function (x) { cambios[x.fecha] = true; });
+  var salidas = {};
+  leer_('Salidas').filter(function (s) { return s.fechaTurno.slice(0, 7) === prefijo && mismo_(s.codigoEmpleado, c); }).forEach(function (s) { salidas[s.fechaTurno] = s; });
   var dias = [];
   leer_('Cronograma').filter(function (a) { return deEl(a) && a.fecha <= t.fecha; }).forEach(function (a) {
     var r = regs[a.fecha]; delete regs[a.fecha];
@@ -51,7 +61,9 @@ function accionMesEmpleado_(req) {
     else if (j) estado = 'Justificada';
     else if (a.fecha < t.fecha) estado = 'No vino';
     else estado = 'Pendiente';
-    dias.push(diaEmpleado_(a.fecha, a.valor, a.ficha === 'true' ? a.entrada : '', r, estado, !r && j ? j : null, !!cambios[a.fecha]));
+    var dia = diaEmpleado_(a.fecha, a.valor, a.ficha === 'true' ? a.entrada : '', r, estado, !r && j ? j : null, !!cambios[a.fecha]);
+    dia.salida = r || salidas[a.fecha] ? estadoSalidaDe_(a, salidas[a.fecha], t) : null;
+    dias.push(dia);
   });
   Object.keys(regs).forEach(function (f) { var r = regs[f]; dias.push(diaEmpleado_(f, r.turno, r.entradaEsperada, r, r.estado, null, !!cambios[f])); });
   dias.sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
@@ -92,6 +104,7 @@ function accionPreviaCierre_(req) {
     registros: regs.length, asignaciones: asig.length,
     cambiosYJustificaciones: leer_('Cambios').filter(delMes).length + justs.length,
     intentos: leer_('Intentos').filter(delMes).length,
+    salidas: leer_('Salidas').filter(function (s) { return s.fechaTurno.slice(0, 7) === prefijo; }).length,
     selfies: regs.filter(function (r) { return r.selfieId; }).length,
     aRevisar: regs.filter(function (r) { return r.revision; }).length,
     faltasSinJustificar: sinJustificar };
